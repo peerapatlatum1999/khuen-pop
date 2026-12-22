@@ -1,0 +1,49 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>คืนปอบ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;background:#07100f;color:#e8dcc0;font:16px sans-serif;overflow:hidden}
+#menu{position:relative;z-index:1;padding:20px;max-width:360px;margin:auto}
+input,button{font:inherit;width:100%;box-sizing:border-box;margin:5px 0;padding:10px;background:#122422;color:#e8dcc0;border:2px solid #385650}
+canvas{position:fixed;inset:0;touch-action:none}</style></head><body>
+<canvas id="c"></canvas>
+<div id="menu"><h2>คืนปอบ</h2>
+<div id="home"><input id="nm" placeholder="ชื่อของคุณ" maxlength="12"><button id="make">สร้างห้อง</button><input id="code" placeholder="รหัสห้อง 5 ตัว" maxlength="5"><button id="enter">เข้าห้อง</button></div>
+<div id="room" hidden><h3 id="title"></h3><div id="list"></div><button id="rs">เล่นเป็นผู้หนี</button><button id="rk">เล่นเป็นปอบ</button><button id="go">พร้อม / ยกเลิก</button><p>เริ่มเมื่อมีปอบ 1 คน และทุกคนพร้อม (อย่างน้อย 2 คน)</p></div>
+<p id="err"></p></div>
+<script src="/socket.io/socket.io.js"></script><script src="/map.js"></script>
+<script>
+const $=id=>document.getElementById(id),s=io(),g=$('c').getContext('2d'),T=16;
+let token,code='';try{token=sessionStorage.t||(sessionStorage.t=Math.random().toString(36).slice(2))}catch(e){token=Math.random().toString(36).slice(2)}
+let me=null,others=[],shown={},keys={},drag=null,face=0,playing=false;
+function join(c){s.emit('join',{token,code:c,name:$('nm').value},a=>{if(a.error){$('err').textContent=a.error;return}code=a.code;$('err').textContent='';$('home').hidden=true;$('room').hidden=false})}
+$('make').onclick=()=>join('');$('enter').onclick=()=>{if($('code').value)join($('code').value)};
+$('rs').onclick=()=>s.emit('role','survivor');$('rk').onclick=()=>s.emit('role','killer');$('go').onclick=()=>s.emit('ready');
+s.on('connect',()=>{if(code)join(code)});
+s.on('lobby',l=>{playing=l.started;$('menu').hidden=playing;$('title').textContent='รหัสห้อง '+l.code;
+ $('list').textContent='';for(const p of l.players){const d=document.createElement('div');d.textContent=`${p.name}: ${p.role=='killer'?'ปอบ':'ผู้หนี'}${p.ready?' (พร้อม)':''}${p.on?'':' (หลุด)'}`;$('list').append(d)}});
+s.on('state',d=>{if(!me||Math.hypot(me.x-d.me.x,me.y-d.me.y)>1.5)me={...d.me,face};else{me.x+=(d.me.x-me.x)*.15;me.y+=(d.me.y-me.y)*.15}others=d.others});
+onkeydown=e=>keys[e.code]=1;onkeyup=e=>keys[e.code]=0;onblur=()=>keys={};
+const c=$('c');c.onpointerdown=e=>{if(e.pointerType!='mouse'){drag={x:e.clientX,y:e.clientY,dx:0,dy:0};c.setPointerCapture(e.pointerId)}};
+c.onpointermove=e=>{if(drag){drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y}else if(e.pointerType=='mouse')face=Math.atan2(e.clientY-innerHeight/2,e.clientX-innerWidth/2)};
+c.onpointerup=c.onpointercancel=()=>drag=null;
+function dir(){let dx=(keys.KeyD|0)-(keys.KeyA|0),dy=(keys.KeyS|0)-(keys.KeyW|0);
+ if(drag&&Math.hypot(drag.dx,drag.dy)>10){dx=drag.dx;dy=drag.dy;face=Math.atan2(dy,dx)}return{dx,dy,face}}
+setInterval(()=>{if(playing)s.emit('input',dir())},50);
+const col={'.':'#4a4434',t:'#565a58',r:'#3f5530',g:'#2c4a35',f:'#6b4a30','#':'#9a7b55',h:'#b59a45',b:'#3f7a3c'};
+const mc={shrine:'#c0442c',pole:'#d9d4c4',gate:'#e8953a',dog:'#a8794a'};
+const box=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x*T,y*T,w*T,h*T)};
+function person(o){box(o.x-.3,o.y-.2,.6,.6,o.role=='killer'?'#4b2f4f':'#d97a2b');box(o.x-.25,o.y-.65,.5,.45,'#c99a72');box(o.x-.3,o.y-.75,.6,.2,'#171210');
+ if(o.role=='killer'){box(o.x-.15,o.y-.45,.1,.1,'#ff3b30');box(o.x+.08,o.y-.45,.1,.1,'#ff3b30')}
+ g.fillStyle='#e8dcc0';g.font='7px sans-serif';g.textAlign='center';g.fillText(o.name||'',o.x*T,(o.y-.9)*T)}
+let last=performance.now();
+function frame(now){const dt=(now-last)/1000;last=now;c.width=innerWidth;c.height=innerHeight;
+ if(playing&&me){const i=dir();me.face=face;M.move(me,i.dx,i.dy,dt);
+  const z=Math.max(c.width,c.height)/(((me.role=='killer'?10:5)*2+5)*T);
+  g.setTransform(z,0,0,z,c.width/2-me.x*T*z,c.height/2-me.y*T*z);
+  const vis=[];for(let y=0;y<M.N;y++)for(let x=0;x<M.N;x++){box(x,y,1.02,1.02,col[M.map[y][x]]);vis.push(M.sees(me,x,y))}
+  for(const k in M.marks)for(const[x,y]of M.marks[k])box(x+.2,y+.2,.6,.6,mc[k]);
+  vis.forEach((v,n)=>{if(!v)box(n%M.N,n/M.N|0,1.02,1.02,'rgba(3,12,16,.82)')});
+  const next={};for(const o of others){const q=shown[o.name]||o;next[o.name]={...o,x:q.x+(o.x-q.x)*.3,y:q.y+(o.y-q.y)*.3};person(next[o.name])}shown=next;
+  person(me)}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>
