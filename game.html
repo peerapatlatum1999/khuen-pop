@@ -747,6 +747,19 @@ setInterval(()=>{const now=performance.now(),dt=Math.min(.1,(now-tick)/1000);tic
 const quit=$('quit').onclick;$('quit').onclick=()=>{const guest=G&&G.net&&!G.net.host;quit();if(guest){sock.emit('leave');room=null;show()}};
 })();
 </script>
+<script>
+// ตาแดง 2 คู่บนโลโก้กระพริบ แต่ละคู่จังหวะไม่พร้อมกัน
+(()=>{const img=$('logo'),open=img.src,im=new Image();
+im.onload=()=>{const eyes=[[[676,85,21,13],[734,85,21,13]],[[214,145,12,9],[241,143,12,9]]],shut=[0,0],src=[open];
+  for(let m=1;m<4;m++){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+    eyes.forEach((pair,k)=>{if(!(m>>k&1))return;for(const[ex,ey,rx,ry]of pair){x.save();x.translate(ex,ey);x.scale(1,ry/rx);const g=x.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,'#120807');g.addColorStop(.6,'#120807');g.addColorStop(1,'#12080700');x.fillStyle=g;x.globalCompositeOperation='source-atop';x.fillRect(-rx,-rx,rx*2,rx*2);x.restore()}});
+    src[m]=c.toDataURL('image/webp',.92)}
+  const set=()=>img.src=src[shut[0]|shut[1]<<1];
+  // ครั้งที่ไม่กระพริบซ้ำให้เว้นช่วงก่อนรอบถัดไป
+  const loop=k=>{const one=()=>{shut[k]=1;set();setTimeout(()=>{shut[k]=0;set()},170)};one();if(Math.random()<.3)setTimeout(one,330);setTimeout(()=>loop(k),2000+Math.random()*3000)};
+  setTimeout(()=>loop(0),1200);setTimeout(()=>loop(1),2600)};
+im.src=open})();
+</script>
 <!--GM-START--><script>
 // โหมด GM (สำหรับคนทำเกม) ลบทั้งก้อนระหว่าง GM-START ถึง GM-END เพื่อทำเวอร์ชันผู้เล่น
 (()=>{
