@@ -1,37 +1,38 @@
-const http=require('http'),fs=require('fs'),{Server}=require('socket.io'),{M}=require('./map.js');
-const files={'/':['index.html','text/html'],'/map.js':['map.js','text/javascript']};
-const web=http.createServer((q,r)=>{const f=files[q.url.split('?')[0]];if(!f){r.writeHead(404);return r.end()}
- r.writeHead(200,{'Content-Type':f[1]+';charset=utf-8'});fs.createReadStream(__dirname+'/'+f[0]).pipe(r)});
-const io=new Server(web),rooms=new Map();
-const spawns=[[5.5,20.5],[54.5,20.5],[5.5,54.5],[54.5,54.5]];
-const num=v=>Number.isFinite(v)?v:0;
-const lobby=r=>io.to(r.code).emit('lobby',{code:r.code,started:r.started,players:[...r.players.values()].map(p=>({name:p.name,role:p.role,ready:p.ready,on:!!p.sid}))});
-io.on('connection',s=>{let r,p;
- s.on('join',(d,ack)=>{if(typeof ack!='function'||p)return;d=d||{};
-  const token=String(d.token||''),code=String(d.code||'').toUpperCase();
-  let room=code?rooms.get(code):null;
-  if(code&&!room)return ack({error:'ไม่พบห้องนี้'});
-  if(!room){let c;do c=Math.random().toString(36).slice(2,7).toUpperCase().padEnd(5,'X');while(rooms.has(c));room={code:c,players:new Map(),started:false};rooms.set(c,room)}
-  let me=room.players.get(token);
-  if(!me){if(room.started)return ack({error:'ห้องนี้เริ่มเกมแล้ว'});if(room.players.size>=5)return ack({error:'ห้องเต็ม'});
-   me={name:String(d.name||'ผู้เล่น').slice(0,12),role:'survivor',ready:false,x:0,y:0,face:0,dx:0,dy:0};room.players.set(token||s.id,me)}
-  clearTimeout(me.timer);me.sid=s.id;r=room;p=me;s.join(r.code);ack({code:r.code});lobby(r)});
- s.on('role',v=>{if(!p||r.started)return;if(v=='killer'&&[...r.players.values()].some(o=>o!==p&&o.role=='killer'))return;
-  p.role=v=='killer'?'killer':'survivor';p.ready=false;lobby(r)});
- s.on('ready',()=>{if(!p||r.started)return;p.ready=!p.ready;const all=[...r.players.values()];
-  const k=all.filter(o=>o.role=='killer').length;
-  if(all.length>=2&&k==1&&all.length-k<=4&&all.every(o=>o.ready&&o.sid)){r.started=true;let i=0;
-   for(const o of all){const at=o.role=='killer'?[30.5,34.5]:spawns[i++];o.x=at[0];o.y=at[1]}}
-  lobby(r)});
- s.on('input',d=>{if(!p||!d)return;p.dx=num(d.dx);p.dy=num(d.dy);p.face=num(d.face)});
- s.on('disconnect',()=>{if(!p||p.sid!==s.id)return;const room=r,me=p;me.sid=null;me.ready=false;me.dx=me.dy=0;lobby(room);
-  me.timer=setTimeout(()=>{for(const[k,o]of room.players)if(o===me)room.players.delete(k);
-   if(!room.players.size)rooms.delete(room.code);else lobby(room)},30000)});
+// เซิร์ฟเวอร์ "หนีอย่างไทย": ส่งตัวเกมให้ผู้เล่น และส่งต่อข้อมูลระหว่างคนในห้อง
+const http=require('http'),fs=require('fs'),zlib=require('zlib'),crypto=require('crypto'),{Server}=require('socket.io');
+const page=Buffer.from('<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><script src="/socket.io/socket.io.js"></script><style>html,body{margin:0;background:#000}</style></head><body>'+fs.readFileSync(__dirname+'/game.html','utf8')+'</body></html>');
+const gz=zlib.gzipSync(page,{level:9}),tag='"'+crypto.createHash('sha1').update(page).digest('hex')+'"';
+const web=http.createServer((q,r)=>{const u=q.url.split('?')[0];
+  if(u=='/healthz'){r.end('ok');return}
+  if(u!='/'){r.writeHead(404);return r.end()}
+  if(q.headers['if-none-match']==tag){r.writeHead(304);return r.end()}
+  const z=/gzip/.test(q.headers['accept-encoding']||'');
+  r.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache',ETag:tag,...(z?{'Content-Encoding':'gzip'}:{})});r.end(z?gz:page)});
+const io=new Server(web,{perMessageDeflate:{threshold:600},maxHttpBufferSize:1e5}),rooms=new Map();
+const send=r=>{for(const p of r.players)io.to(p.id).emit('room',{code:r.code,you:p.id,started:r.started,players:r.players.map(o=>({id:o.id,name:o.name,role:o.role,host:o.id==r.host}))})};
+io.on('connection',s=>{let r=null;
+  const leave=()=>{if(!r)return;const room=r;r=null;s.leave(room.code);room.players=room.players.filter(p=>p.id!=s.id);
+    if(room.host==s.id){s.to(room.code).emit('closed');rooms.delete(room.code);io.in(room.code).socketsLeave(room.code);return}
+    io.to(room.host).emit('left',s.id);send(room)};
+  s.on('join',(d,ack)=>{if(typeof ack!='function')return;leave();d=d||{};const code=String(d.code||'').toUpperCase();let room=rooms.get(code);
+    if(code&&!room)return ack({error:'ไม่พบห้องนี้'});
+    if(!room){let c;do c=Math.random().toString(36).slice(2,7).toUpperCase().padEnd(5,'X');while(rooms.has(c));room={code:c,host:s.id,players:[],started:false};rooms.set(c,room)}
+    if(room.started)return ack({error:'ห้องนี้กำลังเล่นอยู่'});
+    if(room.players.length>=5)return ack({error:'ห้องเต็ม'});
+    let name=String(d.name||'ผู้เล่น').slice(0,10),n=2;const base=name;while(room.players.some(p=>p.name==name))name=base+' '+n++;
+    const used=room.players.map(p=>p.role);let k=0;while(used.includes('s'+k))k++;
+    const survivors=used.filter(v=>v[0]=='s').length;
+    room.players.push({id:s.id,name,role:survivors<4?'s'+k:'k0'});r=room;s.join(room.code);ack({});send(room)});
+  s.on('role',v=>{if(!r||r.started||!/^(s[0-8]|k[01])$/.test(v))return;const me=r.players.find(p=>p.id==s.id),others=r.players.filter(p=>p!=me);
+    // ห้องเต็ม 5 คนก็ยังเปลี่ยนคนเป็นผีได้: สลับบทกับคนที่เป็นผีอยู่
+    const g=others.find(p=>p.role[0]=='k');if(v[0]=='k'&&g&&me.role[0]=='s'){g.role=me.role;me.role=v;return send(r)}
+    const ok=v[0]=='k'?!g:!others.some(p=>p.role==v)&&others.filter(p=>p.role[0]=='s').length<4;
+    if(ok)me.role=v;send(r)});
+  s.on('start',()=>{if(!r||r.host!=s.id||r.started)return;r.started=true;const players=r.players.map(o=>({id:o.id,name:o.name,role:o.role,host:o.id==r.host}));
+    const seed=crypto.randomInt(1,2**31);for(const p of r.players)io.to(p.id).emit('go',{you:p.id,players,seed});send(r)});
+  s.on('in',d=>{if(r&&r.started&&r.host!=s.id&&d)io.to(r.host).emit('in',s.id,d)});
+  s.on('st',d=>{if(r&&r.host==s.id)s.to(r.code).volatile.emit('st',d)});
+  s.on('over',d=>{if(r&&r.host==s.id){s.to(r.code).emit('st',d);r.started=false;send(r)}});
+  s.on('leave',leave);s.on('disconnect',leave);
 });
-let last=Date.now();
-setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;
- for(const r of rooms.values()){if(!r.started)continue;const all=[...r.players.values()];
-  for(const p of all)M.move(p,p.dx,p.dy,dt);
-  for(const p of all)if(p.sid)io.to(p.sid).volatile.emit('state',{me:{x:p.x,y:p.y,role:p.role},
-   others:all.filter(o=>o!==p&&M.sees(p,o.x|0,o.y|0)).map(o=>({name:o.name,role:o.role,x:o.x,y:o.y}))})}},50);
 web.listen(process.env.PORT||3000,()=>console.log('ready'));
