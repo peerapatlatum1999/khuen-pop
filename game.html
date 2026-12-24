@@ -1449,7 +1449,7 @@ for(const[rid,bid,list]of[['opt','obk',[['ovol','เสียง'],['help','ว�
  b.onclick=()=>{for(const[id]of list)if($(id))$(id).hidden=true;if($('devpw')){$('devpw').value='';$('devmsg').textContent=''}};sync()}})();
 </script>
 <style>#opt:not(.sub)>.secback,#pause:not(.sub)>.secback{display:none!important}#opt.sub>:not(h2):not(.cur):not(.secback):not(#oclose),#pause.sub>:not(h2):not(.cur):not(.secback){display:none!important}</style>
-<script>(()=>{const off=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=document.getElementById("boot");if(b)b.remove()}));if(document.readyState=="complete")off();else addEventListener("load",off)})()</script>
+<script>(()=>{const ready=()=>{const b=document.getElementById("boot");if(!b)return;b.textContent="แตะเพื่อเข้าสู่เกม";b.tabIndex=0;b.style.cursor="pointer";const go=()=>{try{audio()}catch(e){}b.remove()};b.addEventListener("click",go);addEventListener("keydown",function k(){removeEventListener("keydown",k);go()})};if(document.readyState=="complete")ready();else addEventListener("load",ready)})()</script>
 <style>.runner{position:absolute;pointer-events:none;top:50%;transform:translateY(-50%);display:flex;align-items:center}.runner svg{display:block;overflow:visible}
 .runner .b{visibility:hidden}.runner .a{animation:runA .36s steps(1) infinite}.runner .b{animation:runB .36s steps(1) infinite}
 .runner svg:nth-child(even) g{animation-delay:-.18s}
