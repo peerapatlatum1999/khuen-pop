@@ -2,8 +2,11 @@
 const http=require('http'),fs=require('fs'),zlib=require('zlib'),crypto=require('crypto'),{Server}=require('socket.io');
 const page=Buffer.from('<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><script src="/socket.io/socket.io.js"></script><style>html,body{margin:0;background:#000}</style></head><body>'+fs.readFileSync(__dirname+'/game.html','utf8')+'</body></html>');
 const gz=zlib.gzipSync(page,{level:9}),tag='"'+crypto.createHash('sha1').update(page).digest('hex')+'"';
+// ไฟล์รูป/เสียงที่แยกออกมา (a-xxxx.js) ชื่อเปลี่ยนตามเนื้อหา จึงให้เบราว์เซอร์จำไว้ได้ยาว
+const files=new Map(fs.readdirSync(__dirname).filter(f=>/^a-\w+\.js$/.test(f)).map(f=>{const b=fs.readFileSync(__dirname+'/'+f);return['/'+f,{b,gz:zlib.gzipSync(b,{level:9})}]}));
 const web=http.createServer((q,r)=>{const u=q.url.split('?')[0];
   if(u=='/healthz'){r.end('ok');return}
+  const f=files.get(u);if(f){const z=/gzip/.test(q.headers['accept-encoding']||'');r.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'public,max-age=31536000,immutable',...(z?{'Content-Encoding':'gzip'}:{})});return r.end(z?f.gz:f.b)}
   if(u!='/'){r.writeHead(404);return r.end()}
   if(q.headers['if-none-match']==tag){r.writeHead(304);return r.end()}
   const z=/gzip/.test(q.headers['accept-encoding']||'');
