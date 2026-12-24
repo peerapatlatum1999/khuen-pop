@@ -605,9 +605,10 @@ function lobbyExtra(ac,bus){const dec=(s,f)=>ac.decodeAudioData(Uint8Array.from(
 let lm=null,lmOn=false;
 var windG;
 // เบราว์เซอร์ให้เสียงเริ่มได้หลังแตะจอครั้งแรกเท่านั้น
-for(const ev of['pointerdown','keydown'])addEventListener(ev,()=>audio(),{capture:true});
-setInterval(()=>{if(!AC||AC.state!='running')return;const on=!$('menu').hidden&&!document.hidden;if(windG)windG.gain.value=$('menu').hidden?.07:0;if(!lm){if(!on)return;lm=lobbyMusic(AC,master);lobbyExtra(AC,lm.bus)}
- if(on!=lmOn){lmOn=on;const g=lm.bus.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(on?1:0,t+(on?1:.8))}},250);
+for(const ev of['pointerdown','pointerup','touchend','click','keydown'])addEventListener(ev,()=>audio(),{capture:true});
+setInterval(()=>{if(!AC)return;const on=!$('menu').hidden&&!document.hidden;if(windG)windG.gain.value=$('menu').hidden?.07:0;if(!lm){if(!on)return;lm=lobbyMusic(AC,master);lobbyExtra(AC,lm.bus)}
+  if(AC.state!='running')return;
+ if(on!=lmOn){lmOn=on;const g=lm.bus.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(on?1:0,t+(on?.25:.8))}},250);
 let vol=80;try{const v=localStorage.getItem('volp'),o=localStorage.getItem('vol');if(v!==null&&v>=0&&v<=100)vol=+v;else if(o!==null&&+o>=0&&+o<=3)vol=[0,25,50,80][+o]}catch(e){}
 const setVol=v=>{vol=Math.max(0,Math.min(100,+v||0));mute=!vol;$('mute').textContent='เสียง: '+(vol?vol+'%':'ปิด');
  for(const id of['snd','ovol']){const x=$(id),r=x.querySelector('input');r.value=vol;r.style.setProperty('--p',vol+'%');x.querySelector('b').textContent=vol+'%';x.querySelector('.mt').textContent=vol?'เปิด':'ปิด'}
@@ -1456,3 +1457,4 @@ for(const[rid,bid,list]of[['opt','obk',[['ovol','เสียง'],['help','ว�
 #solo .runner{right:9%;width:15%}#menu[data-s=home] #home #solo{padding:0 21% 0 6%!important}#solo .runner svg{width:100%}
 #multi .runner{right:3%;width:28%}#multi .runner svg{width:34%;margin-left:-12%;flex:none}#multi .runner svg:first-child{margin-left:0}
 @media (prefers-reduced-motion:reduce){.runner g{animation:none!important}}</style><script>(()=>{const S='<svg viewBox="0 0 96 100" fill="#14100e" stroke="#14100e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><g class="a"><circle cx="61" cy="14" r="11" stroke="none"/><path d="M55 31L46 55" stroke-width="16"/><path d="M54 33L70 44L84 33"/><path d="M54 33L36 33L27 48"/><path d="M47 56L66 66L63 90"/><path d="M46 56L30 74L9 76"/></g><g class="b"><circle cx="61" cy="14" r="11" stroke="none"/><path d="M55 31L46 55" stroke-width="16"/><path d="M54 33L66 48L80 52"/><path d="M54 33L41 41L40 56"/><path d="M47 56L55 74L46 93"/><path d="M46 56L35 70L20 60"/></g></svg>';for(const[id,n]of[["solo",1],["multi",4]]){const d=document.createElement("span");d.className="runner";d.setAttribute("aria-hidden","true");d.innerHTML=S.repeat(n);document.getElementById(id).appendChild(d)}})()</script>
+<script>addEventListener("load",()=>{try{audio()}catch(e){}})</script>
