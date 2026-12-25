@@ -23,10 +23,10 @@ io.on('connection',s=>{let r=null;
     if(room.started)return ack({error:'ห้องนี้กำลังเล่นอยู่'});
     if(room.players.length>=5)return ack({error:'ห้องเต็ม'});
     let name=String(d.name||'ผู้เล่น').slice(0,10),n=2;const base=name;while(room.players.some(p=>p.name==name))name=base+' '+n++;
-    const used=room.players.map(p=>p.role);let k=0;while(used.includes('s'+k))k++;
+    const used=room.players.map(p=>p.role);const k=[1,2,4,5,7].find(n=>!used.includes('s'+n));
     const survivors=used.filter(v=>v[0]=='s').length;
     room.players.push({id:s.id,name,role:survivors<4?'s'+k:'k0'});r=room;s.join(room.code);ack({});send(room)});
-  s.on('role',v=>{if(!r||r.started||!/^(s[0-8]|k[01])$/.test(v))return;const me=r.players.find(p=>p.id==s.id),others=r.players.filter(p=>p!=me);
+  s.on('role',v=>{if(!r||r.started||!/^(s[12457]|k0)$/.test(v))return;const me=r.players.find(p=>p.id==s.id),others=r.players.filter(p=>p!=me);
     // ห้องเต็ม 5 คนก็ยังเปลี่ยนคนเป็นผีได้: สลับบทกับคนที่เป็นผีอยู่
     const g=others.find(p=>p.role[0]=='k');if(v[0]=='k'&&g&&me.role[0]=='s'){g.role=me.role;me.role=v;return send(r)}
     const ok=v[0]=='k'?!g:!others.some(p=>p.role==v)&&others.filter(p=>p.role[0]=='s').length<4;
