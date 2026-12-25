@@ -346,7 +346,7 @@ const R5={"meru":[0,0,253,329],"yaksha":[255,0,150,300],"ubosot":[407,0,268,297]
 const spr5=(n,x,y,w)=>{const r=R5[n],W=w*T,H=W*r[3]/r[2];g.imageSmoothingEnabled=true;g.drawImage(IMG5,r[0],r[1],r[2],r[3],x*T-W/2,y*T-H,W,H)};
 let GROUND=null;
 function ground(){if(GROUND)return GROUND;if(!TEX.complete||!TEX.width)return null;
- const{map,N,TOWN,U,OY}=M,P=32,k=P/U,c=document.createElement('canvas');c.width=c.height=N*P;const x=c.getContext('2d');
+ const{map,N,TOWN,U,OY}=M,P=32,k=P/U,c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d');
  const pat=(i,sc=1)=>{const t=document.createElement('canvas'),n=160*sc;t.width=t.height=n*2;const q=t.getContext('2d'),cell=document.createElement('canvas');cell.width=cell.height=160;cell.getContext('2d').drawImage(TEX,i*160,0,160,160,0,0,160,160);for(const[fx,fy]of[[1,1],[-1,1],[1,-1],[-1,-1]]){q.setTransform(fx,0,0,fy,n,n);q.drawImage(cell,0,0,160,160,0,0,n,n)}return x.createPattern(t,'repeat')};
  const stroke=(pts,w,style)=>{x.strokeStyle=style;x.lineWidth=w*k;x.lineJoin=x.lineCap='round';x.beginPath();pts.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](a*k,b*k));x.stroke()};
  x.fillStyle=pat(0);x.fillRect(0,0,c.width,c.height);x.fillStyle='#07140ae0';x.fillRect(0,0,c.width,c.height);return GROUND=c;x.save();x.translate(0,OY*P);
@@ -1013,7 +1013,7 @@ function frame(now){$('gear').hidden=false;$('mute').hidden=true;const dt=Math.m
   const z=Math.max(cv.width,cv.height)/((view===K?22:14)*T)*(ED.on?ED.zoom:G.zoom||1);
   shake=ED.on?0:Math.max(0,shake-dt);g.setTransform(z,0,0,z,cv.width/2-view.x*T*z+(Math.random()-.5)*shake*40,cv.height/2-view.y*T*z+(Math.random()-.5)*shake*40);g.imageSmoothingEnabled=false;
   if(G.zone){G.zone();requestAnimationFrame(frame);return}
-  const vis=new Set();{const gr=ground();if(gr){g.imageSmoothingEnabled=true;g.drawImage(gr,0,0,N*T,N*T);g.imageSmoothingEnabled=false}M.zground()}
+  const vis=new Set();{const gr=ground();if(gr){g.imageSmoothingEnabled=true;g.save();g.scale(T/32,T/32);g.fillStyle=gr.pat||(gr.pat=g.createPattern(gr,'repeat'));g.fillRect(0,0,M.N*32,M.N*32);g.restore();g.imageSmoothingEnabled=false}M.zground()}
   for(let y=Math.max(0,(view.y|0)-12);y<Math.min(N,(view.y|0)+13);y++)for(let x=Math.max(0,(view.x|0)-12);x<Math.min(N,(view.x|0)+13);x++)if(G.reveal||ED.on||sees(view,x,y))vis.add(y*N+x);
   if(G.reveal)for(let n=0;n<N*N;n++)vis.add(n);
   if(view.in)for(let y=(view.y|0)-7;y<=(view.y|0)+7;y++)for(let x=(view.x|0)-7;x<=(view.x|0)+7;x++)if(M.zrect(x,y)&&Math.hypot(x+.5-view.x,y+.5-view.y)<7)vis.add(y*N+x);
