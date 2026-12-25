@@ -1246,7 +1246,7 @@ function unpack(d){const{S,K}=G,all=[...S,K];
   if(k.grab){const id=k.grab.x+','+k.grab.y;if(id!=gid){gid=id;K.grab={...k.grab}}}else gid=null;
   if(k.rice&&k.rice[3]!=rid){rid=k.rice[3];K.riceFx={x:k.rice[0],y:k.rice[1],t:performance.now()/1000-k.rice[2]}}
   d.h.forEach((v,i)=>G.shr[i].p=v);d.n.forEach((v,i)=>Object.assign(G.npc[i],{x:v[0],y:v[1],face:v[2]}));
-  G.carry=d.c>=0?all[d.c]:null;G.time=d.time;G.gate=d.gate;if(d.gs)d.gs.forEach(([id,q],i)=>{if(gates[i].id!==id)gset(gates[i],id);gates[i].p=q});G.end=d.end;if(d.over&&!G.over)finish(d.over)}
+  G.carry=d.c>=0?all[d.c]:null;G.time=d.time;G.gate=d.gate;if(d.gs)d.gs.forEach(([id,q],i)=>{M.gsync(i,id,q)});G.end=d.end;if(d.over&&!G.over)finish(d.over)}
 netFrame=(dt,input)=>{G.done=()=>G.shr.filter(h=>h.p>=1).length;if(inbox){unpack(inbox);inbox=null}trail(dt);
   for(const p of[...G.S,G.K]){if(p.tx!=null){const a=Math.min(1,dt*16);p.x+=(p.tx-p.x)*a;p.y+=(p.ty-p.y)*a}}
   if(paused)input={dx:0,dy:0};const now=performance.now(),m=Math.hypot(input.dx,input.dy)||1,o={dx:Math.round(input.dx/m*100)/100,dy:Math.round(input.dy/m*100)/100,act:!!input.act,q:!!input.q,r:!!input.r,z:M.zq()},j=JSON.stringify(o);
@@ -1869,7 +1869,7 @@ function gpick(){const a=[0,1,2,3];for(let i=3;i;i--){const j=Math.random()*(i+1
 gpick();
 {const _n=newGame;newGame=function(...a){gpick();return _n(...a)}}
 const gblk=(x,y)=>gates.some(g=>g.b!=null&&y<g.b-.05&&y>g.b-1.4&&Math.abs(x-g.x)<3.1);
-M.gblk=gblk;
+M.gblk=gblk;M.gsync=(i,id,q)=>{if(gates[i].id!==id)gset(gates[i],id);gates[i].p=q};
 function gdraw(e){if(!GIMG[0].complete||!GIMG[1].complete)return;const t=performance.now()/1000,open=e.p>=1,w=6.5*T,hh=w*465/460,X=e.x*T-w/2,Y=e.b*T-hh,P=(a,b)=>[X+a*w,Y+b*hh];
  g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(GIMG[open?1:0],X,Y,w,hh);
  const glow=(x,y,r,a,c='255,210,130')=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
