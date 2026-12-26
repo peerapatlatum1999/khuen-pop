@@ -910,6 +910,8 @@ function addDecor(I){const D={"z7_khrae": [112, 78, 1.9], "z7_tung": [72, 170, 0
   Z.items.push([n,X,Y,bw?-100:-101.2,k,bw?1:0,0])}}
 // ---- โหมดจัดฉาก (แบบเดอะซิมส์) ----
 let ED={on:false,draw:(it,w,h,k,fn)=>fn()};
+// ฉากที่บันทึกขึ้นเว็บ: โหลดตั้งแต่เปิดหน้า ทุกเครื่องได้ฉากเดียวกัน
+const WEBL=(()=>{try{return fetch('/layout.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)}catch(e){return Promise.resolve(null)}})();
 (function wait(){if(!M.edi||!M.edi.A())return setTimeout(wait,60);ED=(()=>{const I=M.edi,Z=I.Z,KEY='nee-layout-1';I.I2()[0]=M.uboExt;addChedi(I);addDecor(I);addTemple(I);addTurns(I);addCandle(I);for(const id of[24,25]){const Z=I.Z,[,,w,hh]=Z.rect[id],k=Z.solid.length,r=30,q=[[-100-r,-100],[-100,-114],[-100+r,-100],[-100,-91]];Z.solid.push(q.map(p=>[p[0],p[1]]));I.zbox.push([-130,-114,-70,-91]);Z.items.push([id,-4800-(w>>1),-4800-Math.round(hh*.85),-100,k,1,0])}
 const DS={};
 {const B=I.ZD.ubosot,put=(id,px,py,s,bw)=>{const[,,w,hh]=Z.rect[id],X=B.at[0]*48+px,Y=B.at[1]*48+py-.15*hh*s,cx=X/48,cy=Y/48,r=bw/2,k=Z.solid.length;
@@ -951,6 +953,7 @@ function clean(v){const out=empty();out.auto=v.auto===0?0:1;for(const k in v.o||
 let cache=new Map(),old=new Map();const dirty=()=>{for(const[k,v]of cache)old.set(k,v);cache=new Map()};
 L=clean({"v":1,"o":{"548":{"dx":0,"dy":0,"r":0,"s":0.481,"f":0,"z":0,"del":0},"549":{"dx":0,"dy":0,"r":0,"s":0.481,"f":0,"z":0,"del":0},"550":{"dx":0.15749036642413827,"dy":-0.5756284462271033,"r":0,"s":0.311,"f":0,"z":0.0014,"del":0},"551":{"dx":-0.31456044201209465,"dy":-0.7064269327177044,"r":0,"s":0.406,"f":0,"z":0.0004,"del":0}},"add":[{"dx":122.30918739186598,"dy":128.34876829289954,"r":0,"s":0.565,"f":0,"z":0,"del":0,"src":531},{"dx":0.6277748094774971,"dy":-0.8026231716035781,"r":0,"s":0.3,"f":0,"z":0,"del":0,"src":550}],"p":{},"pt":{},"g":{},"auto":1,"pr":[],"gr":[]});
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)L=clean(s)}catch(e){}
+ let LT=0;try{LT=+localStorage.getItem(KEY+'-t')||0}catch(e){}
 function apply(live){if(!live)chunks.clear();Z.items.length=BI.length;Z.solid.length=BS.length;I.zbox.length=BS.length;
  BI.forEach((b,i)=>{const o=L.o[i]||(DS[i]?{...def(),s:DS[i]}:null);if(o)place(i,i,o);else{const it=b.slice();if(Z.items[i]&&Z.items[i].well)it.well=1;Z.items[i]=it;for(let k=0;k<b[5];k++){const P=BS[b[4]+k].map(q=>q.slice());Z.solid[b[4]+k]=P;I.zbox[b[4]+k]=[Math.min(...P.map(q=>q[0])),Math.min(...P.map(q=>q[1])),Math.max(...P.map(q=>q[0])),Math.max(...P.map(q=>q[1]))]}}if(i===wellI)Z.items[i].well=1});
  L.add.forEach((a,k)=>{const it=place(BI.length+k,a.src,a);if(a.src===wellI)delete it.well});
@@ -968,7 +971,17 @@ let lastG=null;
 function sync(force){if(!G||(!force&&G===lastG))return;lastG=G;
  for(const q of G.shr)if(q.art){const s=PTS['z'+(q.art==1?2:q.art)+'shr'];q.x=s.x;q.y=s.y}else if(q.z){q.x=I.ZSHR[0];q.y=I.ZSHR[1]}
  (G.jars||[]).forEach((q,n)=>{if(Z.jars[n]){q.x=Z.jars[n][0];q.y=Z.jars[n][1]}})}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(L));return true}catch(e){return false}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(L));LT=Date.now();localStorage.setItem(KEY+'-t',LT);return true}catch(e){return false}};
+// ---- บันทึกขึ้นเว็บ ----
+ let webBusy=false;
+ async function webSave(pw){if(webBusy)return;const PK='nee-edpw';pw=pw||(()=>{try{return localStorage.getItem(PK)}catch(e){return null}})();if(!pw)return askPw();
+  webBusy=true;say('กำลังบันทึกขึ้นเว็บ...');const t=Date.now();let r,d={};
+  try{r=await fetch('/layout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pw,t,layout:JSON.parse(packed().replace(/^NEE1:/,''))})});d=await r.json().catch(()=>({}))}catch(e){webBusy=false;return say('ต่อเว็บไม่ได้ ลองใหม่อีกครั้ง')}
+  webBusy=false;if(r.status===403){try{localStorage.removeItem(PK)}catch(e){}say('รหัสไม่ถูกต้อง');return askPw()}
+  if(!r.ok||!d.ok)return say(d.error||'บันทึกขึ้นเว็บไม่สำเร็จ');try{localStorage.setItem(PK,pw);localStorage.setItem(KEY,JSON.stringify(L));LT=t;localStorage.setItem(KEY+'-t',t)}catch(e){}
+  say(d.github?'ขึ้นเว็บแล้ว ทุกเครื่องจะได้ฉากนี้':'ขึ้นเว็บแล้ว แต่ยังเก็บลง GitHub ไม่ได้ ถ้าเซิร์ฟเวอร์รีสตาร์ตจะหาย')}
+ function askPw(){const s=sheet('รหัสบันทึกขึ้นเว็บ'),t=mk('input',s);t.type='password';t.autocomplete='current-password';t.style.cssText='width:100%;box-sizing:border-box;padding:10px;margin:6px 0;font:inherit;font-size:16px;color:#f3e6c4;background:#12201e;border:1px solid #6b5a33;border-radius:8px';
+  B(s,'บันทึกขึ้นเว็บ',()=>{const v=t.value.trim();if(!v)return;s.remove();webSave(v)});setTimeout(()=>t.focus(),50)}
 // ---- ย้อนกลับ ----
 let undo=[],redo=[];const snap=()=>{undo.push(JSON.stringify(L));if(undo.length>60)undo.shift();redo=[]};
 function back(a,b){if(!a.length)return;b.push(JSON.stringify(L));L=JSON.parse(a.pop());if(sel&&!sel.pt&&sel.n>=BI.length+L.add.length)sel=null;apply();save();ui()}
@@ -1125,7 +1138,7 @@ function ui(){if(!E.on)return;const keep=bar.scrollTop;bar.textContent='';const 
   r=row();B(r,'วางเสร็จ / เลิกเลือก',()=>{sel=null;mode='pick';ui()})}
  r=row('ตัวช่วย');B(r,'สีทางเดิน',()=>{show=!show;ui()},show);B(r,'ดูดเข้าตาราง',()=>{snapG=!snapG;ui()},snapG);B(r,'เลือกกำแพงได้',()=>{walls=!walls;ui()},walls);
  B(r,'ร่องที่ปิดอัตโนมัติ',()=>{snap();L.auto=L.auto?0:1;apply();save();ui()},!!L.auto);
- r=row('เพิ่มและบันทึก');B(r,'คลังสิ่งของ',palette);B(r,'ชุดสำเร็จรูป',setSheet);B(r,'บันทึก',()=>say(save()?'บันทึกในเครื่องแล้ว':'เครื่องนี้บันทึกไม่ได้ ใช้ปุ่มคัดลอกโค้ด'));B(r,'คัดลอกโค้ด',exportCode);B(r,'วางโค้ด',importCode);
+ r=row('เพิ่มและบันทึก');B(r,'คลังสิ่งของ',palette);B(r,'ชุดสำเร็จรูป',setSheet);B(r,'บันทึก',()=>say(save()?'บันทึกในเครื่องแล้ว':'เครื่องนี้บันทึกไม่ได้ ใช้ปุ่มคัดลอกโค้ด'));B(r,'บันทึกขึ้นเว็บ',()=>webSave());B(r,'คัดลอกโค้ด',exportCode);B(r,'วางโค้ด',importCode);
  r=row();B(r,'ล้างสีระบายทั้งหมด',function(){confirm2(this,()=>{snap();L.p={};apply();save()})});B(r,'คืนฉากเดิมทั้งหมด',function(){confirm2(this,()=>{snap();L=empty();sel=null;apply();save();ui()})});
  (window.__ic&&window.__ic(),bar.scrollTop=keep);status()}
 function confirm2(b,fn){if(b.dataset.ok){fn();b.textContent=b.dataset.t;delete b.dataset.ok;return}b.dataset.ok=1;b.dataset.t=b.textContent;b.textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{if(b.dataset.ok){b.textContent=b.dataset.t;delete b.dataset.ok}},3000)}
@@ -1162,6 +1175,7 @@ function open(){if(E.on||!G||G.net)return;E.on=true;mode='pick';sel=null;E.cam={
 window.__edclose=()=>E.on&&close();function close(){E.on=false;fingers.clear();drag=pinch=null;root.querySelectorAll('.sheet').forEach(s=>s.remove());root.hidden=true;document.body.classList.remove('editing');I.retile();
  for(const me of[G.K,...G.S])if(me&&!me.in&&!me.well&&!me.jar&&!['pole','carried','dead','out'].includes(me.st)&&!I.zfree(me.x,me.y))for(let r=.2;r<8;r+=.2){let q=null;for(let a=0;a<6.3;a+=.4){const x=me.x+Math.cos(a)*r,y=me.y+Math.sin(a)*r;if(I.zfree(x,y)){q=[x,y];break}}if(q){me.x=me.lx=q[0];me.y=me.ly=q[1];break}}}
 apply();setInterval(()=>sync(),500);
+WEBL.then(w=>{if(!w||!w.layout||(+w.t||0)<=LT||E.on)return;let v;try{v=clean(w.layout)}catch(e){return}L=v;apply();LT=+w.t;try{localStorage.setItem(KEY,JSON.stringify(L));localStorage.setItem(KEY+'-t',LT)}catch(e){}if(typeof NAV!=='undefined'&&NAV)NAV.dirty=true});
 // วาดสิ่งของที่หมุน/ย่อขยาย
 function draw(it,w,h,k,fn){const t=it.tf;if(!t)return fn();const x=(it[1]+w/2)*k,y=(it[2]+h*.85)*k;g.save();g.translate(x,y);g.rotate(t.r*Math.PI/180);g.scale(t.f?-t.s:t.s,t.s);g.translate(-x,-y);fn();g.restore()}
 return Object.assign(E,{toWorld:(x,y)=>world({clientX:x,clientY:y}),paintGround,open,close,draw,apply,noRoof:()=>E.on&&noRoof,code:packed,get L(){return L}})})()})();
