@@ -213,18 +213,13 @@ function job(s){if(hid(s))return null;const mate=st=>G.S.find(o=>o!==s&&!hid(o)&
  if(G.done()<M.need()&&!s.in){o=G.shr.find(h=>h.p<1&&D(s,h)<3.4);if(o)return['จุดธูป',o,0]}
  else{o=gates.find(g=>D(s,g)<1.6);if(o)return[o.p<1?'เปิดประตู':'หนีออก',o,15]}
  return null}
-function lineSpots(o){const ok=p=>!M.zfree||M.zfree(p.x,p.y);if(o.line&&o.line.every(ok))return o.line;
+function lineSpots(o){const ok=p=>!M.zfree||M.zfree(p.x,p.y),lk=o.x+','+o.y;if(o.line&&o.lk===lk&&o.line.every(ok))return o.line;o.lk=lk;
  for(const gap of[1.1,.95,.8])for(const dy of[0,.3,-.3,.6,.9,1.2,1.5])for(const dx of[0,-.5,.5,-1,1,-1.5,1.5]){const l=[-2,-1,0,1,2].map(i=>({x:o.x+dx+i*gap,y:o.y+dy}));if(l.every(ok))return o.line=l}
  return o.line=[{x:o.x,y:o.y}]}
 function lineUp(s,o,dt){const P=lineSpots(o),live=q=>q.lineO===o&&Math.abs(q.lineAt-G.time)<.25,used=G.S.filter(q=>q!==s&&live(q)).map(q=>q.lineI);
  if(!live(s)||used.includes(s.lineI)){let best=0,bd=1e9;P.forEach((p,i)=>{const d=D(s,p);if(!used.includes(i)&&d<bd){bd=d;best=i}});s.lineO=o;s.lineI=best;s.lineT=0;s.path=null}
  s.lineAt=G.time;const q=P[s.lineI]||P[0];if(D(s,q)>.12&&s.lineT<4){s.lineT+=dt;go(s,q,dt);return false}
- const C=shrCen(o)||[o.x,o.y-1];s.face=Math.atan2(C[1]-s.y,C[0]-s.x);return true}
-// กลางภาพศาลที่ใกล้จุดจุดธูปที่สุด ให้คนคุกเข่าหันเข้าหาศาล (ศาลย้ายได้ในโหมดจัดฉาก จึงหาใหม่ทุก 2 วินาที)
-function shrCen(o){if(o.z&&typeof SHR!=='undefined')return SHR.c;const now=performance.now();if(o.cen&&o.cen.x===o.x&&o.cen.y===o.y&&now-o.cen.t<2000)return o.cen.c;
- let c=null,bd=6;if(typeof ZONE1!=='undefined')for(const it of ZONE1.items){if(!it||it.del||!/^(shrine|z\d_g?shrine)(@\d)?$/.test(it[0]))continue;const R=ZONE1.rect[it[0]];if(!R)continue;
-  const x=(it[1]+R[2]/2)/48,d=Math.hypot(x-o.x,(it[2]+R[3]*.85)/48-o.y);if(d<bd){bd=d;c=[x,(it[2]+R[3]*.6)/48]}}
- o.cen={x:o.x,y:o.y,t:now,c};return c}
+ const fs=o.fs,C=!fs&&M.shrC?M.shrC(o):null;s.face=fs?Math.atan2(-.4,fs):C?Math.atan2(C[1]-s.y,C[0]-s.x):Math.atan2(o.y-1-s.y,o.x-s.x);return true}
 function work(s,dt){const j=job(s);if(!j)return;const[label,o,need,fin]=j;
  s.act={'จุดธูป':0,'พยุงเพื่อน':1,'รักษาเพื่อน':1,'ช่วยออกจากวงอาคม':1,'เปิดประตู':3}[label];if(o&&o.x!=null)s.face=Math.atan2(o.y-s.y,o.x-s.x);
  if(label.startsWith('ไหว้พระ')){s.face=Math.atan2(o.face[1]-s.y,o.face[0]-s.x);o.lit=1;s.prog+=dt;s.doing=true;s.pray=s.prog;if(s.prog>=need){fin();s.prog=0}return}
@@ -928,6 +923,7 @@ const BI=Z.items.map(it=>it.slice()),BS=Z.solid.map(p=>p.map(q=>q.slice())),BJ=Z
  BW={at:I.WEL.at.slice(),in:I.WEL.in.slice()},BSH={c:I.SHR.c.slice(),z:I.ZSHR.slice(),slots:I.SHR.slots.map(a=>a.slice())},
  BP={pole0:poles[0],pole1:poles[1],pole2:poles[2],pole3:poles[3],z2shr:shr.find(h=>h.art),z3shr:shr.find(h=>h.art==3),z4shr:shr.find(h=>h.art==4),z5shr:shr.find(h=>h.art==5),z6shr:shr.find(h=>h.art==6),pole4:poles[4],pole5:poles[5],pole6:poles[6],pole7:poles[7],pole8:poles[8],pole9:poles[9],pole10:poles[10],pole11:poles[11],gate0:gates[0],gate1:gates[1]};for(const k in BP)BP[k]=[BP[k].x,BP[k].y];
 const PTS={pole0:poles[0],pole1:poles[1],pole2:poles[2],pole3:poles[3],z2shr:shr.find(h=>h.art),z3shr:shr.find(h=>h.art==3),z4shr:shr.find(h=>h.art==4),z5shr:shr.find(h=>h.art==5),z6shr:shr.find(h=>h.art==6),pole4:poles[4],pole5:poles[5],pole6:poles[6],pole7:poles[7],pole8:poles[8],pole9:poles[9],pole10:poles[10],pole11:poles[11],gate0:gates[0],gate1:gates[1]},PN={pole0:'วงอาคม 1',pole1:'วงอาคม 2',pole2:'วงอาคม 3 (โซน 2)',pole3:'วงอาคม 4 (โซน 2)',z2shr:'จุดจุดธูปศาล (โซน 2)',z3shr:'จุดจุดธูปศาล (โซน 3)',z4shr:'จุดจุดธูปศาล (โซน 4)',z5shr:'จุดจุดธูปศาล (โซน 5)',z6shr:'จุดจุดธูปศาล (โซน 6)',pole4:'วงอาคม 5 (โซน 3)',pole5:'วงอาคม 6 (โซน 3)',pole6:'วงอาคม 7 (โซน 4)',pole7:'วงอาคม 8 (โซน 4)',pole8:'วงอาคม 9 (โซน 5)',pole9:'วงอาคม 10 (โซน 5)',pole10:'วงอาคม 11 (โซน 6)',pole11:'วงอาคม 12 (โซน 6)',gate0:'ประตูออก 1',gate1:'ประตูออก 2'};
+ PTS.z1shr={x:I.ZSHR[0],y:I.ZSHR[1]};BP.z1shr=I.ZSHR.slice();PN.z1shr='จุดจุดธูปศาล (โซน 1)';
 const anchor=it=>{const[,,w,h]=Z.rect[it[0]];return[(it[1]+w/2)/48,(it[2]+h*.85)/48]};
 const rectOf=i=>Z.rect[BI[i][0]],wall=i=>BI[i]&&BI[i][6]===1,
  LOCK=new Set([...Object.values(I.ZD).map(d=>d.item),...Object.values(I.ZS).map(s=>s.at?BI.findIndex(it=>BS.slice(it[4],it[4]+it[5]).some(p=>I.inPoly(s.at[0],s.at[1],p))):-1),BI.findIndex(it=>it[5]===4)]),
@@ -936,7 +932,7 @@ const rectOf=i=>Z.rect[BI[i][0]],wall=i=>BI[i]&&BI[i][6]===1,
 const jarHit=BJ.map(j=>{let best=-1,bd=j[2]?3:1e9;BI.forEach((b,i)=>{if(j[2]){if(!b[5]||b[6]===1)return;const[x,y]=anchor(b),d=Math.hypot(x-j[0],y-j[1]);if(d<bd){bd=d;best=i}}else if(Math.abs(b[1]+36-j[0]*48)<2&&Math.abs(b[2]+64-j[1]*48)<2)best=i});return best}),
  jarOf=i=>jarHit.indexOf(i),wellI=BI.findIndex(it=>it[1]==1170&&it[2]==528);
 if(wellI>=0)Z.items[wellI].well=1;
-const empty=()=>({v:1,o:{},add:[],p:{},pt:{},g:{},auto:1});
+const empty=()=>({v:1,o:{},add:[],p:{},pt:{},g:{},auto:1,sf:{}});
 let L=empty();
 const def=()=>({dx:0,dy:0,r:0,s:1,f:0,z:0,del:0});
 const xf=(x,y,A,B,o)=>{let u=(x-A[0])*o.s*(o.f?-1:1),v=(y-A[1])*o.s;const c=Math.cos(o.r*Math.PI/180),s=Math.sin(o.r*Math.PI/180);return[B[0]+u*c-v*s,B[1]+u*s+v*c]};
@@ -954,7 +950,7 @@ const num=(v,d)=>Number.isFinite(+v)?+v:d,fix=o=>({dx:num(o.dx,0),dy:num(o.dy,0)
 function clean(v){const out=empty();out.auto=v.auto===0?0:1;for(const k in v.o||{})if(BI[+k]&&!locked(+k)&&!FIX.has(+k))out.o[+k]=fix(v.o[k]);
  for(const a of v.add||[])if(a&&BI[a.src]&&!locked(a.src))out.add.push(Object.assign(fix(a),{src:a.src}));
  for(const k in v.g||{})if(v.g[k]>=0&&v.g[k]<6)out.g[k]=v.g[k]|0;for(const[j,a,b,q]of v.gr||[])for(let i=a;i<b&&i-a<1000;i++)if(q>=0&&q<6)out.g[j*1000+i]=q|0;for(const k in v.p||{})out.p[k]=v.p[k]?1:0;for(const[j,a,b,q]of v.pr||[])for(let i=a;i<b&&i-a<1000;i++)out.p[j*1000+i]=q?1:0;
- for(const k in v.pt||{})if(BP[k]&&Number.isFinite(v.pt[k][0])&&Number.isFinite(v.pt[k][1]))out.pt[k]=[v.pt[k][0],v.pt[k][1]];return out}
+ for(const k in v.pt||{})if(BP[k]&&Number.isFinite(v.pt[k][0])&&Number.isFinite(v.pt[k][1]))out.pt[k]=[v.pt[k][0],v.pt[k][1]];for(const k in v.sf||{})if(BP[k]&&(v.sf[k]==1||v.sf[k]==-1))out.sf[k]=+v.sf[k];return out}
 let cache=new Map(),old=new Map();const dirty=()=>{for(const[k,v]of cache)old.set(k,v);cache=new Map()};
 L=clean({"v":1,"o":{"548":{"dx":0,"dy":0,"r":0,"s":0.481,"f":0,"z":0,"del":0},"549":{"dx":0,"dy":0,"r":0,"s":0.481,"f":0,"z":0,"del":0},"550":{"dx":0.15749036642413827,"dy":-0.5756284462271033,"r":0,"s":0.311,"f":0,"z":0.0014,"del":0},"551":{"dx":-0.31456044201209465,"dy":-0.7064269327177044,"r":0,"s":0.406,"f":0,"z":0.0004,"del":0}},"add":[{"dx":122.30918739186598,"dy":128.34876829289954,"r":0,"s":0.565,"f":0,"z":0,"del":0,"src":531},{"dx":0.6277748094774971,"dy":-0.8026231716035781,"r":0,"s":0.3,"f":0,"z":0,"del":0,"src":550}],"p":{},"pt":{},"g":{},"auto":1,"pr":[],"gr":[]});
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1)L=clean(s)}catch(e){}
@@ -970,11 +966,11 @@ function apply(live){if(!live)chunks.clear();Z.items.length=BI.length;Z.solid.le
  const si=BI.findIndex(b=>b[0]==='shr2'),h=L.o[si]||def();I.SHR.c[0]=BSH.c[0]+h.dx;I.SHR.c[1]=BSH.c[1]+h.dy;I.ZSHR[0]=BSH.z[0]+h.dx;I.ZSHR[1]=BSH.z[1]+h.dy;
  Z.lamps.forEach((q,n)=>{const o=L.o[lampI[n]]||def();q[0]=BL[n][0]+o.dx;q[1]=BL[n][1]+o.dy});
  I.SHR.tf=h.r||h.f||h.s!=1?h:null;I.SHR.slots.forEach((a,n)=>{a[0]=BSH.slots[n][0]*h.s;a[1]=BSH.slots[n][1]*h.s});
- for(const k in PTS){const p=L.pt[k]||BP[k];PTS[k].x=p[0];PTS[k].y=p[1]}
+ for(const k in PTS){const p=L.pt[k]||(k==='z1shr'?I.ZSHR.slice():BP[k]);PTS[k].x=p[0];PTS[k].y=p[1]}if(L.pt.z1shr){I.ZSHR[0]=L.pt.z1shr[0];I.ZSHR[1]=L.pt.z1shr[1]}
  I.PAINT.clear();for(const k in L.p)I.PAINT.set(+k,L.p[k]);I.AUTO.v=!!L.auto;if(!live){dirty();I.retile()}sync(true)}
 let lastG=null;
 function sync(force){if(!G||(!force&&G===lastG))return;lastG=G;
- for(const q of G.shr)if(q.art){const s=PTS['z'+(q.art==1?2:q.art)+'shr'];q.x=s.x;q.y=s.y}else if(q.z){q.x=I.ZSHR[0];q.y=I.ZSHR[1]}
+ for(const q of G.shr)if(q.art){const k='z'+(q.art==1?2:q.art)+'shr',s=PTS[k];q.x=s.x;q.y=s.y;q.fs=(L.sf||{})[k]||0}else if(q.z){q.x=I.ZSHR[0];q.y=I.ZSHR[1];q.fs=(L.sf||{}).z1shr||0}
  (G.jars||[]).forEach((q,n)=>{if(Z.jars[n]){q.x=Z.jars[n][0];q.y=Z.jars[n][1]}})}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(L));LT=Date.now();localStorage.setItem(KEY+'-t',LT);return true}catch(e){return false}};
 // ---- บันทึกขึ้นเว็บ ----
@@ -1018,7 +1014,7 @@ function down(e){e.preventDefault();view.setPointerCapture(e.pointerId);fingers.
  const[x,y]=world(e);
  if(mode==='place'){ghost=[x,y];drag={stamp:1};return}
  if(mode==='block'||mode==='open'||mode==='erase'||mode==='paint'){snap();drag={paint:1,x,y};dab(x,y);return}
- if(mode==='drag'&&sel){const p=sel.pt?L.pt[sel.pt]||BP[sel.pt]:[rec().dx,rec().dy];drag={move:1,x,y,p:p.slice(),cx:e.clientX,cy:e.clientY,moved:false};return}
+ if(mode==='drag'&&sel){const p=sel.pt?L.pt[sel.pt]||[PTS[sel.pt].x,PTS[sel.pt].y]:[rec().dx,rec().dy];drag={move:1,x,y,p:p.slice(),cx:e.clientX,cy:e.clientY,moved:false};return}
  drag={pan:1,cx:e.clientX,cy:e.clientY,moved:false,x,y}}
 function move(e){if(!fingers.has(e.pointerId)){if(mode==='place'&&e.pointerType==='mouse')ghost=world(e);return}fingers.set(e.pointerId,[e.clientX,e.clientY]);
  const r=view.getBoundingClientRect(),f=cv.width/r.width/Zk();
@@ -1131,7 +1127,7 @@ function ui(){if(!E.on)return;const keep=bar.scrollTop;bar.textContent='';const 
  if(mode==='paint'){r=row('ลายพื้น');const PN2=['ดินแห้งแตกเก่า','หญ้าสนาม','พื้นไม้กระดาน','พื้นอิฐวัด','โคลนเปียก','ดินใบไม้แห้ง','ถนนลูกรังร่องเกวียน','ดินชื้นแตกระแหง','หญ้าปนตะไคร่','ลานศิลาแลงก้อนเล็ก','ลานศิลาแลงแผ่นใหญ่'];for(const[gt,list]of[['ถนน',[6]],['ดินและโคลน',[0,7,4,5]],['หญ้า',[1,8]],['พื้นปู',[10,9,3,2]]]){r=row(gt);list.forEach(n=>{const t=PN2[n];const b=B(r,t,()=>{tex=n;ui()},tex===n);b.style.cssText='min-width:30%;min-height:52px;text-shadow:0 1px 3px #000,0 0 3px #000;background:url('+PTEX[n].src+') center/140px;'+(tex===n?'border:3px solid #fff':'')});}r=row();B(r,'ลบพื้นที่ทา',()=>{tex=-1;ui()},tex===-1)}
  if(mode==='block'||mode==='open'||mode==='erase'||mode==='paint'){r=row('ขนาดแปรง');for(const[n,t]of[[1,'เล็ก'],[2,'กลาง'],[4,'ใหญ่'],[7,'ใหญ่มาก']])B(r,t,()=>{brush=n;ui()},brush===n)}
  if((mode==='pick'||mode==='drag')&&sel){r=row(sel.pt?PN[sel.pt]:name(sel.n));
-  const nud=(dx,dy)=>()=>{snap();if(sel.pt){const p=L.pt[sel.pt]||BP[sel.pt];L.pt[sel.pt]=[p[0]+dx,p[1]+dy]}else{const o=rec();o.dx+=dx;o.dy+=dy}apply();save()};
+  const nud=(dx,dy)=>()=>{snap();if(sel.pt){const p=L.pt[sel.pt]||[PTS[sel.pt].x,PTS[sel.pt].y];L.pt[sel.pt]=[p[0]+dx,p[1]+dy]}else{const o=rec();o.dx+=dx;o.dy+=dy}apply();save()};
   B(r,'ซ้าย',nud(-.1,0));B(r,'ขึ้น',nud(0,-.1));B(r,'ลง',nud(0,.1));B(r,'ขวา',nud(.1,0));
   if(!sel.pt&&fixedShape(sel.n)){r=row('ชิ้นนี้ผูกกับระบบซ่อน ย้ายได้อย่างเดียว');B(r,'คืนค่าชิ้นนี้',()=>change(o=>Object.assign(o,def(),{s:DS[sel.n]||1})))}
   else if(!sel.pt){r=row();B(r,'หมุนซ้าย',()=>change(o=>{if(canTurn(srcOf(sel.n)))o.d=((o.d||0)+3)%4;else o.r-=15}));B(r,'หมุนขวา',()=>change(o=>{if(canTurn(srcOf(sel.n)))o.d=((o.d||0)+1)%4;else o.r+=15}));B(r,'หมุน 1°',()=>change(o=>o.r+=1));B(r,'กลับด้าน',()=>change(o=>o.f^=1));
@@ -1140,6 +1136,7 @@ function ui(){if(!E.on)return;const keep=bar.scrollTop;bar.textContent='';const 
    B(r,'ลบ',()=>{const src=Z.items[sel.n].src??sel.n;if(BI[src][0]==='shr2'||src===wellI||jarOf(src)>=0)return say('ของชิ้นนี้ผูกกับระบบเกม ย้ายได้แต่ลบไม่ได้');change(o=>o.del=1);sel=null;ui()});
    B(r,'คืนค่าชิ้นนี้',()=>change(o=>{const{src,dx,dy}=o;Object.assign(o,def());if(src!=null)Object.assign(o,{src,dx,dy})}))}
   else{r=row();B(r,'คืนค่าจุดนี้',()=>{snap();delete L.pt[sel.pt];apply();save()})}
+  if(sel.pt&&/shr$/.test(sel.pt)){const k=sel.pt,v=(L.sf||{})[k]||0;r=row('หันหน้าตอนจุดธูป');for(const[t,q]of[['←',-1],['หันหาศาล',0],['→',1]])B(r,t,()=>{snap();L.sf=L.sf||{};if(q)L.sf[k]=q;else delete L.sf[k];apply();save();ui()},v===q)}
   r=row();B(r,'วางเสร็จ / เลิกเลือก',()=>{sel=null;mode='pick';ui()})}
  r=row('ตัวช่วย');B(r,'สีทางเดิน',()=>{show=!show;ui()},show);B(r,'ดูดเข้าตาราง',()=>{snapG=!snapG;ui()},snapG);B(r,'เลือกกำแพงได้',()=>{walls=!walls;ui()},walls);
  B(r,'ร่องที่ปิดอัตโนมัติ',()=>{snap();L.auto=L.auto?0:1;apply();save();ui()},!!L.auto);
@@ -1724,6 +1721,10 @@ function welDraw(X,Y,k){const o=welOcc(),now=performance.now()/1000;
 const SHR={c:[32.25,37],w:2.75,asp:1.6955,slots:[[-1.4,.75],[1.4,.75],[-1.45,-.5],[1.45,-.5]],
  off:new Image(),on:new Image()};SHR.off.src= __A[488] ;SHR.on.src= __A[489] ;
 SHR.front=[SHR.c[0],SHR.c[1]+.9];
+// กลางภาพศาลที่ใกล้จุดจุดธูปที่สุด ให้คนคุกเข่าหันเข้าหาศาล (หาใหม่ทุก 2 วินาที เผื่อย้ายศาลในโหมดจัดฉาก)
+M.shrC=o=>{if(o.z)return SHR.c;const now=performance.now();if(o.cen&&o.cen.x===o.x&&o.cen.y===o.y&&now-o.cen.t<2000)return o.cen.c;let c=null,bd=6;
+ for(const it of ZONE1.items){if(!it||it.del||!/^(shrine|z\d_g?shrine)(@\d)?$/.test(it[0]))continue;const R=ZONE1.rect[it[0]];if(!R)continue;const x=(it[1]+R[2]/2)/48,d=Math.hypot(x-o.x,(it[2]+R[3]*.85)/48-o.y);if(d<bd){bd=d;c=[x,(it[2]+R[3]*.6)/48]}}
+ o.cen={x:o.x,y:o.y,t:now,c};return c};
 const shrLit=()=>{const s=G&&G.shr&&G.shr.find(q=>q.z);return G.zone?!!ZSH.lit:!!(s&&s.p>=1)};
 function shrDraw(){const t=performance.now()/1000,lit=shrLit(),I=lit?SHR.on:SHR.off;if(!I.complete||!I.width)return;
  const w=SHR.w*T,hh=w*I.height/I.width,x=SHR.c[0]*T-w*.54,y=SHR.c[1]*T-hh*.85;
