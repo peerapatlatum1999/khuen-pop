@@ -219,7 +219,12 @@ function lineSpots(o){const ok=p=>!M.zfree||M.zfree(p.x,p.y);if(o.line&&o.line.e
 function lineUp(s,o,dt){const P=lineSpots(o),live=q=>q.lineO===o&&Math.abs(q.lineAt-G.time)<.25,used=G.S.filter(q=>q!==s&&live(q)).map(q=>q.lineI);
  if(!live(s)||used.includes(s.lineI)){let best=0,bd=1e9;P.forEach((p,i)=>{const d=D(s,p);if(!used.includes(i)&&d<bd){bd=d;best=i}});s.lineO=o;s.lineI=best;s.lineT=0;s.path=null}
  s.lineAt=G.time;const q=P[s.lineI]||P[0];if(D(s,q)>.12&&s.lineT<4){s.lineT+=dt;go(s,q,dt);return false}
- s.face=-Math.PI/2;return true}
+ const C=shrCen(o)||[o.x,o.y-1];s.face=Math.atan2(C[1]-s.y,C[0]-s.x);return true}
+// กลางภาพศาลที่ใกล้จุดจุดธูปที่สุด ให้คนคุกเข่าหันเข้าหาศาล (ศาลย้ายได้ในโหมดจัดฉาก จึงหาใหม่ทุก 2 วินาที)
+function shrCen(o){if(o.z&&typeof SHR!=='undefined')return SHR.c;const now=performance.now();if(o.cen&&o.cen.x===o.x&&o.cen.y===o.y&&now-o.cen.t<2000)return o.cen.c;
+ let c=null,bd=6;if(typeof ZONE1!=='undefined')for(const it of ZONE1.items){if(!it||it.del||!/^(shrine|z\d_g?shrine)(@\d)?$/.test(it[0]))continue;const R=ZONE1.rect[it[0]];if(!R)continue;
+  const x=(it[1]+R[2]/2)/48,d=Math.hypot(x-o.x,(it[2]+R[3]*.85)/48-o.y);if(d<bd){bd=d;c=[x,(it[2]+R[3]*.6)/48]}}
+ o.cen={x:o.x,y:o.y,t:now,c};return c}
 function work(s,dt){const j=job(s);if(!j)return;const[label,o,need,fin]=j;
  s.act={'จุดธูป':0,'พยุงเพื่อน':1,'รักษาเพื่อน':1,'ช่วยออกจากวงอาคม':1,'เปิดประตู':3}[label];if(o&&o.x!=null)s.face=Math.atan2(o.y-s.y,o.x-s.x);
  if(label.startsWith('ไหว้พระ')){s.face=Math.atan2(o.face[1]-s.y,o.face[0]-s.x);o.lit=1;s.prog+=dt;s.doing=true;s.pray=s.prog;if(s.prog>=need){fin();s.prog=0}return}
