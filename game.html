@@ -88,7 +88,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000!import
 <div id="friend" class="mode"><p>โหมดเล่นกับเพื่อนยังไม่เสร็จ<br>ตอนนี้มีเพียงห้องทดลองที่สร้างห้อง เข้าห้อง และเดินได้</p><a href="https://khuen-pop.onrender.com" target="_blank" rel="noopener">เปิดห้องทดลองออนไลน์</a><p><small>ครั้งแรกอาจรอประมาณ 1 นาทีให้เซิร์ฟเวอร์ตื่น</small></p></div>
 <p id="res">เลือกตัวละครเพื่อเริ่มเล่น<br><small>ลากบนจอเพื่อเดิน กดปุ่มวงกลมค้างเพื่อทำสิ่งต่างๆ<br>คอม: WASD เดิน, E ทำ, Q และ R ใช้ความสามารถ</small></p><div id="pick"><button id="p1">พรานเฒ่า</button><button id="p2">ป้าสมศรี</button><button id="p4">ปลัด</button><button id="p5">หมอผี</button><button id="p7">พี่แจ้ซิ่ง</button></div><button id="start" hidden></button><button id="back">ย้อนกลับ</button></div></div>
 <div id="rot"><p>กรุณาหมุนมือถือเป็นแนวตั้ง<br>เกมนี้เล่นได้เฉพาะแนวตั้ง</p></div>
-<script src="a-f1bb91c9.js"></script><script src="a-a4e69682.js"></script><script src="a-97e63495.js"></script><script src="a-415a84ad.js"></script><script src="a-344555eb.js"></script><script src="a-38ba2ec8.js"></script><script src="a-1ec60d1e.js"></script><script>
+<script src="a-f1bb91c9.js"></script><script src="a-a4e69682.js"></script><script src="a-97e63495.js"></script><script src="a-415a84ad.js"></script><script src="a-344555eb.js"></script><script src="a-38ba2ec8.js"></script><script src="a-1ec60d1e.js"></script><script src="a-6d235611.js"></script><script>
 (function(G){
 // แมปหมู่บ้านโนนผวา: พิกัดอิงจากภาพผังของผู้ใช้ (1152x864 พิกเซล, 14.4 พิกเซล = 1 ช่อง)
 const U=14.4;
@@ -785,8 +785,10 @@ function draw0(p){if(rigMan(p))return;const k=p.role=='killer',t=p.tgt,m0=t?help
  if(k&&p.kind){if(p.grab&&p.grab.t>0)castBody(x,y,grabDir(p,p.grab));else if(G.carry){walk('n4_0',x,y,c<0,1,p);babyOn(p,x,y,side,s);carried(G.carry.skin,x,y,c<0,1.5);carryArm('n',x,y,c<0,p)}else if(p.cd>1.4)spr('n3_'+Math.min(3,(2-p.cd)/.15|0),x,y,c<0);else walk('n'+row+'_0',x,y,flip,side,p);if(!G.carry||(p.grab&&p.grab.t>0))babyOn(p,x,y,side,s)}
  else if(k){if(p.morph>0)spr('k5_'+Math.min(3,(1-p.morph/.6)*4|0),x,y,flip);
   else if(G.carry){walk('k4_0',x,y,c<0,1,p);carried(G.carry.skin,x,y,c<0,.8);carryArm('k',x,y,c<0,p)}
-  else if(p.emo&&/^dance/.test(p.emo[0])&&(p.dkS!==p.emo[1]&&(p.dkS=p.emo[1],p.dkA=now),now-p.dkA<{dance1:3.2,dance2:3.2,dance3:2.6}[p.emo[0]]&&!(moved&&now-p.dkA>.2))){const n=p.emo[0],u=(now-p.dkA)/{dance1:3.2,dance2:3.2,dance3:2.6}[n],PI=Math.PI,b=(u*(n=='dance2'?12:8))%1,hop=Math.abs(Math.sin(b*PI))*(n=='dance3'?.55:.25),rk=(n=='dance1'?.22:n=='dance2'?.12:.08)*Math.sin(u*(n=='dance2'?12:8)*PI),fl=n=='dance3'?Math.floor(u*4)%2==1:n=='dance1'?b<.5:c<0;
-   g.save();g.translate(x*T,(y-hop)*T);g.rotate(rk);g.scale(1+.06*Math.sin(b*2*PI),1-.06*Math.sin(b*2*PI));g.translate(-x*T,-y*T);walk('k2_0',x,y,fl,1,p);g.restore()}
+  else if(p.emo&&/^dance/.test(p.emo[0])&&(p.dkS!==p.emo[1]&&(p.dkS=p.emo[1],p.dkA=now),now-p.dkA<{dance1:3.2,dance2:3.2,dance3:2.6}[p.emo[0]]&&!(moved&&now-p.dkA>.2))){
+   // ท่าเต้นผีจากภาพ Gemini: แถวละ 1 ท่า แถวละ 6 เฟรม ช่องละ 147x160 (เท้าอยู่ขอบล่าง)
+   const row=+p.emo[0][5]-1,tt=now-p.dkA,fi=row<2?Math.floor(tt*(row?10:8))%6:Math.min(5,Math.floor(tt/.28)),I=window.GDI||(window.GDI=Object.assign(new Image(),{src:__A[592]}));
+   if(I.complete&&I.width){const w=147*T/68,h=160*T/68;g.save();g.imageSmoothingEnabled=true;g.translate(x*T,y*T);if(c<0)g.scale(-1,1);g.drawImage(I,fi*147,row*160,147,160,-w/2,-h,w,h);g.restore()}else walk('k2_0',x,y,c<0,1,p)}
   else if(p.cd>1.4)spr('k3_'+Math.min(3,(2-p.cd)/.15|0),x,y,c<0);else walk('k'+row+'_0',x,y,flip,side,p)}
  else if(!p.name)spr('v'+row+'_'+f,x,y,flip);
  else{const a='s'+(G.S.find(o=>o.name==p.name)||G.S[0]).skin+'_';
