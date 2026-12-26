@@ -941,12 +941,12 @@ function turned(Z,it,d){if(!d||!TURN[it[0]])return it;const m=it[0]+'@'+d,[,,w,h
 function place(n,src,o){const b=BI[src],A=anchor(b),B=[A[0]+o.dx,A[1]+o.dy];let it=b.slice();it[1]=b[1]+o.dx*48;it[2]=b[2]+o.dy*48;it[3]=b[3]+o.dy+o.z;it=turned(Z,it,o.d);
  it.tf=(o.r||o.f||o.s!=1)?{r:o.r,s:o.s,f:o.f,dx:0,dy:0}:null;it.del=o.del;it.src=src;it.oz=o.z;
  let start=b[4];if(n>=BI.length){start=Z.solid.length;for(let k=0;k<b[5];k++)Z.solid.push([]);it[4]=start}
- for(let k=0;k<b[5];k++){const P=o.del?[]:BS[b[4]+k].map(([x,y])=>xf(x,y,A,B,o));Z.solid[start+k]=P;
+ for(let k=0;k<b[5];k++){const P=o.del?[]:o.cs&&o.cs[k]?o.cs[k].map(([u,v])=>xf(A[0]+u,A[1]+v,A,B,o)):BS[b[4]+k].map(([x,y])=>xf(x,y,A,B,o));Z.solid[start+k]=P;
   I.zbox[start+k]=P.length?[Math.min(...P.map(q=>q[0])),Math.min(...P.map(q=>q[1])),Math.max(...P.map(q=>q[0])),Math.max(...P.map(q=>q[1]))]:[1e9,1e9,-1e9,-1e9]}
  Z.items[n]=it;return it}
 const BL=Z.lamps.map(q=>q.slice()),lampI=BL.map(q=>{let best=-1,bd=1.3;BI.forEach((b,i)=>{if(locked(i)||b[6]===1)return;const[x,y]=anchor(b),d=Math.hypot(x-q[0],y-q[1]);if(d<bd){bd=d;best=i}});return best});
 // ตัดข้อมูลเสียออก กันเครื่องมือค้างเพราะโค้ดหรือข้อมูลเก่า
-const num=(v,d)=>Number.isFinite(+v)?+v:d,fix=o=>({dx:num(o.dx,0),dy:num(o.dy,0),r:num(o.r,0),s:Math.max(.3,Math.min(3,num(o.s,1))),f:o.f?1:0,z:num(o.z,0),del:o.del?1:0});
+const num=(v,d)=>Number.isFinite(+v)?+v:d,fix=o=>({dx:num(o.dx,0),dy:num(o.dy,0),r:num(o.r,0),s:Math.max(.3,Math.min(3,num(o.s,1))),f:o.f?1:0,z:num(o.z,0),del:o.del?1:0,...(o.d>0&&o.d<4?{d:o.d|0}:{}),...(Array.isArray(o.cs)?{cs:o.cs.slice(0,20).map(p=>Array.isArray(p)?p.filter(q=>Array.isArray(q)&&Number.isFinite(+q[0])&&Number.isFinite(+q[1])&&Math.abs(q[0])<60&&Math.abs(q[1])<60).slice(0,40).map(q=>[+q[0],+q[1]]):[])}:{})});
 function clean(v){const out=empty();out.auto=v.auto===0?0:1;for(const k in v.o||{})if(BI[+k]&&!locked(+k)&&!FIX.has(+k))out.o[+k]=fix(v.o[k]);
  for(const a of v.add||[])if(a&&BI[a.src]&&!locked(a.src))out.add.push(Object.assign(fix(a),{src:a.src}));
  for(const k in v.g||{})if(v.g[k]>=0&&v.g[k]<6)out.g[k]=v.g[k]|0;for(const[j,a,b,q]of v.gr||[])for(let i=a;i<b&&i-a<1000;i++)if(q>=0&&q<6)out.g[j*1000+i]=q|0;for(const k in v.p||{})out.p[k]=v.p[k]?1:0;for(const[j,a,b,q]of v.pr||[])for(let i=a;i<b&&i-a<1000;i++)out.p[j*1000+i]=q?1:0;
@@ -1008,12 +1008,19 @@ function world(e){const r=view.getBoundingClientRect(),k=Zk(),sx=cv.width/r.widt
 function dab(x,y){if(mode==='paint')return brushTex(x,y);const v=mode==='block'?1:mode==='open'?0:null,R=brush*.25,n=Math.round(R*10);
  for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const cx=Math.round(x*10)+i,cy=Math.round(y*10)+j,k=cy*1000+cx;if(v===null){delete L.p[k];I.PAINT.delete(k)}else{L.p[k]=v;I.PAINT.set(k,v)}}
  for(let j=Math.floor((y-R)*4)-1;j<=(y+R)*4+1;j++)for(let i=Math.floor((x-R)*4)-1;i<=(x+R)*4+1;i++){const k=j*1000+i;if(cache.has(k)){old.set(k,cache.get(k));cache.delete(k)}}}
+// ---- แก้กรอบชนรายชิ้น: ลากจุดมุม ----
+function csInit(o,src){if(o.cs)return;const b=BI[src],A=anchor(b);o.cs=[];for(let k=0;k<b[5];k++)o.cs.push(BS[b[4]+k].map(([x,y])=>[x-A[0],y-A[1]]))}
+function csLocal(x,y){const o=rec(),A=anchor(BI[srcOf(sel.n)]),B=[A[0]+o.dx,A[1]+o.dy],c=Math.cos(-o.r*Math.PI/180),sn=Math.sin(-o.r*Math.PI/180),dx=x-B[0],dy=y-B[1];return[(dx*c-dy*sn)/o.s*(o.f?-1:1),(dx*sn+dy*c)/o.s]}
+function csHit(x,y){const it=sel&&!sel.pt&&Z.items[sel.n];if(!it||!it[5])return null;const r=view.getBoundingClientRect(),lim=26*cv.width/r.width/Zk();let best=null,bd=lim;
+ for(let q=0;q<it[5];q++)(Z.solid[it[4]+q]||[]).forEach(([a,b],i)=>{const d=Math.hypot(a-x,b-y);if(d<bd){bd=d;best={q,i}}});return best}
+const csCan=()=>sel&&!sel.pt&&!fixedShape(sel.n)&&Z.items[sel.n]&&Z.items[sel.n][5]>0;
 const fingers=new Map();let drag=null,pinch=null;
 function down(e){e.preventDefault();view.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);
  if(fingers.size===2){const[a,b]=[...fingers.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:E.zoom,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};if(drag&&(drag.paint||drag.move&&drag.moved)&&undo.length){L=JSON.parse(undo.pop());apply()}drag=null;return}
  const[x,y]=world(e);
  if(mode==='place'){ghost=[x,y];drag={stamp:1};return}
  if(mode==='block'||mode==='open'||mode==='erase'||mode==='paint'){snap();drag={paint:1,x,y};dab(x,y);return}
+ if(mode==='shape'&&csCan()){const h=csHit(x,y);if(h){drag={vert:h,moved:false,cx:e.clientX,cy:e.clientY};return}}
  if(mode==='drag'&&sel){const p=sel.pt?L.pt[sel.pt]||[PTS[sel.pt].x,PTS[sel.pt].y]:[rec().dx,rec().dy];drag={move:1,x,y,p:p.slice(),cx:e.clientX,cy:e.clientY,moved:false};return}
  drag={pan:1,cx:e.clientX,cy:e.clientY,moved:false,x,y}}
 function move(e){if(!fingers.has(e.pointerId)){if(mode==='place'&&e.pointerType==='mouse')ghost=world(e);return}fingers.set(e.pointerId,[e.clientX,e.clientY]);
@@ -1022,6 +1029,7 @@ function move(e){if(!fingers.has(e.pointerId)){if(mode==='place'&&e.pointerType=
  if(!drag)return;const[x,y]=world(e);
  if(drag.stamp){ghost=[x,y];return}
  if(drag.paint){const n=Math.ceil(Math.hypot(x-drag.x,y-drag.y)/.2)||1;for(let i=1;i<=n;i++)dab(drag.x+(x-drag.x)*i/n,drag.y+(y-drag.y)*i/n);drag.x=x;drag.y=y;return}
+ if(drag.vert){if(!drag.moved){snap();drag.moved=true;csInit(rec(),srcOf(sel.n))}const o=rec(),P=o.cs[drag.vert.q];if(P&&P[drag.vert.i]){P[drag.vert.i]=csLocal(x,y);apply(true)}return}
  if(!drag.moved&&Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)<8)return;
  if(drag.pan){E.cam.x-=(e.clientX-drag.cx)*f;E.cam.y-=(e.clientY-drag.cy)*f;drag.cx=e.clientX;drag.cy=e.clientY;drag.moved=true;return}
  if(!drag.moved){snap();drag.moved=true}
@@ -1030,7 +1038,7 @@ function move(e){if(!fingers.has(e.pointerId)){if(mode==='place'&&e.pointerType=
 function up2(e){fingers.delete(e.pointerId);if(pinch){if(fingers.size<2)pinch=null;drag=null;return}
  if(!drag)return;if(drag.stamp){drag=null;if(e.type==='pointerup'){placeAt(...ghost);ghost=null}return}
  if(mode==='drop'&&drag.pan&&!drag.moved){const h=pick(drag.x,drag.y);drag=null;if(h&&h.n!=null)stampItem(h.n);else say('ตรงนั้นไม่มีของให้ดูด');return}
- if(drag.paint){I.retile();save();}else if(drag.move){if(drag.moved){apply();save();ui()}else{const h=pick(drag.x,drag.y);if(h){sel=h;ui()}}}else if(drag.pan&&!drag.moved&&(mode==='pick'||mode==='drag')){sel=pick(drag.x,drag.y);ui()}drag=null}
+ if(drag.paint){I.retile();save();}else if(drag.move){if(drag.moved){apply();save();ui()}else{const h=pick(drag.x,drag.y);if(h){sel=h;ui()}}}else if(drag.vert){if(drag.moved){apply();save()}}else if(drag.pan&&!drag.moved&&(mode==='pick'||mode==='drag'||mode==='shape')){sel=pick(drag.x,drag.y);ui()}drag=null}
 // ---- ดูดของ / ลากวาง / ชุดสำเร็จรูป / ปุ่มลอย ----
 let stamp=null,ghost=null,fl=null,flKey='';
 const srcOf=n=>Z.items[n].src??n,copyable=s=>!locked(s)&&BI[s][0]!=='shr2'&&s!==wellI&&jarOf(s)<0;
@@ -1109,11 +1117,12 @@ function loop(){if(!E.on)return;requestAnimationFrame(loop);sync();
  for(const n in PTS){const p=PTS[n],on=sel&&sel.pt===n;x.strokeStyle=on?'#fff':'#ffd24a';x.beginPath();x.arc(X(p.x),Y(p.y),k*.8,0,7);x.stroke();x.fillStyle=x.strokeStyle;x.fillText(PN[n],X(p.x),Y(p.y)-k*.9)}
  if(sel&&!sel.pt){const it=Z.items[sel.n];if(it&&!it.del){const[,,w,h]=Z.rect[it[0]],o=it.tf||def(),A=anchor(it),C=[[it[1],it[2]],[it[1]+w,it[2]],[it[1]+w,it[2]+h],[it[1],it[2]+h]].map(([a,b])=>xf(a/48,b/48,A,A,o));
    x.strokeStyle='#fff';x.setLineDash([6,4]);x.beginPath();C.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](X(a),Y(b)));x.closePath();x.stroke();x.setLineDash([]);
-   x.strokeStyle='#4df3ff';for(let q=0;q<it[5];q++){const P=Z.solid[it[4]+q];if(!P.length)continue;x.beginPath();P.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](X(a),Y(b)));x.closePath();x.stroke()}}}
+   x.strokeStyle='#4df3ff';for(let q=0;q<it[5];q++){const P=Z.solid[it[4]+q];if(!P.length)continue;x.beginPath();P.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](X(a),Y(b)));x.closePath();x.stroke();
+     if(mode==='shape'){x.fillStyle='rgba(77,243,255,.18)';x.fill();for(const[a,b]of P){x.beginPath();x.arc(X(a),Y(b),9,0,7);x.fillStyle='#4df3ff';x.fill();x.lineWidth=2;x.strokeStyle='#07100f';x.stroke();x.strokeStyle='#4df3ff'}}}}}
  {const cx=view.width/2,cy=view.height/2,a=Math.max(8,k*.3);x.strokeStyle='rgba(77,243,255,.8)';x.lineWidth=2;x.beginPath();x.moveTo(cx-a,cy);x.lineTo(cx+a,cy);x.moveTo(cx,cy-a);x.lineTo(cx,cy+a);x.stroke()}
  drawGhost(x,X,Y,k);floatBar(X,Y);
  if(msgT&&performance.now()>msgT){msgT=0;status()}}
-function status(){info.textContent=mode==='paint'?'ลากนิ้วเพื่อทาพื้น สองนิ้วเลื่อนจอ':mode==='drop'?'แตะของชิ้นที่อยากได้เพิ่ม':mode==='place'?'กดแล้วลากหาตำแหน่ง ปล่อยเพื่อวาง สองนิ้วเลื่อนจอ':mode==='block'?'ลากนิ้วระบายเพื่อปิดทาง (สีแดง)':mode==='open'?'ลากนิ้วระบายเพื่อเปิดทาง (สีเขียว)':mode==='erase'?'ลากนิ้วเพื่อล้างสีที่ระบายไว้':mode==='pan'?'ลากเพื่อเลื่อนจอ สองนิ้วย่อขยาย':mode==='drag'?(sel?'ลากนิ้วตรงไหนก็ได้เพื่อย้าย '+(sel.pt?PN[sel.pt]:name(sel.n)):'แตะของที่จะย้ายก่อน'):sel?(sel.pt?PN[sel.pt]:name(sel.n))+' ถูกเลือก กด ลากย้าย ถ้าจะเลื่อน':'แตะเพื่อเลือก ลากเพื่อเลื่อนจอ'}
+function status(){info.textContent=mode==='paint'?'ลากนิ้วเพื่อทาพื้น สองนิ้วเลื่อนจอ':mode==='drop'?'แตะของชิ้นที่อยากได้เพิ่ม':mode==='place'?'กดแล้วลากหาตำแหน่ง ปล่อยเพื่อวาง สองนิ้วเลื่อนจอ':mode==='block'?'ลากนิ้วระบายเพื่อปิดทาง (สีแดง)':mode==='open'?'ลากนิ้วระบายเพื่อเปิดทาง (สีเขียว)':mode==='erase'?'ลากนิ้วเพื่อล้างสีที่ระบายไว้':mode==='pan'?'ลากเพื่อเลื่อนจอ สองนิ้วย่อขยาย':mode==='shape'?(csCan()?'ลากจุดสีฟ้าเพื่อแก้กรอบชน แตะของอื่นเพื่อเลือก':'แตะเลือกของที่มีกรอบชนก่อน'):mode==='drag'?(sel?'ลากนิ้วตรงไหนก็ได้เพื่อย้าย '+(sel.pt?PN[sel.pt]:name(sel.n)):'แตะของที่จะย้ายก่อน'):sel?(sel.pt?PN[sel.pt]:name(sel.n))+' ถูกเลือก กด ลากย้าย ถ้าจะเลื่อน':'แตะเพื่อเลือก ลากเพื่อเลื่อนจอ'}
 // ---- ปุ่ม ----
 const mk=(tag,to,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;if(to)to.appendChild(e);return e};
 const B=(to,text,fn,on)=>{const b=mk('button',to,text,on?'on':'');b.type='button';b.onclick=fn;return b};
@@ -1131,7 +1140,7 @@ function ui(){if(!E.on)return;const keep=bar.scrollTop;bar.textContent='';const 
  if(mode==='place'&&stamp){r=row('กำลังวาง: '+stamp.label);B(r,'หมุน',()=>{stamp.list.forEach(q=>{if(canTurn(q.src))q.t.d=((q.t.d||0)+1)%4;else q.t.r+=15})});B(r,'กลับด้าน',()=>{stamp.list.forEach(q=>q.t.f^=1)});B(r,'ใหญ่ขึ้น',()=>{stamp.list.forEach(q=>q.t.s=Math.min(3,q.t.s*1.1))});B(r,'เล็กลง',()=>{stamp.list.forEach(q=>q.t.s=Math.max(.3,q.t.s/1.1))});B(r,'วางเสร็จ',()=>{mode='pick';stamp=null;ui()})}
  if(mode==='paint'){r=row('ลายพื้น');const PN2=['ดินแห้งแตกเก่า','หญ้าสนาม','พื้นไม้กระดาน','พื้นอิฐวัด','โคลนเปียก','ดินใบไม้แห้ง','ถนนลูกรังร่องเกวียน','ดินชื้นแตกระแหง','หญ้าปนตะไคร่','ลานศิลาแลงก้อนเล็ก','ลานศิลาแลงแผ่นใหญ่'];for(const[gt,list]of[['ถนน',[6]],['ดินและโคลน',[0,7,4,5]],['หญ้า',[1,8]],['พื้นปู',[10,9,3,2]]]){r=row(gt);list.forEach(n=>{const t=PN2[n];const b=B(r,t,()=>{tex=n;ui()},tex===n);b.style.cssText='min-width:30%;min-height:52px;text-shadow:0 1px 3px #000,0 0 3px #000;background:url('+PTEX[n].src+') center/140px;'+(tex===n?'border:3px solid #fff':'')});}r=row();B(r,'ลบพื้นที่ทา',()=>{tex=-1;ui()},tex===-1)}
  if(mode==='block'||mode==='open'||mode==='erase'||mode==='paint'){r=row('ขนาดแปรง');for(const[n,t]of[[1,'เล็ก'],[2,'กลาง'],[4,'ใหญ่'],[7,'ใหญ่มาก']])B(r,t,()=>{brush=n;ui()},brush===n)}
- if((mode==='pick'||mode==='drag')&&sel){r=row(sel.pt?PN[sel.pt]:name(sel.n));
+ if((mode==='pick'||mode==='drag'||mode==='shape')&&sel){r=row(sel.pt?PN[sel.pt]:name(sel.n));
   const nud=(dx,dy)=>()=>{snap();if(sel.pt){const p=L.pt[sel.pt]||[PTS[sel.pt].x,PTS[sel.pt].y];L.pt[sel.pt]=[p[0]+dx,p[1]+dy]}else{const o=rec();o.dx+=dx;o.dy+=dy}apply();save()};
   B(r,'ซ้าย',nud(-.1,0));B(r,'ขึ้น',nud(0,-.1));B(r,'ลง',nud(0,.1));B(r,'ขวา',nud(.1,0));
   if(!sel.pt&&fixedShape(sel.n)){r=row('ชิ้นนี้ผูกกับระบบซ่อน ย้ายได้อย่างเดียว');B(r,'คืนค่าชิ้นนี้',()=>change(o=>Object.assign(o,def(),{s:DS[sel.n]||1})))}
@@ -1139,7 +1148,9 @@ function ui(){if(!E.on)return;const keep=bar.scrollTop;bar.textContent='';const 
    r=row();B(r,'ใหญ่ขึ้น',()=>change(o=>o.s=Math.min(3,+(o.s*1.08).toFixed(3))));B(r,'เล็กลง',()=>change(o=>o.s=Math.max(.3,+(o.s/1.08).toFixed(3))));r=row();zbtn(r);
    r=row();B(r,'ก๊อปวาง',()=>{const src=Z.items[sel.n].src??sel.n;if(BI[src][0]==='shr2'||src===wellI||jarOf(src)>=0)return say('ศาล บ่อน้ำ และโอ่ง มีระบบเฉพาะ ก๊อปไม่ได้');snap();const o=Object.assign({},rec(),{src,del:0});o.dx+=1;o.dy+=.5;L.add.push(o);apply();sel={n:BI.length+L.add.length-1};mode='drag';save();ui()});
    B(r,'ลบ',()=>{const src=Z.items[sel.n].src??sel.n;if(BI[src][0]==='shr2'||src===wellI||jarOf(src)>=0)return say('ของชิ้นนี้ผูกกับระบบเกม ย้ายได้แต่ลบไม่ได้');change(o=>o.del=1);sel=null;ui()});
-   B(r,'คืนค่าชิ้นนี้',()=>change(o=>{const{src,dx,dy}=o;Object.assign(o,def());if(src!=null)Object.assign(o,{src,dx,dy})}))}
+   B(r,'คืนค่าชิ้นนี้',()=>change(o=>{const{src,dx,dy}=o;Object.assign(o,def());if(src!=null)Object.assign(o,{src,dx,dy})}));
+   if(Z.items[sel.n][5]>0){const o=rec(),off=!!o.cs&&o.cs.every(p=>!p.length);r=row('กรอบชน'+(off?' (เดินทะลุได้)':o.cs?' (แก้แล้ว)':''));
+    B(r,'แก้กรอบชน',()=>{mode=mode==='shape'?'pick':'shape';ui()},mode==='shape');B(r,'เดินทะลุได้',()=>change(o=>{if(off)delete o.cs;else{const b=BI[srcOf(sel.n)];o.cs=Array.from({length:b[5]},()=>[])}}),off);B(r,'คืนกรอบชน',()=>change(o=>{delete o.cs}))}}
   else{r=row();B(r,'คืนค่าจุดนี้',()=>{snap();delete L.pt[sel.pt];apply();save()})}
   if(sel.pt&&/shr$/.test(sel.pt)){const k=sel.pt,v=(L.sf||{})[k]||0;r=row('หันหน้าตอนจุดธูป');for(const[t,q]of[['←',-1],['หันหาศาล',0],['→',1]])B(r,t,()=>{snap();L.sf=L.sf||{};if(q)L.sf[k]=q;else delete L.sf[k];apply();save();ui()},v===q)}
   r=row();B(r,'วางเสร็จ / เลิกเลือก',()=>{sel=null;mode='pick';ui()})}
@@ -1167,7 +1178,7 @@ function palette(){const s=sheet('คลังสิ่งของ: เลื�
  for(const[n,t]of cats){const x=B(bar,t+' ('+all.filter(e=>n<0||e.cat===n).length+')',()=>{catCur=n;find.value='';show()});x.dataset.c=n}
  if(stamp&&stamp.list.length===1){const e=all.find(e=>e.id===String(BI[stamp.list[0].src][0]));if(e)catCur=e.cat}
  find.oninput=show;show()}
-function packed(){const o=JSON.parse(JSON.stringify(L));for(const k in o.o){const v=o.o[k];if(!v.dx&&!v.dy&&!v.r&&v.s==(DS[k]||1)&&!v.f&&!v.z&&!v.del&&!v.d)delete o.o[k]}const R=[];for(const c of Object.keys(o.p).map(Number).sort((a,b)=>a-b)){const l=R[R.length-1],v=o.p[c],j=Math.floor(c/1000),i=c%1000;if(l&&l[0]===j&&l[2]===i&&l[3]===v)l[2]++;else R.push([j,i,i+1,v])}o.p={};o.pr=R;const Q=[];for(const c of Object.keys(o.g||{}).map(Number).sort((a,b)=>a-b)){const l=Q[Q.length-1],v=o.g[c],j=Math.floor(c/1000),i=c%1000;if(l&&l[0]===j&&l[2]===i&&l[3]===v)l[2]++;else Q.push([j,i,i+1,v])}o.g={};o.gr=Q;return'NEE1:'+JSON.stringify(o)}
+function packed(){const o=JSON.parse(JSON.stringify(L));for(const k in o.o){const v=o.o[k];if(!v.dx&&!v.dy&&!v.r&&v.s==(DS[k]||1)&&!v.f&&!v.z&&!v.del&&!v.d&&!v.cs)delete o.o[k]}const R=[];for(const c of Object.keys(o.p).map(Number).sort((a,b)=>a-b)){const l=R[R.length-1],v=o.p[c],j=Math.floor(c/1000),i=c%1000;if(l&&l[0]===j&&l[2]===i&&l[3]===v)l[2]++;else R.push([j,i,i+1,v])}o.p={};o.pr=R;const Q=[];for(const c of Object.keys(o.g||{}).map(Number).sort((a,b)=>a-b)){const l=Q[Q.length-1],v=o.g[c],j=Math.floor(c/1000),i=c%1000;if(l&&l[0]===j&&l[2]===i&&l[3]===v)l[2]++;else Q.push([j,i,i+1,v])}o.g={};o.gr=Q;return'NEE1:'+JSON.stringify(o)}
 const PART=15000;
 async function zip(t){if(!window.CompressionStream)return t;const u=new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return'NEE2:'+btoa(s)}
 async function unzip(t){t=t.trim();const P=[...t.matchAll(/NEEP:(\d+)\/(\d+):([^\s]+?):END/g)];if(P.length){const n=+P[0][2],q=[];for(const x of P)q[x[1]-1]=x[3];for(let i=0;i<n;i++)if(!q[i])throw 0;t=q.join('')}
@@ -2603,13 +2614,13 @@ walk:'M13 4.5a1.5 1.5 0 1 0 .1 0M12 8l-2 6 4 3 1 4M10 14l-3 7M11 9l-4 2v3M12 9l3
 undo:'M8 5L3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3',redo:'M16 5l5 5-5 5M21 10H10a6 6 0 0 0 0 12h3',zin:'M10 4a6 6 0 1 0 0 12a6 6 0 0 0 0-12M15 15l6 6M7 10h6M10 7v6',zout:'M10 4a6 6 0 1 0 0 12a6 6 0 0 0 0-12M15 15l6 6M7 10h6',
 play:'M7 4l13 8-13 8z',fold:'M5 8l7 7 7-7',unfold:'M5 16l7-7 7 7',roofoff:'M3 12l9-8 9 8M6 11v9h12v-9M10 20v-5h4v5',roofon:'M3 8l9-6 9 6M6 12v8h12v-8M6 12h12',grid:'M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16',
 mag:'M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4zM5 8h4M15 8h4',wall:'M3 5h18v14H3zM3 12h18M9 5v7M15 12v7',boxes:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',set:'M12 3l9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8',
-save:'M4 4h13l3 3v13H4zM8 4v5h8V4M8 20v-6h8v6',code:'M9 7l-5 5 5 5M15 7l5 5-5 5',paste:'M8 5H5v16h14V5h-3M8 3h8v4H8zM8 12h8M8 16h8',back1:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',front:'M12 11l9 5-9 5-9-5zM3 11l9-5 9 5',reset:rot,zff:'M6 12l6-6 6 6M6 19l6-6 6 6',zf:'M6 15l6-6 6 6',zb:'M6 9l6 6 6-6',zbb:'M6 5l6 6 6-6M6 12l6 6 6-6',cloud:'M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8zM12 16v-6M9 12l3-3 3 3',plus:'M12 5v14M5 12h14',target:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6',person:'M12 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M5 21v-2a7 7 0 0 1 14 0v2'};window.__icons=D;
+save:'M4 4h13l3 3v13H4zM8 4v5h8V4M8 20v-6h8v6',code:'M9 7l-5 5 5 5M15 7l5 5-5 5',paste:'M8 5H5v16h14V5h-3M8 3h8v4H8zM8 12h8M8 16h8',back1:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',front:'M12 11l9 5-9 5-9-5zM3 11l9-5 9 5',reset:rot,zff:'M6 12l6-6 6 6M6 19l6-6 6 6',zf:'M6 15l6-6 6 6',zb:'M6 9l6 6 6-6',zbb:'M6 5l6 6 6-6M6 12l6 6 6-6',cloud:'M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8zM12 16v-6M9 12l3-3 3 3',plus:'M12 5v14M5 12h14',target:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6',person:'M12 4a3 3 0 1 0 0 6a3 3 0 0 0 0-6M5 21v-2a7 7 0 0 1 14 0v2',shape:'M5 8l7-4 7 4v8l-7 4-7-4zM5 8a1 1 0 1 0 .1 0M19 8a1 1 0 1 0 .1 0M12 20a1 1 0 1 0 .1 0',ghostw:'M4 4h16v16H4zM9 9l6 6M15 9l-6 6'};window.__icons=D;
 // [ไอคอน, คำกำกับเล็ก]
 const M={'‹ กลับ':['back'],'ปิดหลังคา':['roofoff','ปิดหลังคา'],'เปิดหลังคา':['roofon','เปิดหลังคา'],'เลือก':['sel','เลือก'],'ย้าย':['move'],'ลากย้าย':['move','ย้าย'],'ดูดของ':['pick','ดูดของ'],'ทาพื้น':['brush','ทาพื้น'],
 'ปิดทาง':['block','ปิดทาง'],'เปิดทาง':['walk','เปิดทาง'],'ยางลบ':['erase','ยางลบ'],'เลื่อนจอ':['hand','เลื่อนจอ'],'ย้อนกลับ':['undo'],'ทำซ้ำ':['redo'],'ซูม +':['zin'],'ซูม -':['zout'],'ลองเดิน':['play','ลองเดิน'],'ย่อเมนู':['fold'],'ขยายเมนู':['unfold'],
 'ซ้าย':['left'],'ขวา':['right'],'ขึ้น':['up'],'ลง':['down'],'หมุน':['cw'],'หมุนซ้าย':['ccw'],'หมุนขวา':['cw'],'หมุน 1°':['cw','1°'],'กลับด้าน':['flip'],'ใหญ่ขึ้น':['big'],'เล็กลง':['small'],
 'ก๊อป':['copy'],'ก๊อปวาง':['copy','ก๊อปวาง'],'ลบ':['del'],'เสร็จ':['ok'],'วางเสร็จ':['ok'],'หน้าสุด':['zff','หน้าสุด'],'ไปหน้า':['zf','ไปหน้า'],'ไปหลัง':['zb','ไปหลัง'],'หลังสุด':['zbb','หลังสุด'],'ดันไปหลัง':['back1','ไปหลัง'],'ดึงมาหน้า':['front','มาหน้า'],'คืนค่าชิ้นนี้':['reset','คืนค่า'],
-'สีทางเดิน':['grid','สีทางเดิน'],'ดูดเข้าตาราง':['mag','เข้าตาราง'],'เลือกกำแพงได้':['wall','กำแพง'],'คลังสิ่งของ':['boxes','คลัง'],'ชุดสำเร็จรูป':['set','ชุด'],'บันทึก':['save','บันทึก'],'บันทึกขึ้นเว็บ':['cloud','ขึ้นเว็บ'],'+ ผี':['plus','ผี'],'+ เพื่อน':['plus','เพื่อน'],'+ เพื่อนเจ็บ':['plus','เพื่อนเจ็บ'],'+ เพื่อนล้ม':['plus','เพื่อนล้ม'],'ย้ายตัวเรามา':['person','ตัวเรามา'],'ร่องที่ปิดอัตโนมัติ':['block','ปิดร่อง'],'วางเสร็จ / เลิกเลือก':['ok','เสร็จ'],'คืนค่าจุดนี้':['reset','คืนค่า'],'←':['left'],'→':['right'],'หันหาศาล':['target','หันหาศาล'],'คัดลอกโค้ด':['code','คัดลอก'],'วางโค้ด':['paste','วางโค้ด']};
+'สีทางเดิน':['grid','สีทางเดิน'],'ดูดเข้าตาราง':['mag','เข้าตาราง'],'เลือกกำแพงได้':['wall','กำแพง'],'คลังสิ่งของ':['boxes','คลัง'],'ชุดสำเร็จรูป':['set','ชุด'],'บันทึก':['save','บันทึก'],'บันทึกขึ้นเว็บ':['cloud','ขึ้นเว็บ'],'+ ผี':['plus','ผี'],'+ เพื่อน':['plus','เพื่อน'],'+ เพื่อนเจ็บ':['plus','เพื่อนเจ็บ'],'+ เพื่อนล้ม':['plus','เพื่อนล้ม'],'ย้ายตัวเรามา':['person','ตัวเรามา'],'ร่องที่ปิดอัตโนมัติ':['block','ปิดร่อง'],'วางเสร็จ / เลิกเลือก':['ok','เสร็จ'],'คืนค่าจุดนี้':['reset','คืนค่า'],'←':['left'],'→':['right'],'หันหาศาล':['target','หันหาศาล'],'แก้กรอบชน':['shape','กรอบชน'],'เดินทะลุได้':['ghostw','ทะลุได้'],'คืนกรอบชน':['reset','คืนกรอบ'],'คัดลอกโค้ด':['code','คัดลอก'],'วางโค้ด':['paste','วางโค้ด']};
 const st=document.createElement('style');st.textContent='#edx button[data-ic],body.editing #edback[data-ic]{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.1}#edx button[data-ic] svg,#edback[data-ic] svg{width:22px;height:22px;pointer-events:none}button[data-ic] i{font-style:normal;font-size:10px;white-space:nowrap;pointer-events:none}#edx #edfl{max-width:min(300px,96vw)!important;flex-wrap:wrap!important}#edx #edfl button[data-ic]{min-width:36px;padding:8px 6px}';document.head.appendChild(st);
 const icon=(b,[k,t])=>{b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+D[k]+'"/></svg>'+(t?'<i>'+t+'</i>':'')};
 let due=false;const run=()=>{due=false;for(const b of document.querySelectorAll('#edx button:not([data-ic])')){const n=b.textContent.trim(),m=M[n];if(!m||b.children.length)continue;b.dataset.ic=1;b.title=n;b.setAttribute('aria-label',n);icon(b,m)}
