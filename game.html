@@ -1171,7 +1171,7 @@ function status(){info.textContent=mode==='paint'?'ลากนิ้วเพ�
 const mk=(tag,to,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;if(to)to.appendChild(e);return e};
 const B=(to,text,fn,on)=>{const b=mk('button',to,text,on?'on':'');b.type='button';b.onclick=fn;return b};
 let noRoof=false,showWas=true,SEC={};try{SEC=JSON.parse(localStorage.getItem('nee-edsec'))||{}}catch(e){}
-{const st=document.createElement('style');st.textContent='#edx .bar>button.sec{display:block;width:100%;text-align:left;margin:8px 0 2px;padding:6px 8px;min-height:34px;font:inherit;font-size:13px;font-weight:700;color:#e8c46a;background:#0d1a18;border:1px solid #4a3c1c;border-radius:8px}#edx .bar .r.tb{flex-wrap:wrap}#edx .bar .r.tb button{flex:1 0 34px;min-width:34px}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='#edx .bar>button.sec{display:block;width:100%;text-align:left;margin:8px 0 2px;padding:6px 8px;min-height:34px;font:inherit;font-size:13px;font-weight:700;color:#e8c46a;background:#0d1a18;border:1px solid #4a3c1c;border-radius:8px}#edx .bar .r.tb{flex-wrap:wrap;position:sticky;top:-6px;z-index:2;background:#07100f;margin-top:0;padding:4px 0}#edx .bar .r.tb button{flex:1 0 34px;min-width:34px}';document.head.appendChild(st)}
 function goBack(){if(sel||stamp||mode!=='pick'){sel=null;stamp=null;mode='pick';ui()}else document.getElementById('edback').click()}
 function ui(){if(!E.on)return;const keep=bar.scrollTop;bar.textContent='';const row=t=>{if(t)mk('small',bar,t);return mk('div',bar,null,'r')};
  info=mk('p',bar);
@@ -1205,7 +1205,7 @@ function ui(){if(!E.on)return;const keep=bar.scrollTop;bar.textContent='';const 
  if(r=sec('spawn','เสกมาที่กลางจอ',true)){const gp=k=>()=>say(M.gmPut?M.gmPut(k,E.cam.x,E.cam.y):'ใช้ได้ในโหมดนักพัฒนา');B(r,'+ ผี',gp('ghost'));B(r,'+ เพื่อน',gp('ok'));B(r,'+ เพื่อนเจ็บ',gp('hurt'));B(r,'+ เพื่อนล้ม',gp('down'));B(r,'ย้ายตัวเรามา',gp('me'))}
  if(r=sec('help','ตัวช่วย',false)){B(r,'สีทางเดิน',()=>{show=!show;ui()},show);B(r,'ดูดเข้าตาราง',()=>{snapG=!snapG;ui()},snapG);B(r,'เลือกกำแพงได้',()=>{walls=!walls;ui()},walls);
   B(r,'ร่องที่ปิดอัตโนมัติ',()=>{snap();L.auto=L.auto?0:1;apply();save();ui()},!!L.auto);B(r,'หมุดจุดพิเศษ',()=>{xpins=!xpins;if(!xpins&&sel&&sel.pt&&XPN.has(sel.pt))sel=null;ui()},xpins)}
- if(r=sec('code','บันทึกในเครื่องและโค้ด',false)){B(r,'บันทึก',()=>say(save()?'บันทึกในเครื่องแล้ว':'เครื่องนี้บันทึกไม่ได้ ใช้ปุ่มคัดลอกโค้ด'));B(r,'คัดลอกโค้ด',exportCode);B(r,'วางโค้ด',importCode)}
+ if(r=sec('code','บันทึกและโค้ด',false)){B(r,'บันทึกขึ้นเว็บ',()=>webSave());B(r,'บันทึก',()=>say(save()?'บันทึกในเครื่องแล้ว':'เครื่องนี้บันทึกไม่ได้ ใช้ปุ่มคัดลอกโค้ด'));B(r,'คัดลอกโค้ด',exportCode);B(r,'วางโค้ด',importCode)}
  if(r=sec('reset','ล้างและคืนค่า',false)){B(r,'ล้างสีระบายทั้งหมด',function(){confirm2(this,()=>{snap();L.p={};apply();save()})});B(r,'คืนฉากเดิมทั้งหมด',function(){confirm2(this,()=>{snap();L=empty();sel=null;apply();save();ui()})})}
  (window.__ic&&window.__ic(),bar.scrollTop=keep);status()}
 // ---- อัปโหลดภาพจาก Gemini: ตัดพื้นชมพู แยกชิ้น ตั้งชื่อ เลือกหมวด ----
