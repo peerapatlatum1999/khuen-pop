@@ -1071,6 +1071,10 @@ const bPolys=n=>{const B=I.ZD[n],S=I.ZS[n];return[...(B?B.floors:[]),...(S?S.are
 function fHit(x,y){const n=bSel();if(!n)return null;const r=view.getBoundingClientRect(),lim=26*cv.width/r.width/Zk();let best=null,bd=lim;bPolys(n).forEach((P,j)=>P.forEach(([a,b],i)=>{const d=Math.hypot(a-x,b-y);if(d<bd){bd=d;best={n,j,i}}}));return best}
 const csCan=()=>sel&&!sel.pt&&!fixedShape(sel.n)&&Z.items[sel.n]&&Z.items[sel.n][5]>0;
 const fingers=new Map();let drag=null,pinch=null;
+// ซูมด้วยล้อเมาส์ (หรือถ่างนิ้วบนทัชแพด) โดยจุดใต้เมาส์อยู่กับที่ และ Ctrl + / - / 0 บนคีย์บอร์ด
+function zAt(k,e){const a=e&&world(e);E.zoom=Math.max(.35,Math.min(3,E.zoom*k));if(a){const b=world(e),dx=a[0]-b[0],dy=a[1]-b[1];if(isFinite(dx)&&isFinite(dy)){E.cam.x+=dx;E.cam.y+=dy}}}
+function wz(e){e.preventDefault();const dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);zAt(Math.exp(-Math.max(-300,Math.min(300,dy))*(e.ctrlKey?.01:.0015)),e)}
+addEventListener('keydown',e=>{if(!E.on||!(e.ctrlKey||e.metaKey))return;const k=e.key;if(k==='+'||k==='='){zAt(1.25)}else if(k==='-'||k==='_'){zAt(1/1.25)}else if(k==='0'){E.zoom=.75}else return;e.preventDefault();e.stopPropagation()},true);
 function down(e){e.preventDefault();view.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);
  if(fingers.size===2){const[a,b]=[...fingers.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:E.zoom,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};if(drag&&(drag.paint||drag.move&&drag.moved)&&undo.length){L=JSON.parse(undo.pop());apply()}drag=null;return}
  const[x,y]=world(e);
@@ -1278,7 +1282,7 @@ function importCode(){const s=sheet('วางโค้ดฉาก'),t=mk('text
 function open(){if(E.on||!G||G.net)return;E.on=true;mode='pick';sel=null;E.cam={x:G.me.x,y:G.me.y+2.5};
  if(!root){const st=mk('style',document.head);st.textContent= __A[450] ;
   root=mk('div',document.body);root.id='edx';view=mk('canvas',root,null,'view');bar=mk('div',root,null,'bar');
-  view.onpointerdown=down;view.onpointermove=move;view.onpointerup=view.onpointercancel=up2;
+  view.onpointerdown=down;view.onpointermove=move;view.onpointerup=view.onpointercancel=up2;view.addEventListener('wheel',wz,{passive:false});
   for(const ev of['pointerdown','pointermove','pointerup','touchstart','touchmove','mousedown','keydown'])root.addEventListener(ev,e=>e.stopPropagation())}
  root.hidden=false;document.body.classList.add('editing');ui();loop()}
 window.__edclose=()=>E.on&&close();function close(){E.on=false;fingers.clear();drag=pinch=null;root.querySelectorAll('.sheet').forEach(s=>s.remove());root.hidden=true;document.body.classList.remove('editing');I.retile();
@@ -2562,7 +2566,11 @@ addEventListener('resize',()=>{if(G&&G.gm)setH(devH)});
 // ปุ่มกลับจากหน้าจัดฉาก
 {const k=el('button','',document.body);k.id='edback';k.textContent='‹ กลับแผงพัฒนา';k.onclick=()=>{audio();if(window.__edclose)window.__edclose();open=true;tab='home';draw()};
  const s=el('style','',document.head);s.textContent='#edback{display:none;position:fixed;left:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:61;min-height:40px;padding:6px 14px;font:inherit;font-size:14px;color:#ffe9b0;background:#122422f2;border:2px solid #ffd36b;border-radius:20px}body.editing #edback{display:block}'}
-function show(){if(G){G.noclip=!!(G.gm&&noclip);G.zoom=G.gm?zoom:1;G.reveal=G.gm&&reveal}}
+function show(){if(G){G.noclip=!!(G.gm&&noclip);G.zoom=G.gm?zoom:1;G.reveal=G.gm&&reveal}} // โหมดนักพัฒนาตอนเล่น: ล้อเมาส์ / Ctrl + - 0 ซูมกล้อง (ผู้เล่นทั่วไปยังซูมไม่ได้ เพื่อความยุติธรรม)
+ const gmz=()=>G&&G.gm&&!(typeof ED!=='undefined'&&ED.on)&&$('menu').hidden&&$('pause').hidden;
+ addEventListener('wheel',e=>{if(!gmz()||e.target!==$('c'))return;e.preventDefault();const dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);zoom=Math.max(.35,Math.min(3,zoom*Math.exp(-Math.max(-300,Math.min(300,dy))*(e.ctrlKey?.01:.0015))));show()},{passive:false});
+ addEventListener('keydown',e=>{if(!gmz()||!(e.ctrlKey||e.metaKey))return;const k=e.key;if(k==='+'||k==='=')zoom=Math.min(3,zoom*1.25);else if(k==='-'||k==='_')zoom=Math.max(.35,zoom/1.25);else if(k==='0')zoom=1;else return;e.preventDefault();show()},true);
+
 setInterval(()=>{const on=!!(G&&G.gm&&$('menu').hidden&&$('pause').hidden);panel.hidden=!(on&&open);opener.hidden=!(on&&!open);document.body.classList.toggle('devopen',on&&open);document.body.classList.toggle('gmscene',on&&!!(scene||G.zone));document.body.classList.toggle('gmfree',on&&!(scene||G.zone))},150);
 // ปุ่มล่างสุดในหน้าตั้งค่า ต้องใส่รหัสก่อนเข้า
 const box=document.createElement('div');box.id='devbox';box.hidden=true;box.innerHTML='<input id="devpw" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="ใส่รหัส"><button id="devok">เข้า</button><p id="devmsg"></p>';
