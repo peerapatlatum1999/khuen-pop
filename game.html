@@ -352,7 +352,7 @@ for(const[id,v]of[['solo','solo'],['multi','friend'],['rs','surv'],['rg','ghost'
 onkeydown=e=>{if(e.code=='Space'||e.code.startsWith('Arrow'))e.preventDefault();keys[e.code]=1;if(!e.repeat){if(e.code=='KeyQ')q=true;if(e.code=='KeyR')r=true}};
 $('b1').onpointerdown=()=>q=true;$('b2').onpointerdown=()=>r=true;
 {const b=document.createElement('button');b.id='b3';b.setAttribute('aria-label','เต้น');b.title='เต้น';
- b.onpointerdown=e=>{e.preventDefault();dnk=dnk%3+1;dn=dnk;b.classList.add('dn');setTimeout(()=>b.classList.remove('dn'),180)};document.body.appendChild(b);
+ b.onpointerdown=e=>{e.preventDefault();dnk=dnk%3+1;dn=dnk;b.classList.add('dn');setTimeout(()=>b.classList.remove('dn'),180)};(document.getElementById('stage')||document.body).appendChild(b); // อยู่ในกรอบเกมเหมือนปุ่มทำ ไม่หลุดไปขอบหน้าต่างบนคอม
  const st=document.createElement('style');st.textContent='#b3{position:fixed;right:28px;bottom:calc(124px + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;padding:0;display:none;align-items:center;justify-content:center;background:url('+__A[593]+') center/contain no-repeat;border:0;z-index:3;-webkit-tap-highlight-color:transparent}#b3:active,#b3.dn{background-image:url('+__A[594]+')}body.playing #b3{display:flex}body.devopen #b3{margin-bottom:var(--devh,250px)}';document.head.appendChild(st);
  addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){dnk=dnk%3+1;dn=dnk}});
  setInterval(()=>document.body.classList.toggle('playing',!!(G&&$('menu').hidden&&$('pause').hidden&&!ED.on&&!G.over)),200)}onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};btn=false;drag=null};
