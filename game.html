@@ -2631,8 +2631,7 @@ const SCN=[['เพื่อนล้มอยู่ข้างๆ',(m,K,F)=>sp
  ['ประตูพร้อมให้เปิด',()=>{shrines(5);const h=gates[0];warp(h.x,h.y)}]];
 function draw(){if(!G||!G.gm)return;const y=bd.scrollTop;hd.textContent='';bd.textContent='';tb.hidden=true;
  if(!PAGE_NAME[tab])tab='home';
- const PCM=devPC();if(PCM){if(tab=='home')tab=pcPage;else pcPage=tab;const y2=lb.scrollTop;lh.textContent='';lb.textContent='';el('span','',lh).textContent='โหมดนักพัฒนา';OUT=lb;try{home()}finally{OUT=null}
-  const PG={'วาร์ป':'warp','ตัวละคร':'me','เสกผีและเพื่อน':'spawn','ดูท่าทาง':'pose','สถานการณ์ทดสอบ':'test','โลกและเกม':'world','แมปพัฒนา (เลือกโซน)':'zone'};lb.querySelectorAll('button.tile').forEach(b=>b.classList.toggle('cur',PG[b.title]===tab));lb.scrollTop=y2}
+ const PCM=devPC();if(PCM){if(tab=='home')tab=pcPage;else pcPage=tab;pcSide()}
  if(tab!='home'&&!PCM)btn(hd,'‹ กลับ',()=>open_('home')).classList.add('back');
  el('span','',hd).textContent=tab=='home'?(scene?'ดูท่าทาง':'คุม: '+(me=='killer'?['ปอบ','แม่นาค'][kind]:NAMES[skin])):PAGE_NAME[tab];
  if(tab!='home')btn(hd,pinMode?'เสร็จ':'ปักหมุด',()=>{pinMode=!pinMode;draw()},pinMode);
@@ -2645,7 +2644,75 @@ function draw(){if(!G||!G.gm)return;const y=bd.scrollTop;hd.textContent='';bd.te
  else{if(tab=='warp'){head('แตะจุดบนแผนที่เพื่อวาร์ป  (ส้ม ศาล / ขาว ประตู / แดง วงอาคม / น้ำตาล โอ่ง / เหลือง ตัวเรา)');warpMap();head('หรือเลือกจากรายการ')}PAGES[tab]();if(msg&&tab=='spawn')head(msg)}
  if(lastTab!=tab){lastTab=tab;setH(devH)}else if(!panel.style.height)setH(0);
  if(tab!='home')bd.querySelectorAll('.gr button').forEach(b=>{if(pins.some(x=>x[0]==tab&&x[1]==keyOf(b)))b.classList.add('pinned')});
- bd.scrollTop=y;show()}
+ if(PCM)pcDeco();bd.scrollTop=y;show()}
+// ---- แผงนักพัฒนาแบบคอม (จัดเต็ม): ซ้าย = สถานะ หน้า สวิตช์ด่วน ทำทันที / ขวา = หน้าที่เปิด ----
+const PCNAV=[['warp','วาร์ป','move','1'],['me','ตัวละคร','person','2'],['spawn','เสกผีและเพื่อน','plus','3'],['pose','ดูท่าทาง','walk','4'],['test','สถานการณ์ทดสอบ','play','5'],['world','โลกและเกม','set','6'],['zone','แมปพัฒนา (เลือกโซน)','grid','7']];
+const SVG=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+function ib(to,ic,t,fn,o={}){const b=btn(to,t,fn,o.on,o.off),I=window.__icons||{};b.classList.add('pi');b.innerHTML=(I[ic]?SVG(I[ic]):'')+'<span></span>'+(o.k?'<kbd></kbd>':'');b.querySelector('span').textContent=t;if(o.k)b.querySelector('kbd').textContent=o.k;b.title=t+(o.k?' ('+o.k+')':'');return b}
+function sw(to,t,v,fn,o={}){const b=btn(to,'',fn,false,o.off);b.classList.add('psw');if(v)b.classList.add('is-on');b.innerHTML='<span></span><kbd></kbd><em></em>';b.firstChild.textContent=t;if(o.k)b.children[1].textContent=o.k;else b.children[1].remove();b.title=t+': '+(v?'เปิด':'ปิด')+(o.k?' ('+o.k+')':'');return b}
+function pcSide(){const y2=lb.scrollTop;lh.textContent='';lb.textContent='';const K=G.K,ghostMe=G.me===K;
+ el('span','',lh).textContent='โหมดนักพัฒนา';ib(lh,'fold','ย่อแผง',()=>{pinMode=false;open=false;draw()},{k:'Alt+H'}).classList.add('ico');ib(lh,'back','ออกจากโหมดนักพัฒนา',quit).classList.add('ico','ex');
+ const card=(t,cls)=>{const c=el('div','pc'+(cls?' '+cls:''),lb);if(t)el('h5','',c).textContent=t;return c};
+ let c=card('สถานะ','pst');for(const[k,t]of[['zone','ที่อยู่'],['pos','พิกัด'],['who','คุม'],['st','สภาพ'],['cnt','ในฉาก'],['cam','กล้อง']]){const r=el('div','',c);el('b','',r).textContent=t;el('span','',r).dataset.k=k}
+ c=card('');ib(c,'brush','จัดฉาก (แก้แมป)',()=>{goMain();ED.open()},{k:'Alt+0'}).classList.add('big');
+ c=card('หน้า','pnav');for(const[pg,t,ic,k]of PCNAV)ib(c,ic,t,()=>open_(pg),{on:tab==pg,k:'Alt+'+k});ib(c,'roofon','แมปหลัก',()=>{goMain();draw()},{on:where=='game'&&!scene,k:'Alt+M'});
+ c=card('สวิตช์ด่วน','pq');
+ sw(c,'เดินทะลุ',noclip,()=>{noclip=!noclip;show();if(!noclip)unstick();draw()},{k:'Alt+N'});
+ if(me=='survivor')sw(c,'อมตะ',god,()=>{god=!god;draw()},{k:'Alt+G'});
+ if(where=='game'){sw(c,'หมอก',!reveal,()=>{reveal=!reveal;show();draw()});sw(c,'ผีไล่เรา',chase,()=>{chase=!chase;if(!ghostMe)K.bot=chase&&alive(K);draw()},{off:ghostMe});
+  sw(c,'เพื่อนเล่นเอง',walkBot,()=>{walkBot=!walkBot;others().forEach(s=>{if(alive(s))s.bot=walkBot});draw()});sw(c,'หยุดผี',frz==1,()=>{frz=frz==1?0:1;draw()});sw(c,'หยุดผีและเพื่อน',frz==2,()=>{frz=frz==2?0:2;draw()})}
+ else sw(c,'เส้นกันชน',zlines,()=>{zlines=!zlines;draw()});
+ sw(c,'แสดงพิกัดบนจอ',showPos,()=>{showPos=!showPos;draw()});
+ let r=el('div','pseg',c);el('b','',r).textContent='ความเร็ว';for(const v of[.5,1,2])btn(r,'x'+v,()=>{spd=v;draw()},spd==v);
+ r=el('div','pzoom',c);el('b','',r).textContent='ซูม';const z=el('input','',r);z.type='range';z.min=.35;z.max=3;z.step=.05;z.value=zoom;z.title='ซูมกล้อง (ล้อเมาส์บนเกม / Ctrl + - 0)';const zv=el('span','',r);zv.textContent='x'+(+zoom).toFixed(2);
+ z.oninput=()=>{zoom=+z.value;zv.textContent='x'+zoom.toFixed(2);show()};z.addEventListener('keydown',e=>e.stopPropagation());btn(r,'1:1',()=>{zoom=1;show();draw()}).title='ซูมปกติ';
+ c=card('ทำทันที','pact');ib(c,'plus','เสกผี',()=>{spawn(K,'ok');msg='เสกผีแล้ว';draw()},{off:ghostMe});ib(c,'plus','เสกเพื่อน',()=>addFriend('ok'));ib(c,'plus','เสกเพื่อนเจ็บ',()=>addFriend('hurt'));ib(c,'plus','เสกเพื่อนล้ม',()=>addFriend('down'));
+ ib(c,'del','ลบผีและเพื่อน',()=>{if(!ghostMe)hide(K);others().forEach(hide);draw()});ib(c,'reset','เริ่มฉากใหม่',world,{k:'Alt+R'});
+ if(msg)el('p','pmsg',c).textContent=msg;
+ if(pins.length){c=card('ปักหมุด','pact');pins.forEach(pn=>btn(c,pn[1],()=>runPin(pn)).classList.add('pinned'))}
+ c=card('หน้าจอแผงนักพัฒนา','pseg2');const ui_=devUI()||autoUI();for(const[v,t]of[['pc','แบบคอม (แผงข้างจอ)'],['mobile','แบบมือถือ (แผงล่างจอ)']])btn(c,t,()=>{try{localStorage.setItem('nee-devui',v)}catch(e){}draw()},ui_===v);
+ try{pcStat()}catch(e){}lb.scrollTop=y2}
+const PST={ok:'ปกติ',hurt:'บาดเจ็บ',down:'ล้ม',pole:'ถูกขังในวง',carried:'โดนแบก',dead:'ตาย',out:'ออกแล้ว'};
+function pcStat(){if(!G||!G.me)return;const q=k=>lb.querySelector('[data-k="'+k+'"]');if(!q('pos'))return;const m=G.me,K=G.K;
+ q('zone').textContent=(scene?'ดูท่าทาง':where=='zone'?'แมปพัฒนา':'แมปหลัก')+(M.zno?' · '+(ZLIST[M.zno(m)-1]||''):'');
+ q('pos').textContent='x '+m.x.toFixed(1)+'   y '+m.y.toFixed(1)+(m.in?'   ใน '+m.in:'');
+ q('who').textContent=me=='killer'?['ปอบ','แม่นาค'][kind]:NAMES[skin];q('st').textContent=m===K?'ผี':PST[m.st]||m.st;
+ q('cnt').textContent='ผี '+(m===K||alive(K)?1:0)+'   เพื่อน '+others().filter(alive).length;q('cam').textContent='ซูม x'+(+zoom).toFixed(2)+'   ความเร็ว x'+spd}
+setInterval(()=>{if(open&&G&&G.gm&&document.body.classList.contains('devpc'))try{pcStat()}catch(e){}},300);
+const PICO={'เสกผี':'plus','เสกเพื่อน':'plus','เสกเพื่อนเจ็บ':'plus','เสกเพื่อนล้ม':'plus','เพื่อนซ่อนในโอ่ง':'target','ลบผี':'del','ลบเพื่อนทั้งหมด':'del','เริ่มฉากใหม่':'reset','ออกจากโหมด':'back','กลับไปคุมตัวละคร':'person','ล้างสถานการณ์':'reset','ซ่อมและปิด':'ok','เปิดทุกบาน':'walk','พังทุกบาน':'block','ธูปครบ 5 ศาล':'ok','ล้างธูปทุกศาล':'erase','ลงโลง (เมรุ)':'play','ลงโอ่ง (โซน 1)':'play'};
+// หน้าฝั่งขวา: ปุ่มเปิด/ปิดเป็นสวิตช์ ปุ่มค่าเป็นชิป ใส่ไอคอนและคำอธิบายเมื่อชี้ (ข้อความในปุ่มยังเหมือนเดิม ปักหมุดยังใช้ได้)
+function pcDeco(){const I=window.__icons||{};
+ for(const b of bd.querySelectorAll('.gr button')){const t=b.textContent;b.title=t;const m=/^(.+): (.+)$/.exec(t);
+  if(m){b.textContent='';el('span','',b).textContent=m[1];el('i','',b).textContent=': ';el('em','',b).textContent=m[2];if(m[2]=='เปิด'||m[2]=='ปิด'){b.classList.add('psw');if(m[2]=='เปิด')b.classList.add('is-on')}else b.classList.add('pval')}
+  else if(PICO[t]&&I[PICO[t]]){b.classList.add('pi');b.insertAdjacentHTML('afterbegin',SVG(I[PICO[t]]))}}
+ for(const b of hd.querySelectorAll('button')){const t=b.textContent,ic={'ปักหมุด':'target','เสร็จ':'ok','ย่อ':'fold'}[t];if(ic&&I[ic]){b.title=t==='ย่อ'?'ย่อแผง (Alt+H)':t==='ปักหมุด'?'ปักหมุด: กดปุ่มที่ใช้บ่อยเพื่อปักไว้แผงซ้าย':t;b.insertAdjacentHTML('afterbegin',SVG(I[ic]))}}}
+addEventListener('keydown',e=>{if(!e.altKey||e.ctrlKey||e.metaKey||!G||!G.gm||(typeof ED!=='undefined'&&ED.on)||!devPC()||!$('menu').hidden||!$('pause').hidden)return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&t.type!=='range')return;
+ const c=e.code,n=/^Digit([0-7])$/.exec(c);let ok=true;
+ if(n){if(n[1]==='0'){goMain();ED.open()}else{open=true;open_(PCNAV[+n[1]-1][0])}}
+ else if(c==='KeyH'){open=!open;pinMode=false;draw()}else if(c==='KeyM'){goMain();draw()}else if(c==='KeyN'){noclip=!noclip;show();if(!noclip)unstick();draw()}
+ else if(c==='KeyG'&&me=='survivor'){god=!god;draw()}else if(c==='KeyR'){world()}else ok=false;
+ if(ok){e.preventDefault();e.stopPropagation()}},true);
+{const P='body.devpc #gmp ';el('style','',document.head).textContent=[
+ 'body.devpc #gmp{font-size:13px;background:#060c0dfa}',
+ P+'.hd{display:flex;align-items:center;gap:6px;padding:10px 12px!important;border-bottom:1px solid #3a3018;min-height:0}',P+'.hd span{text-align:left!important;font-size:16px!important;color:#ffd98a;flex:1}',
+ P+'.hd button{min-width:0!important;min-height:32px!important;padding:4px 10px;display:inline-flex;align-items:center;gap:6px}',P+'.hd button.ico span,'+P+'.hd button.ico kbd{display:none}',P+'.hd button.ex{background:#4a1612;border-color:#c0564c}',
+ P+'button{min-height:30px;padding:4px 10px;font-size:13px;border-radius:6px;text-align:left;cursor:pointer}',P+'.bd button{min-height:34px!important}',P+'button:hover:not(:disabled){border-color:#ffd36b;background:#1a302c}',
+ P+'button.on:hover{background:#8a5a18}',P+'button svg{width:16px;height:16px;flex:none}',P+'button.pi{display:flex;align-items:center;gap:8px}',P+'button.pi span{flex:1}',
+ P+'kbd{font:inherit;font-size:10px;opacity:.65;border:1px solid #5a4a22;border-radius:4px;padding:0 4px;white-space:nowrap}',
+ P+'.bd{padding:6px 12px 16px!important}',P+'h4{margin:14px 0 6px;padding-bottom:4px;font-size:12px;color:#c9a95a;border-bottom:1px solid #2a2412}',P+'h4:empty{border:0;margin:6px 0 0}',
+ P+'.gr{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:6px}',
+ P+'button.psw{display:flex;align-items:center;gap:8px}',P+'.psw span{flex:1}',P+'.psw i{display:none}',
+ P+'.psw em{font-size:0;font-style:normal;width:30px;height:16px;box-sizing:border-box;border-radius:9px;background:#22261f;position:relative;flex:none;border:1px solid #5a4a22}',
+ P+'.psw em::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#8a7a5a;transition:left .15s}',
+ P+'.psw.is-on em{background:#7a4a10;border-color:#ffd36b}',P+'.psw.is-on em::after{left:16px;background:#ffd36b}',P+'button.psw.on{background:#122422}',
+ P+'button.pval{display:flex;align-items:center;gap:8px}',P+'.pval span{flex:1}',P+'.pval i{display:none}',P+'.pval em{font-style:normal;color:#ffd98a}',
+ P+'.lp .bd{padding:4px 12px 16px!important}',P+'.pc{background:#0b1514;border:1px solid #2e2814;border-radius:8px;padding:8px 10px;margin:8px 0}',P+'.pc h5{margin:0 0 6px;font-size:11px;color:#c9a95a;font-weight:700;grid-column:1/-1;width:100%}',
+ P+'.pst div{display:flex;gap:10px;line-height:1.75}',P+'.pst b{width:52px;flex:none;color:#9a8a62;font-weight:400}',P+'.pst span{color:#ffe9b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+ P+'.pnav,'+P+'.pq,'+P+'.pact{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px}',
+ P+'.pseg,'+P+'.pzoom{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-top:6px}',P+'.pseg b,'+P+'.pzoom b{width:60px;flex:none;font-weight:400;color:#9a8a62}',P+'.pseg button{flex:1;text-align:center}',
+ P+'.pzoom input{flex:1;accent-color:#ffd36b;min-width:0}',P+'.pzoom span{width:46px;text-align:right}',P+'.pmsg{grid-column:1/-1;margin:4px 0 0;color:#ffd98a}',
+ P+'button.big{width:100%;min-height:46px!important;font-size:15px!important;background:#3a2a0c;border-color:#ffd36b}',
+ P+'.pseg2{display:flex;flex-wrap:wrap;gap:4px}',P+'.pseg2 button{flex:1;text-align:center}',P+'button.pinned{border:2px solid #ffd36b}'].join('')}
 {const s=el('style','',document.head);s.textContent='#gmp button.pinned{border:2px solid #ffd36b}#gmp .hd button{min-width:56px}#edx .sheet .r button.on{background:#7a4a10;border-color:#ffd36b}body.editing:has(#edx .sheet) #edback{display:none}'}
 {const s=el('style','',document.head);s.textContent='#gmp .grip{flex:none;height:18px;touch-action:none;cursor:ns-resize;position:relative}#gmp .grip:after{content:"";position:absolute;left:50%;top:7px;width:52px;height:5px;margin-left:-26px;border-radius:3px;background:#8a6a2a}#gmp .hd{padding:0 6px 6px;border-bottom:1px solid #5a4a22;align-items:center}#gmp .hd span{text-align:center;font-size:14px;font-weight:700}#gmp .hd button{min-width:64px;min-height:36px}#gmp .bd{padding:0 8px 10px}#gmp .bd button{min-height:40px}#gmp h4:empty{margin:10px 0 0}#gmp button.exit{grid-column:1/-1;background:#4a1612;border-color:#c0564c}#gmp button.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 4px;line-height:1.15}#gmp button.tile svg{width:24px;height:24px;flex:none;pointer-events:none}#gmp button.tile i{font-style:normal;font-size:12px;pointer-events:none}#gmp button.wide{grid-column:1/-1;flex-direction:row;gap:8px;min-height:52px;background:#3a2a0c;border-color:#ffd36b}#gmp button.wide i{font-size:15px;font-weight:700}#gmp canvas.wmap{position:static!important;width:auto!important;display:block;margin:0 auto;height:min(58vh,520px);max-width:100%;border-radius:6px;touch-action:pan-y}body.devopen #act,body.devopen #b1,body.devopen #b2{margin-bottom:var(--devh,250px)!important}'}
 addEventListener('resize',()=>{if(G&&G.gm)setH(devH)});
