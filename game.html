@@ -1072,7 +1072,7 @@ function fHit(x,y){const n=bSel();if(!n)return null;const r=view.getBoundingClie
 const csCan=()=>sel&&!sel.pt&&!fixedShape(sel.n)&&Z.items[sel.n]&&Z.items[sel.n][5]>0;
 const fingers=new Map();let drag=null,pinch=null;
 // ---- คอม: จอกว้าง แผงคลังข้างจอ กรอบจอมือถือ ปุ่มลัด เมนูคลิกขวา ----
-const WQ=matchMedia('(min-width:900px) and (min-height:560px) and (pointer:fine)'),WIDE=()=>E.on&&WQ.matches;
+const WQ=matchMedia('(min-width:900px) and (min-height:560px) and (pointer:fine)'),WIDE=()=>{if(!E.on||!WQ.matches)return false;try{return localStorage.getItem('nee-devui')!=='mobile'}catch(e){return true}};
 let pf=false,dockOn=true,dock=null,libDrag=null,spaceKey=false,cm=null,nudT=0;try{pf=localStorage.getItem('nee-edpf')==='1';dockOn=localStorage.getItem('nee-eddock')!=='0'}catch(e){}
 function lay(){const w=WIDE(),b=document.body.classList;b.toggle('edwide',w);b.toggle('eddock',w&&dockOn);
  if(w&&dockOn&&!dock){dock=mk('div',root,null,'dock');const h=mk('div',dock,null,'r');mk('b',h,'คลังสิ่งของ');B(h,'ซ่อนคลัง',toggleDock);palette(dock)}
@@ -2518,9 +2518,13 @@ const btn=(to,text,fn,on,off)=>{const b=document.createElement('button');b.textC
 const panel=el('div','',document.body);panel.id='gmp';panel.hidden=true;
 const opener=el('button','',document.body);opener.id='gmo';opener.textContent='DEV';opener.hidden=true;
 const hd=el('div','hd',panel),tb=el('div','tb',panel),bd=el('div','bd',panel);
+// แผงนักพัฒนาแบบคอม: เมนูหลักอยู่ช่องว่างซ้าย หน้าที่เปิดอยู่ช่องว่างขวา เกมอยู่กลาง
+const lp=el('div','lp',panel),lh=el('div','hd',lp),lb=el('div','bd',lp);let pcPage='warp';
+const devUI=()=>{try{return localStorage.getItem('nee-devui')||''}catch(e){return''}},gutter=()=>Math.floor((innerWidth-Math.min(innerWidth,innerHeight*.5625))/2),
+ autoUI=()=>matchMedia('(pointer:fine)').matches&&innerWidth>=900?'pc':'mobile',devPC=()=>(devUI()||autoUI())==='pc'&&gutter()>=230;
 let open=true,tab='me',where='game',me='survivor',spd=1,god=false,auto=false,chase=false,walkBot=false,msg='',noclip=false;
 opener.onclick=()=>{audio();open=true;draw()};
-const head=t=>el('h4','',bd).textContent=t,grid=()=>el('div','gr',bd);
+let OUT=null;const head=t=>el('h4','',OUT||bd).textContent=t,grid=()=>el('div','gr',OUT||bd);
 const quit=()=>{G.over='ออกจากโหมดผู้พัฒนา';G.gm=false;G.zone=null;scene=null;show();$('res').textContent=G.over;$('menu').dataset.s='home';$('menu').hidden=false};
 window.__gmquit=quit;const POSES={survivor:[['walk','เดินปกติ'],['hurt','เดินตอนเจ็บ'],['down','ล้มคลาน'],['hit','โดนผีตี'],['rice','ปาข้าวสาร'],['carry','โดนแบก'],['pole','โดนขังในวง'],['free1','ช่วยออกจากวง'],['lift','พยุงคนล้ม'],['heal','รักษาเพื่อน'],['incense','จุดธูปที่ศาล'],['shrine5','ธูปครบ 5 ศาล'],['gate','เปิดประตู'],['jar','ซ่อนในโอ่ง']],
  killer:[['ghost','ผีเดิน'],['hit','ผีตี'],['skill','สกิลผี'],['rice','โดนข้าวสาร มึนงง'],['carry','ผีแบกคน'],['pole','ขังคนในวง'],['jar','ผีเปิดโอ่ง'],['dog','หมาเห่าผี']]};
@@ -2600,6 +2604,7 @@ function home(){const sec=(t)=>{head(t);return grid()};
  r=sec('ไปที่');tile(r,'วาร์ป','move',()=>open_('warp'));tile(r,'แมปหลัก','roofon',()=>{goMain();draw()},where=='game'&&!scene);tile(r,'แมปพัฒนา (เลือกโซน)','grid',()=>open_('zone'),where=='zone');
  r=sec('ตัวละครและผี');tile(r,'ตัวละคร','person',()=>open_('me'));tile(r,'เสกผีและเพื่อน','plus',()=>open_('spawn'));tile(r,'ดูท่าทาง','walk',()=>open_('pose'));
  r=sec('ทดสอบและตั้งค่า');tile(r,'สถานการณ์ทดสอบ','play',()=>open_('test'));tile(r,'โลกและเกม','set',()=>open_('world'));
+ r=sec('หน้าจอแผงนักพัฒนา');const ui_=devUI()||autoUI();for(const[v,t]of[['pc','แบบคอม (แผงข้างจอ)'],['mobile','แบบมือถือ (แผงล่างจอ)']])btn(r,t,()=>{try{localStorage.setItem('nee-devui',v)}catch(e){}draw()},ui_===v);
  r=sec('');btn(r,'ออกจากโหมดนักพัฒนา',quit).classList.add('exit')}
 function warpMap(){const src=M.mapui;if(!src)return;const c=el('canvas','wmap',bd);c.width=src.width;c.height=src.height;const x=c.getContext('2d');x.drawImage(src,0,0);
  const X=v=>30+(v-9)*10,Y=v=>45+(v-5)*10,dot=(o,col,r,sq)=>{x.fillStyle=col;x.strokeStyle='#000';x.lineWidth=3;x.beginPath();sq?x.rect(X(o.x)-r,Y(o.y)-r,r*2,r*2):x.arc(X(o.x),Y(o.y),r,0,7);x.fill();x.stroke()};
@@ -2607,7 +2612,7 @@ function warpMap(){const src=M.mapui;if(!src)return;const c=el('canvas','wmap',b
  marks.forEach(([o,col,r])=>dot(o,col,r));dot(G.me,'#ffe600',15,true);
  c.onclick=e=>{const b=c.getBoundingClientRect(),px=(e.clientX-b.left)*c.width/b.width,py=(e.clientY-b.top)*c.height/b.height;
   let best=null,bd_=34;for(const m of marks){const d=Math.hypot(X(m[0].x)-px,Y(m[0].y)-py);if(d<bd_){bd_=d;best=m}}
-  audio();if(best)warp(best[3],best[4]);else warp(Math.max(10,Math.min(98,(px-30)/10+9)),Math.max(6,Math.min(139,(py-45)/10+5)));open=false;draw()}}
+  audio();if(best)warp(best[3],best[4]);else warp(Math.max(10,Math.min(98,(px-30)/10+9)),Math.max(6,Math.min(139,(py-45)/10+5)));if(!devPC())open=false;draw()}}
 let pinMode=false,pins=[];try{pins=JSON.parse(localStorage.getItem('devpins')||'[]')}catch(e){}
 const keyOf=b=>b.textContent.split(':')[0];
 function runPin(pn){const[pg,k]=pn;if(pg!='zone'){tab=pg;draw();const b=[...bd.querySelectorAll('.gr button')].find(e=>keyOf(e)==k);tab='home';if(b&&!b.disabled)b.click();else msg='ปุ่มนี้ใช้ในแมปตอนนี้ไม่ได้';}
@@ -2615,7 +2620,7 @@ function runPin(pn){const[pg,k]=pn;if(pg!='zone'){tab=pg;draw();const b=[...bd.q
 bd.addEventListener('click',e=>{const b=e.target.closest('.gr button');if(!pinMode||!b||tab=='home')return;e.stopPropagation();e.preventDefault();
  const k=keyOf(b),i=pins.findIndex(x=>x[0]==tab&&x[1]==k);if(i<0)pins.push([tab,k]);else pins.splice(i,1);try{localStorage.setItem('devpins',JSON.stringify(pins))}catch(_){}draw()},true);
 // จัดสถานการณ์ให้ทดสอบได้ในปุ่มเดียว (แมปหลัก คุมฝั่งคนหนี)
-function scenario(fn){where='game';me='survivor';chase=false;world();const m=G.me,F=others();fn(m,G.K,F);open=false;draw()}
+function scenario(fn){where='game';me='survivor';chase=false;world();const m=G.me,F=others();fn(m,G.K,F);if(!devPC())open=false;draw()}
 const nearPole=m=>poles.reduce((a,b)=>Math.hypot(b.x-m.x,b.y-m.y)<Math.hypot(a.x-m.x,a.y-m.y)?b:a);
 const shrines=n=>G.shr.forEach((h,i)=>{h.p=i<n?1:0;h.fxd=0});
 const SCN=[['เพื่อนล้มอยู่ข้างๆ',(m,K,F)=>spawn(F[0],'down')],['เพื่อนเจ็บอยู่ข้างๆ',(m,K,F)=>spawn(F[0],'hurt')],
@@ -2626,7 +2631,9 @@ const SCN=[['เพื่อนล้มอยู่ข้างๆ',(m,K,F)=>sp
  ['ประตูพร้อมให้เปิด',()=>{shrines(5);const h=gates[0];warp(h.x,h.y)}]];
 function draw(){if(!G||!G.gm)return;const y=bd.scrollTop;hd.textContent='';bd.textContent='';tb.hidden=true;
  if(!PAGE_NAME[tab])tab='home';
- if(tab!='home')btn(hd,'‹ กลับ',()=>open_('home')).classList.add('back');
+ const PCM=devPC();if(PCM){if(tab=='home')tab=pcPage;else pcPage=tab;const y2=lb.scrollTop;lh.textContent='';lb.textContent='';el('span','',lh).textContent='โหมดนักพัฒนา';OUT=lb;try{home()}finally{OUT=null}
+  const PG={'วาร์ป':'warp','ตัวละคร':'me','เสกผีและเพื่อน':'spawn','ดูท่าทาง':'pose','สถานการณ์ทดสอบ':'test','โลกและเกม':'world','แมปพัฒนา (เลือกโซน)':'zone'};lb.querySelectorAll('button.tile').forEach(b=>b.classList.toggle('cur',PG[b.title]===tab));lb.scrollTop=y2}
+ if(tab!='home'&&!PCM)btn(hd,'‹ กลับ',()=>open_('home')).classList.add('back');
  el('span','',hd).textContent=tab=='home'?(scene?'ดูท่าทาง':'คุม: '+(me=='killer'?['ปอบ','แม่นาค'][kind]:NAMES[skin])):PAGE_NAME[tab];
  if(tab!='home')btn(hd,pinMode?'เสร็จ':'ปักหมุด',()=>{pinMode=!pinMode;draw()},pinMode);
  btn(hd,'ย่อ',()=>{pinMode=false;open=false;draw()});
@@ -2650,12 +2657,18 @@ function show(){if(G){G.noclip=!!(G.gm&&noclip);G.zoom=G.gm?zoom:1;G.reveal=G.gm
  addEventListener('wheel',e=>{if(!gmz()||e.target!==$('c'))return;e.preventDefault();const dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);zoom=Math.max(.35,Math.min(3,zoom*Math.exp(-Math.max(-300,Math.min(300,dy))*(e.ctrlKey?.01:.0015))));show()},{passive:false});
  addEventListener('keydown',e=>{if(!gmz()||!(e.ctrlKey||e.metaKey))return;const k=e.key;if(k==='+'||k==='=')zoom=Math.min(3,zoom*1.25);else if(k==='-'||k==='_')zoom=Math.max(.35,zoom/1.25);else if(k==='0')zoom=1;else return;e.preventDefault();show()},true);
 
-setInterval(()=>{const on=!!(G&&G.gm&&$('menu').hidden&&$('pause').hidden);panel.hidden=!(on&&open);opener.hidden=!(on&&!open);document.body.classList.toggle('devopen',on&&open);document.body.classList.toggle('gmscene',on&&!!(scene||G.zone));document.body.classList.toggle('gmfree',on&&!(scene||G.zone))},150);
+setInterval(()=>{const on=!!(G&&G.gm&&$('menu').hidden&&$('pause').hidden);panel.hidden=!(on&&open);opener.hidden=!(on&&!open);document.body.classList.toggle('devopen',on&&open);{const pc=on&&open&&devPC();if(pc)document.body.style.setProperty('--gw',gutter()+'px');if(pc!==document.body.classList.contains('devpc')){document.body.classList.toggle('devpc',pc);if(on)draw()}}document.body.classList.toggle('gmscene',on&&!!(scene||G.zone));document.body.classList.toggle('gmfree',on&&!(scene||G.zone))},150);
 // ปุ่มล่างสุดในหน้าตั้งค่า ต้องใส่รหัสก่อนเข้า
-const box=document.createElement('div');box.id='devbox';box.hidden=true;box.innerHTML='<input id="devpw" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="ใส่รหัส"><button id="devok">เข้า</button><p id="devmsg"></p>';
+const box=document.createElement('div');box.id='devbox';box.hidden=true;box.innerHTML='<p id="devuil">หน้าจอแผงนักพัฒนา</p><div id="devui"><button type="button" data-v="pc">คอม</button><button type="button" data-v="mobile">มือถือ</button></div><input id="devpw" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="ใส่รหัส"><button id="devok">เข้า</button><p id="devmsg"></p>';
 const shut=()=>{box.hidden=true;$('devpw').value='';$('devmsg').textContent=''},enter=()=>{if($('devpw').value!=='260742'){$('devmsg').textContent='รหัสไม่ถูกต้อง';$('devpw').value='';return}shut();try{localStorage.setItem('nee-dev','1')}catch(e){}$('opt').hidden=true;$('help').hidden=true;$('menu').hidden=true;where='game';me='survivor';tab='home';open=true;world()};
 const mb=btn($('opt'),'โหมดผู้พัฒนา',()=>{if(box.hidden){box.hidden=false;$('devpw').focus();box.scrollIntoView({block:'nearest'})}else shut()});mb.id='devbtn';$('opt').appendChild(box);
 $('devok').onclick=enter;
+{const row=$('devui'),mark=()=>{const v=devUI()||autoUI();row.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))};row.querySelectorAll('button').forEach(b=>b.onclick=()=>{try{localStorage.setItem('nee-devui',b.dataset.v)}catch(e){}mark()});mark();new MutationObserver(mark).observe(box,{attributes:true,attributeFilter:['hidden']});
+ const st=el('style','',document.head);st.textContent='#devuil{margin:0;font-size:15px}#devui{display:flex;gap:8px}#devui button{min-width:110px!important;width:auto!important;padding:8px 14px!important;font:inherit;font-size:17px!important;color:#ffe9b0!important;background:#122422!important;border:2px solid #5a4a22!important;border-image:none!important;border-radius:8px!important}#devui button.on{background:#7a4a10!important;border-color:#ffd36b!important}'+
+ 'body.devpc #gmp{left:auto;right:0;top:0;bottom:0;width:var(--gw);height:auto!important;border-radius:0;border-width:0 0 0 1px;font-size:13px}body.devpc #gmp .grip{display:none}#gmp .lp{display:none}'+
+ 'body.devpc #gmp .lp{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:var(--gw);background:#050b0cf2;border-right:1px solid #8a6a2a;overflow:hidden}body.devpc #gmp .hd{padding-top:8px;min-height:44px}'+
+ 'body.devpc #gmp .gr{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}body.devpc #gmp button.cur{outline:2px solid #ffd36b;outline-offset:-2px}body.devpc #gmp canvas.wmap{height:min(72vh,760px)}'+
+ 'body.devpc.devopen #act,body.devpc.devopen #b1,body.devpc.devopen #b2,body.devpc.devopen #b3{margin-bottom:0!important}body.devpc #devinfo{left:calc(var(--gw) + 8px)!important}body.devpc #mkbtn{right:calc(var(--gw) + 8px)}'}
 {const ic=d=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
 const st=document.createElement('style');st.textContent='body.marking #edx .bar,body.marking #edfl{display:none!important}#mkbtn{position:fixed;right:8px;top:calc(62px + env(safe-area-inset-top,0px));z-index:62;width:42px;height:42px;padding:0;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;color:#ffe9b0;background:#07100fe6;border:2px solid #ffd36b;border-radius:10px}#mkbtn[hidden],#mk[hidden]{display:none}#mk{position:fixed;inset:0;z-index:70;touch-action:none}#mk canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}#mkbar{position:absolute;left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;background:#07100ff2;border:2px solid #ffd36b;border-radius:10px;padding:6px}#mkbar div{display:flex;gap:6px}#mkbar button{flex:1;min-width:0;min-height:40px;padding:0;display:flex;align-items:center;justify-content:center;color:#ffe9b0;background:#122422;border:1px solid #8a6a2a;border-radius:8px}#mkbar button.on{background:#7a4a10;border-color:#ffd36b}#mkbar input{font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:8px;background:#122422;color:#ffe9b0;border:1px solid #8a6a2a;border-radius:8px}';document.head.appendChild(st);
 const open_=document.createElement('button');open_.id='mkbtn';open_.hidden=true;open_.setAttribute('aria-label','ชี้จุด');open_.innerHTML=ic('M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3');document.body.appendChild(open_);
