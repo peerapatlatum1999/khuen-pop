@@ -154,13 +154,19 @@ const R={"o4":[0,0,114,120],"o5":[115,0,114,120],"i200":[230,0,102,101],"i201":[
 const {N,map,marks,move,sees}=M,D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),P=([x,y])=>({x:x+.5,y:y+.5});
 const shr=marks.shrine.map(P),poles=marks.pole.map(P),gates=marks.gate.map(([x,y])=>({x:x+.5,y:y+1.5}));
 let G=null;
+function chooseShrines(skip){
+ G.shr.sort((a,b)=>a.zoneId-b.zoneId);
+ for(const h of G.shr)h.idle=h.zoneId===skip;
+ G.shr.push(G.shr.splice(skip-1,1)[0]);G.restShrine=skip
+}
 function newGame(role,sk=1){if(role=='survivor'&&![1,2,4,5,7].includes(+sk))sk=1;const mk=(x,y,role,name)=>({x,y,role,name,face:0,st:'ok',t:0,hooks:0,prog:0,cd:0,boost:0,bot:true,path:null,think:0});
  const OP=M.zopen(),any=()=>OP[Math.random()*OP.length|0],kp=any(),SP=[];
  for(let i=0;i<4;i++){let q=any();for(let n=0;n<300&&(D(q,kp)<20||SP.some(o=>D(o,q)<5));n++)q=any();SP.push(q)}
  const S=SP.map(q=>[q.x,q.y]).map((p,i)=>mk(p[0],p[1],'survivor','เพื่อน '+(i+1)));
  const kind=0;if(role=='killer')sk=[1,2,4,5,7][Math.random()*5|0];const G0=[1,2,4,5,7].filter(k=>k!=sk).sort(()=>Math.random()-.5);S.forEach((s,i)=>s.skin=(i?G0[i-1]:sk));const K=mk(kp.x,kp.y,'killer',['ปอบ','แม่นาค'][kind]);K.kind=kind;const me=role=='killer'?K:S[0];me.bot=false;me.name='คุณ';
- G={S,K,me,shr:shr.map(s=>({...s,p:0})),time:600,gate:0,end:0,carry:null,msg:'',secret:null,reason:null,over:null,
+ G={S,K,me,shr:shr.map((s,i)=>({...s,p:0,zoneId:i+1})),time:600,gate:0,end:0,carry:null,msg:'',secret:null,reason:null,over:null,
   done:()=>G.shr.filter(h=>h.p>=1).length};
+ chooseShrines(1+Math.floor(Math.random()*G.shr.length));
  Object.assign(K,{dis:null,skill:0,sc:0,smell:0,stun:0,imm:0});S.forEach(s=>s.rice=0);
  G.jars=[];
  G.npc=M.ZNPC.map(p=>{return mk(p.x,p.y,'survivor','')});G.dogs=marks.dog.map(P)}
@@ -249,7 +255,7 @@ function job(s){if(hid(s))return null;const mate=st=>G.S.find(o=>o!==s&&!hid(o)&
  if(o=mate('hurt'))return['รักษาเพื่อน',o,12,()=>o.st='ok'];
  if(s.in)return null;
  if(up(s)&&nearSecret(s))return['หนีทางลับ',G.secret,0];
- if(G.done()<M.need()){o=G.shr.find(h=>h.p<1&&ringReach(s,h));if(o)return['จุดธูป',o,0]}
+ if(G.done()<M.need()){o=G.shr.find(h=>!h.idle&&h.p<1&&ringReach(s,h));if(o)return['จุดธูป',o,0]}
  else{o=gates.find((g,i)=>D(s,g)<actR('gate'+i,1.6));if(o)return[o.p<1?'เปิดประตู':'หนีออก',o,15]}
  return null}
 // วงจุดธูป: ต้องเข้ามาใกล้วงก่อนถึงจุดได้ แล้วตัวละครจะเข้าไปยืนชิดขอบวง หันหน้าเข้ากลางวง
@@ -309,7 +315,7 @@ function botSurvivor(s,dt){const K=G.K;if(s.jo||s.cof||s.well)return;if(s.jar){i
  const mate=G.S.find(o=>o!==s&&(o.st=='pole'||o.st=='down')&&D(o,K)>6&&helpers(o));
  if(s.st=='hurt'&&D(s,K)>8&&G.S.some(a=>a!==s&&a.bot&&a.st=='ok'&&!a.jar&&D(a,s)<2))return;
  const pat=!mate&&s.st=='ok'&&G.S.find(o=>o!==s&&o.st=='hurt'&&!o.jar&&D(s,o)<12&&D(o,K)>8&&G.S.every(a=>a===s||a===o||!a.bot||a.st!='ok'||D(a,o)>=D(s,o)));
- const goal=mate||pat||(G.done()<M.need()?near(s,G.shr.filter(h=>h.p<1)):near(s,gates));
+ const goal=mate||pat||(G.done()<M.need()?near(s,G.shr.filter(h=>!h.idle&&h.p<1)):near(s,gates));
  if(G.shr.includes(goal)){if(ringReach(s,goal))work(s,dt);else{const a=ACT(shrK(goal)),P=a&&a.s?[{x:a.s[0],y:a.s[1]}]:lineSpots(goal);go(s,P.reduce((b,p)=>D(s,p)<D(s,b)?p:b,P[0]),dt)}}else if(D(s,goal)<1.2)work(s,dt);else go(s,goal,dt)}
 function botTrick(K,t,dt){K.lureCd-=dt;const L=K.lure;
  if(L){L.t-=dt;if(L.t<=0||G.carry||(L.on&&!K.dis)){K.lure=null;if(K.dis)undis();return false}
@@ -348,7 +354,7 @@ function botKiller(dt){const K=G.K;if(K.stun>0){K.lure=K.feint=null;return}if(K.
  smell();if(K.smell>0){const h=near(K,G.S.filter(s=>s.st=='hurt'&&D(K,s)<20));if(h){K.last={x:h.x,y:h.y};if(h.jar)K.know=h.jar}}
  K.pt=(K.pt||0)+dt;if(!K.last||D(K,K.last)<2||K.pt>25){K.pt=0;const jailed=G.S.find(s=>s.st=='pole');
   if(jailed&&D(K,jailed)>12&&Math.random()<.35)K.last={x:jailed.x,y:jailed.y};
-  else{const open=G.done()>=(M.need?M.need():5),l=open?gates:G.shr.filter(h=>h.p<1),w=l.filter(q=>D(K,q)>5).sort((a,b)=>(b.p||0)*30-D(K,b)-((a.p||0)*30-D(K,a)));
+  else{const open=G.done()>=(M.need?M.need():5),l=open?gates:G.shr.filter(h=>!h.idle&&h.p<1),w=l.filter(q=>D(K,q)>5).sort((a,b)=>(b.p||0)*30-D(K,b)-((a.p||0)*30-D(K,a)));
    K.last=(Math.random()<.65?w[0]:w[Math.random()*w.length|0])||gates[0]}}
  go(K,K.last,dt)}
 // รอยเลือดของคนเจ็บ: จางหายเมื่อเจ้าของเดินต่อไปครบ 10 ก้าว 
@@ -1023,6 +1029,7 @@ const DS={};
   Z.solid.push([[cx-r,cy],[cx,cy-r*.45],[cx+r,cy],[cx,cy+r*.3]]);I.zbox.push([cx-r,cy-r*.45,cx+r,cy+r*.3]);DS[Z.items.length]=s;Z.items.push([id,Math.round(X-w/2),Math.round(Y-hh*.85),cy,k,1,0])};
  put('z7_t0',212,446,.81,1.5);put('z7_c01',182,470,.64,.56);put('z7_c01',262,430,.64,.56);put('z7_t5',229,468,.55,.36);put('z7_t4',254,456,.54,.36)}
 addGarland(I);
+ M.extendVillage();
  // ภาพที่อัปโหลดเอง: ต่อท้ายคลัง (อ้างในฉากด้วยรหัส u: ไม่ใช่ลำดับ)
  const UPN={},UIDX={},UID=[];{const Z2I=I.I2();for(const a of window.__UPL||[]){try{const id='u_'+a.id,[w,hh]=a.sz[0],X=-4800-Math.round(w/2),Y=-4800-Math.round(hh*.85),k=Z.solid.length;
   a.imgs.forEach((src,d)=>{const m=d?id+'@'+d:id;Z2I[m]=new Image();Z2I[m].src=src;Z.rect[m]=[0,0,a.sz[d][0],a.sz[d][1]]});if(a.imgs.length===4)TURN[id]=1;
@@ -1041,14 +1048,14 @@ const anchor=it=>{const[,,w,h]=Z.rect[it[0]];return[(it[1]+w/2)/48,(it[2]+h*.85)
 const rectOf=i=>Z.rect[BI[i][0]],wall=i=>BI[i]&&BI[i][6]===1,
  LOCK=new Set([...Object.values(I.ZD).map(d=>d.item),...Object.values(I.ZS).map(s=>s.at?BI.findIndex(it=>BS.slice(it[4],it[4]+it[5]).some(p=>I.inPoly(s.at[0],s.at[1],p))):-1),BI.findIndex(it=>it[5]===4)]),
  locked=i=>LOCK.has(i);
- const FIX=new Set(BI.map((b,i)=>['z3_school','z4_stilt','z4_house','z4_kitchen','shop','z3_bell','bell','z6_chime','z4_drum'].includes(b[0])?i:-1));                       // อาคารที่เข้าได้ ศาลา หอระฆัง ย้ายไม่ได้
+ // อาคารใช้หมุดย้ายทั้งชุด
 const jarHit=BJ.map(j=>{let best=-1,bd=j[2]?3:1e9;BI.forEach((b,i)=>{if(j[2]){if(!b[5]||b[6]===1)return;const[x,y]=anchor(b),d=Math.hypot(x-j[0],y-j[1]);if(d<bd){bd=d;best=i}}else if(Math.abs(b[1]+36-j[0]*48)<2&&Math.abs(b[2]+64-j[1]*48)<2)best=i});return best}),
  jarOf=i=>jarHit.indexOf(i),wellI=BI.findIndex(it=>it[1]==1170&&it[2]==528);
 if(wellI>=0)Z.items[wellI].well=1;
 const empty=()=>({v:1,o:{},add:[],p:{},pt:{},g:{},auto:1,sf:{},bf:{},act:{}});
 let L=empty();
 // จุดทำท่าของแต่ละหมุด: r ระยะกดได้ (ช่อง), s จุดยืน (ห่างจากกลางวง), f ทิศหัน (เรเดียน)
-const ACTD=k=>/^secret[1-6]$/.test(k)?1.35:/shr$/.test(k)?1:/^gate\d/.test(k)?1.6:/^d_/.test(k)?1.7:/^wi\d/.test(k)?.85:/^(wo\d|mwi)$/.test(k)?1.1:/^pr_/.test(k)?1.2:/^lu\d/.test(k)?1.8:null;
+const ACTD=k=>/^w[io]_/.test(k)?1.1:/^secret[1-6]$/.test(k)?1.35:/shr$/.test(k)?1:/^gate\d/.test(k)?1.6:/^d_/.test(k)?1.7:/^wi\d/.test(k)?.85:/^(wo\d|mwi)$/.test(k)?1.1:/^pr_/.test(k)?1.2:/^lu\d/.test(k)?1.8:null;
 // ตัวอย่างจริง: ย้ายตัวละครที่บังคับอยู่ไปยืนจุดนั้น หันตามทิศ และทำท่าของจุดนั้นค้างไว้
 function actPreview(k){try{if(typeof G==='undefined'||!G||!G.me||ACTD(k)==null||!PTS[k])return;const m=G.me,p=PTS[k],a=(L.act||{})[k]||{},r=a.r||ACTD(k);let x=m.x,y=m.y;
  if(a.s){x=p.x+a.s[0];y=p.y+a.s[1]}else if(Math.hypot(m.x-p.x,m.y-p.y)>r){x=p.x;y=p.y+Math.min(r,1)*.9}
@@ -1072,7 +1079,7 @@ const cp=a=>JSON.parse(JSON.stringify(a));
 const addPin=(k,label,a,own)=>{PTS[k]={x:a[0],y:a[1]};BP[k]=[a[0],a[1]];PN[k]=label;PREF[k]=(x,y)=>{a[0]=x;a[1]=y};XPN.add(k);if(own)OWN[k]=own};
 try{const ZD=I.ZD,ZS=I.ZS;
  const bpoly=n=>ZD[n]?[...ZD[n].floors,...ZS[n].area]:ZS[n].area;
- for(const[n,t]of[['ubosot','อุโบสถ'],['monk','กุฏิ'],['crema','เมรุ'],['sala','ศาลา'],['bell','หอระฆัง']]){
+ for(const[n,t]of[['ubosot','อุโบสถ'],['monk','กุฏิ'],['crema','เมรุ'],['sala','ศาลา'],['bell','หอระฆัง'],...M.wings]){
   let item=-1,at;if(n==='bell'){item=BI.findIndex(it=>it[5]===4);if(item<0)continue;at=anchor(BI[item])}else if(ZD[n]){item=ZD[n].item;at=ZS[n].gate}else if(ZS[n]){const s2=ZS[n];item=BI.findIndex(it=>BS.slice(it[4],it[4]+it[5]).some(q=>I.inPoly(s2.at[0],s2.at[1],q)));at=s2.gate}else continue;
   BLD[n]={t,item,zd:ZD[n]?cp({at:ZD[n].at,out:ZD[n].out,in:ZD[n].in,spawn:ZD[n].spawn,exit:ZD[n].exit,door:ZD[n].door,floors:ZD[n].floors,doorway:ZD[n].doorway,block:ZD[n].block}):null,
    zs:ZS[n]?cp({gate:ZS[n].gate,area:ZS[n].area,corr:ZS[n].corr,cut:ZS[n].cut,at:ZS[n].at,roof:ZS[n].roof}):null,nf:ZD[n]?ZD[n].floors.length:0};
@@ -1080,6 +1087,10 @@ try{const ZD=I.ZD,ZS=I.ZS;
   if(item>=0)BMOV[item]=n;
   if(n!=='bell'){const polys=bpoly(n);BI.forEach((b,i)=>{if(i===item||locked(i)||b[6]===1||jarOf(i)>=0||i===wellI||b[0]==='shr2'||BMOV[i]||!b[5]&&false)return;const[x,y]=anchor(b);if(polys.some(q=>I.inPoly(x,y,q)))BMOV[i]=n})}}
  // หมุดที่ติดไปกับอาคาร
+ for(const[n,t]of M.wings){
+  const b=ZD[n];addPin('d_'+n,'ประตู '+t,b.door,n);
+  addPin('wi_'+n,'หน้าต่าง '+t,b.window.at,n);addPin('wo_'+n,'จุดลง '+t,b.window.out,n)
+ }
  if(ZD.ubosot)addPin('d_ubosot','ประตู: อุโบสถ',ZD.ubosot.door,'ubosot');if(ZD.monk)addPin('d_monk','ประตู: กุฏิ',ZD.monk.door,'monk');if(ZD.crema)addPin('d_crema','ประตู: เมรุ',ZD.crema.door,'crema');
  (I.WW||[]).forEach((w,i)=>{addPin('wi'+i,'หน้าต่างอุโบสถ '+(i+1)+' (ข้างใน)',w.at,'ubosot');addPin('wo'+i,'หน้าต่างอุโบสถ '+(i+1)+' (ที่โดดลง)',w.out,'ubosot')});
  if(I.ZWIN){addPin('mwi','หน้าต่างกุฏิ (ข้างใน)',I.ZWIN.at,'monk');addPin('mwo','หน้าต่างกุฏิ (ที่โดดลง)',I.ZWIN.out,'monk')}
@@ -1099,7 +1110,7 @@ function moveBuildings(){for(const n in BLD){const b=BLD[n],d=boff(n),ov=L.bf&&L
 const BL=Z.lamps.map(q=>q.slice()),lampI=BL.map(q=>{let best=-1,bd=1.3;BI.forEach((b,i)=>{if(locked(i)||b[6]===1)return;const[x,y]=anchor(b),d=Math.hypot(x-q[0],y-q[1]);if(d<bd){bd=d;best=i}});return best});
 // ตัดข้อมูลเสียออก กันเครื่องมือค้างเพราะโค้ดหรือข้อมูลเก่า
 const num=(v,d)=>Number.isFinite(+v)?+v:d,fix=o=>({dx:num(o.dx,0),dy:num(o.dy,0),r:num(o.r,0),s:Math.max(.3,Math.min(3,num(o.s,1))),f:o.f?1:0,z:num(o.z,0),del:o.del?1:0,...(o.d>0&&o.d<4?{d:o.d|0}:{}),...(Array.isArray(o.cs)?{cs:o.cs.slice(0,20).map(p=>Array.isArray(p)?p.filter(q=>Array.isArray(q)&&Number.isFinite(+q[0])&&Number.isFinite(+q[1])&&Math.abs(q[0])<60&&Math.abs(q[1])<60).slice(0,40).map(q=>[+q[0],+q[1]]):[])}:{})});
-function clean(v){const out=empty();out.auto=v.auto===0?0:1;for(const k in v.o||{})if(BI[+k]&&!locked(+k)&&!FIX.has(+k))out.o[+k]=fix(v.o[k]);
+function clean(v){const out=empty();out.auto=v.auto===0?0:1;for(const k in v.o||{})if(BI[+k]&&!locked(+k))out.o[+k]=fix(v.o[k]);
  for(const a0 of v.add||[]){const a=a0&&typeof a0.src==='string'?{...a0,src:UIDX[a0.src]}:a0;if(a&&BI[a.src]&&!locked(a.src))out.add.push(Object.assign(fix(a),{src:a.src}))}
  for(const k in v.g||{})if(v.g[k]>=0&&v.g[k]<6)out.g[k]=v.g[k]|0;for(const[j,a,b,q]of v.gr||[])for(let i=a;i<b&&i-a<1000;i++)if(q>=0&&q<6)out.g[j*1000+i]=q|0;for(const k in v.p||{})out.p[k]=v.p[k]?1:0;for(const[j,a,b,q]of v.pr||[])for(let i=a;i<b&&i-a<1000;i++)out.p[j*1000+i]=q?1:0;
  for(const k in v.pt||{})if(BP[k]&&Array.isArray(v.pt[k])&&Number.isFinite(v.pt[k][0])&&Number.isFinite(v.pt[k][1]))out.pt[k]=[v.pt[k][0],v.pt[k][1]];for(const k in v.sf||{})if(BP[k]&&(v.sf[k]==1||v.sf[k]==-1))out.sf[k]=+v.sf[k];for(const k in v.act||{}){const a=v.act[k];if(!BP[k]||ACTD(k)==null||!a||typeof a!=='object')continue;const q={};if(+a.r>0)q.r=Math.max(.3,Math.min(5,+a.r));if(Array.isArray(a.s)&&Number.isFinite(+a.s[0])&&Number.isFinite(+a.s[1])&&Math.hypot(a.s[0],a.s[1])<6)q.s=[+a.s[0],+a.s[1]];if(a.f!=null&&Number.isFinite(+a.f))q.f=+a.f;if(Object.keys(q).length)out.act[k]=q}for(const n in v.bf||{})if(BLD[n]&&Array.isArray(v.bf[n]))out.bf[n]=v.bf[n].slice(0,30).map(q=>Array.isArray(q)?q.filter(p=>Array.isArray(p)&&Number.isFinite(+p[0])&&Number.isFinite(+p[1])).slice(0,60).map(p=>[+p[0],+p[1]]):[]);
@@ -1121,7 +1132,12 @@ function apply(live){if(!live)chunks.clear();Z.items.length=BI.length;Z.solid.le
  Z.lamps.forEach((q,n)=>{const o=L.o[lampI[n]]||def();q[0]=BL[n][0]+o.dx;q[1]=BL[n][1]+o.dy});
  I.SHR.tf=h.r||h.f||h.s!=1?h:null;I.SHR.slots.forEach((a,n)=>{a[0]=BSH.slots[n][0]*h.s;a[1]=BSH.slots[n][1]*h.s});
  for(const k in PTS){const p=L.pt[k]||(k==='z1shr'?I.ZSHR.slice():BP[k]);PTS[k].x=p[0];PTS[k].y=p[1]}if(L.pt.z1shr){I.ZSHR[0]=L.pt.z1shr[0];I.ZSHR[1]=L.pt.z1shr[1]}
- try{moveBuildings();for(const k in PREF){const o=OWN[k]?boff(OWN[k]):[0,0],p=L.pt[k]||BP[k];PTS[k].x=p[0]+o[0];PTS[k].y=p[1]+o[1];PREF[k](PTS[k].x,PTS[k].y)}if(I.ZBELL&&I.ZLU&&I.ZLU[0]){I.ZBELL[0]=I.ZLU[0][0];I.ZBELL[1]=I.ZLU[0][1]}}catch(e){console.warn('move',e)}
+ try{moveBuildings();for(const k in PREF){const o=OWN[k]?boff(OWN[k]):[0,0],p=L.pt[k]||BP[k];PTS[k].x=p[0]+o[0];PTS[k].y=p[1]+o[1];PREF[k](PTS[k].x,PTS[k].y)}for(const[n]of M.wings){
+   const B=I.ZD[n],S=I.ZS[n],[x,y]=B.door,dx=x-S.gate[0],dy=y-S.gate[1];
+   S.gate[0]=x;S.gate[1]=y;S.cut[0]=x;S.cut[1]=y+.18;
+   for(const q of B.doorway){q[0]+=dx;q[1]+=dy}
+  }
+  if(I.ZBELL&&I.ZLU&&I.ZLU[0]){I.ZBELL[0]=I.ZLU[0][0];I.ZBELL[1]=I.ZLU[0][1]}}catch(e){console.warn('move',e)}
  I.PAINT.clear();for(const k in L.p)I.PAINT.set(+k,L.p[k]);I.AUTO.v=!!L.auto;if(!live){dirty();I.retile();M.resetPaths?.()}sync(true)}
 let lastG=null;
 function sync(force){if(!G||(!force&&G===lastG))return;lastG=G;
@@ -1157,7 +1173,7 @@ function alpha(it,px,py){const A=I.A(),[ax,ay,w,h]=Z.rect[it[0]],u=px-it[1],v=py
  if(!atlas){const c=document.createElement('canvas');c.width=A.width;c.height=A.height;atlas=c.getContext('2d',{willReadFrequently:true});atlas.drawImage(A,0,0)}
  try{return atlas.getImageData(ax+u|0,ay+v|0,1,1).data[3]>40?1:0}catch(e){return 1}}
 function pick(x,y){for(const k in PTS)if((xpins||!XPN.has(k))&&Math.hypot(PTS[k].x-x,PTS[k].y-y)<1.1)return{pt:k};
- const list=Z.items.map((it,n)=>({it,n})).filter(({it,n})=>{const s=it.src??n;return!it.del&&!locked(s)&&(!FIX.has(n)||mode==='drop')&&(walls||!wall(s))&&(noRoof||!indoorOf(it))}).sort((a,b)=>(M.under(b.it)?M.ky(b.it):b.it[3])-(M.under(a.it)?M.ky(a.it):a.it[3]));
+ const list=Z.items.map((it,n)=>({it,n})).filter(({it,n})=>{const s=it.src??n;return!it.del&&!locked(s)&&(walls||!wall(s))&&(noRoof||!indoorOf(it))}).sort((a,b)=>(M.under(b.it)?M.ky(b.it):b.it[3])-(M.under(a.it)?M.ky(a.it):a.it[3]));
  for(const{it,n}of list){const[u,v]=inv(x,y,it);if(alpha(it,u*48,v*48))return{n}}return null}
 const Zk=()=>cv.height/14*E.zoom;   // ต้องตรงกับกล้องคนหนีใน frame()   // พิกเซลจอต่อ 1 ช่อง
 function world(e){const r=view.getBoundingClientRect(),k=Zk(),sx=cv.width/r.width,sy=cv.height/r.height;return[E.cam.x+((e.clientX-r.left)*sx-cv.width/2)/k,E.cam.y+((e.clientY-r.top)*sy-cv.height/2)/k]}
@@ -1454,6 +1470,7 @@ function ui(){if(!E.on)return;const keep=bar.scrollTop;bar.textContent='';const 
  if(r=sec('spawn','เสกมาที่กลางจอ',true)){const gp=k=>()=>say(M.gmPut?M.gmPut(k,E.cam.x,E.cam.y):'ใช้ได้ในโหมดนักพัฒนา');B(r,'+ ผี',gp('ghost'));B(r,'+ เพื่อน',gp('ok'));B(r,'+ เพื่อนเจ็บ',gp('hurt'));B(r,'+ เพื่อนล้ม',gp('down'));B(r,'ย้ายตัวเรามา',gp('me'))}
  if(r=sec('help','ตัวช่วย',false)){B(r,'สีทางเดิน',()=>{show=!show;ui()},show);B(r,'ดูดเข้าตาราง',()=>{snapG=!snapG;ui()},snapG);B(r,'เลือกกำแพงได้',()=>{walls=!walls;ui()},walls);
   B(r,'ร่องที่ปิดอัตโนมัติ',()=>{snap();L.auto=L.auto?0:1;apply();save();ui()},!!L.auto);B(r,'หมุดจุดพิเศษ',()=>{xpins=!xpins;if(!xpins&&sel&&sel.pt&&XPN.has(sel.pt))sel=null;ui()},xpins);
+  r=row('อาคารและหมุดประตู');for(const[n,t]of M.wings)B(r,t,()=>{xpins=true;mode='pick';sel={pt:'b_'+n};const p=PTS[sel.pt];E.cam.x=p.x;E.cam.y=p.y-1;ui()});
   r=row('หมุดทางลับสำหรับผู้หนีคนสุดท้าย');
   for(const p of secretPins)B(r,'ทางลับ '+p.zone,()=>{mode='pick';sel={pt:p.key};E.cam.x=p.x;E.cam.y=p.y+1.5;ui()},sel?.pt===p.key)}
  if(r=sec('code','บันทึกและโค้ด',false)){B(r,'บันทึกขึ้นเว็บ',()=>webSave());B(r,'บันทึก',()=>say(save()?'บันทึกในเครื่องแล้ว':'เครื่องนี้บันทึกไม่ได้ ใช้ปุ่มคัดลอกโค้ด'));B(r,'คัดลอกโค้ด',exportCode);B(r,'วางโค้ด',importCode)}
@@ -1575,6 +1592,7 @@ function frame(now){if(now-last<10){requestAnimationFrame(frame);return}if(typeo
   if(guide)drawGoal(K);
   riceDraw(seen(K));
   g.fillStyle='#ffd36b';g.font='7px PX,sans-serif';g.textAlign='center';
+  const idle=G.shr.find(h=>h.idle);if(idle&&inMatch()&&seen(idle))g.fillText('ศาลพัก',idle.x*T,(idle.y-1.4)*T);
   if(me.jar)g.fillText('ซ่อนอยู่',me.x*T,(me.y-1.2)*T);
   if(K.check&&vis.has((K.check.j.y|0)*N+(K.check.j.x|0)))g.fillText('เปิดฝาโอ่ง!',K.check.j.x*T,(K.check.j.y-1.2)*T);
   for(const h of G.shr){if(h.z||h.art)continue;if(h.p>=1&&!h.fxd){h.fxd=1;vfx('vburst',h.x,h.y-.5,4,1)}if(h.p>=1&&vis.has((h.y|0)*N+(h.x|0))){g.globalAlpha=.5+Math.sin(now/300)*.2;spr2('vring',h.x,h.y+1,2);g.globalAlpha=1}}
@@ -1862,7 +1880,7 @@ const KK=['slow','skill','sc','smell','stun','imm','morph'];
 function pack(){const{S,K}=G,all=[...S,K],pi=o=>o?all.indexOf(o):-1;
   return{z:M.zpack(),p:all.map(p=>{const o={};for(const k of KEYS)o[k]=p[k];o.j=p.jar?G.jars.indexOf(p.jar):-1;o.tg=pi(p.tgt);o.hp=pi(p.helper);return o}),
    k:Object.assign(Object.fromEntries(KK.map(k=>[k,K[k]])),{dis:K.dis,chk:K.check?[G.jars.indexOf(K.check.j),K.check.t]:null,grab:K.grab&&K.grab.t>0?K.grab:null,rice:K.riceFx?[K.riceFx.x,K.riceFx.y,performance.now()/1000-K.riceFx.t,K.riceFx.t]:null}),
-   h:G.shr.map(h=>h.p),n:G.npc.map(n=>[n.x,n.y,n.face]),c:pi(G.carry),time:G.time,gate:G.gate,gs:gates.map(e=>[e.id,e.p]),end:G.end,secret:G.secret,reason:G.reason,over:G.over,bots:S.map(s=>s.bot)}}
+   rest:G.restShrine,h:G.shr.map(h=>h.p),n:G.npc.map(n=>[n.x,n.y,n.face]),c:pi(G.carry),time:G.time,gate:G.gate,gs:gates.map(e=>[e.id,e.p]),end:G.end,secret:G.secret,reason:G.reason,over:G.over,bots:S.map(s=>s.bot)}}
 let gid=null,rid=null;
 function unpack(d){const{S,K}=G,all=[...S,K];
   d.p.forEach((o,i)=>{const p=all[i];for(const k of KEYS)if(k!='x'&&k!='y')p[k]=o[k];if(p.tx==null||Math.hypot(o.x-p.x,o.y-p.y)>2){p.x=o.x;p.y=o.y}p.tx=o.x;p.ty=o.y;
@@ -1870,7 +1888,7 @@ function unpack(d){const{S,K}=G,all=[...S,K];
   M.zunpack(d.z);const k=d.k;for(const f of KK)K[f]=k[f];K.dis=k.dis;K.check=k.chk?{j:G.jars[k.chk[0]],t:k.chk[1]}:null;
   if(k.grab){const id=k.grab.x+','+k.grab.y;if(id!=gid){gid=id;K.grab={...k.grab}}}else gid=null;
   if(k.rice&&k.rice[3]!=rid){rid=k.rice[3];K.riceFx={x:k.rice[0],y:k.rice[1],t:performance.now()/1000-k.rice[2]}}
-  d.h.forEach((v,i)=>G.shr[i].p=v);d.n.forEach((v,i)=>Object.assign(G.npc[i],{x:v[0],y:v[1],face:v[2]}));
+  if(d.rest&&d.rest!==G.restShrine)chooseShrines(d.rest);d.h.forEach((v,i)=>G.shr[i].p=v);d.n.forEach((v,i)=>Object.assign(G.npc[i],{x:v[0],y:v[1],face:v[2]}));
   G.carry=d.c>=0?all[d.c]:null;G.time=d.time;G.gate=d.gate;if(d.gs)d.gs.forEach(([id,q],i)=>{M.gsync(i,id,q)});G.end=d.end;G.secret=d.secret||null;G.reason=d.reason||null;if(d.over&&!G.over)finish(d.over)}
 netFrame=(dt,input)=>{if(inbox){unpack(inbox);inbox=null}trail(dt);
   for(const p of[...G.S,G.K]){if(p.tx!=null){const a=Math.min(1,dt*16);p.x+=(p.tx-p.x)*a;p.y+=(p.ty-p.y)*a}}
@@ -2057,7 +2075,12 @@ const ZIN=(()=>{const D={"z3_school": {"w": 684, "h": 571, "floor": [[180, 340],
   blk:(x,y)=>{const b=near(x,y);if(!b)return false;const inside=inPoly(x,y,b.floor);
    if(inside)return b.blk.some(([bx,by,r])=>Math.hypot(x-bx,(y-by)*1.6)<r);
    return Math.hypot(x-b.door[0],y-b.door[1])>1.5&&b.floor.some((q,j)=>seg(x,y,q,b.floor[(j+1)%b.floor.length])<.3)}}})();
-const zsolid=(x,y)=>!zrect(x,y)?M.solid(x,y):(M.gblk&&M.gblk(x,y))||ZIN.blk(x,y)||!!ZIN.in(x,y)&&propHit(x,y)||!ZIN.in(x,y)&&!ZIN.step(x,y)&&solidHit(x,y);
+let roomBounds=[];
+function roomWall(x,y){
+ for(const r of roomBounds)if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom&&(r.B.floors.some(poly=>inPoly(x,y,poly))||!zdoor[r.name]&&Math.abs(x-r.B.door[0])<.9&&Math.abs(y-r.B.door[1]+.14)<.14))return true;
+ return false
+}
+const zsolid=(x,y)=>!zrect(x,y)?M.solid(x,y):roomWall(x,y)||(M.gblk&&M.gblk(x,y))||ZIN.blk(x,y)||!!ZIN.in(x,y)&&propHit(x,y)||!ZIN.in(x,y)&&!ZIN.step(x,y)&&solidHit(x,y);
 let SIDX=null;
 const hitI=(i,x,y)=>{const b=zbox[i];return !!b&&x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]&&inPoly(x,y,ZONE1.solid[i])};
 function solidHit(x,y){if(ED.on){SIDX=null;return ZONE1.solid.some((p,i)=>hitI(i,x,y))}
@@ -2106,8 +2129,8 @@ const zcut=p=>{const s=p.in&&ZS[p.in];return!!(s&&s.cut&&(p.x-s.cut[0])*s.u[0]+(
   for(const[c,base,keys]of[[OUT,BASE[0],['ed','ew0','ew1']],[IN,BASE[1],['id','iw0','iw1']]]){const x=c.getContext('2d');x.clearRect(0,0,616,710);x.drawImage(base,0,0);
    [d,a,b].forEach((on,i)=>{if(!on)return;const[im,[X,Y,w,hh]]=PT[keys[i]];x.clearRect(X,Y,w,hh);x.drawImage(im,X,Y)})}flame()},90)}
 function zpass(p,dx,dy,l){for(const n in ZS){const s=ZS[n],dot=(dx*s.u[0]+dy*s.u[1])/l,rx=p.x-s.gate[0],ry=p.y-s.gate[1],up=rx*s.u[0]+ry*s.u[1],side=Math.abs(rx*s.u[1]-ry*s.u[0]);
-  if(!p.in&&dot>.3&&Math.abs(up)<s.d&&side<s.w&&[-.18,0,.18].every(a=>[-.12,0,.12].every(b=>zin(n,p.x+a,p.y+b)))){p.in=n;return}
-  if(p.in==n&&dot<-.3&&up<.3&&zfree(p.x,p.y)){p.in=null;return}}}
+  if(!p.in&&(!ZD[n]?.label||zdoor[n])&&dot>.3&&Math.abs(up)<s.d&&side<s.w&&[-.18,0,.18].every(a=>[-.12,0,.12].every(b=>zin(n,p.x+a,p.y+b)))){p.in=n;return}
+  if(p.in==n&&dot<-.3&&up<.3&&(!ZD[n]?.label||zdoor[n]&&side<s.w&&up<-.2)&&zfree(p.x,p.y)){p.in=null;return}}}
 // ปุ่มประตู
 const WELF=new Image();WELF.src= __A[487] ;
 // ---- บ่อน้ำ ----
@@ -2241,13 +2264,19 @@ function zact(who){const me=who||G&&G.me;if(!me||me.jump||me.jar||me.jo||['dead'
  if(G.zone&&me.hid)return['ออกจาก'+jname(me.hid.j),()=>{const h=me.hid;if(h&&!(h.a<JDUR))jleave(me)}];
  if(G.zone&&!k&&!me.in&&me.st!='down'){const j=ZONE1.jars.find(j=>Math.hypot(me.x-j[0],me.y-j[1])<(j[3]||1.3)),cd=j?Math.ceil((j.until-performance.now())/1000)||0:0;if(j)return cd>0?['ซ่อนใน'+jname(j)+' '+cd,()=>{},1]:['ซ่อนใน'+jname(j),()=>{me.hid={j,x:me.x,y:me.y,t:0,a:0};me.x=j[0];me.y=j[1];me.pray=null;zsaw({j})}]}
  const lu=ZLU.findIndex((L,i)=>Math.hypot(me.x-L[0],me.y-L[1])<actR('lu'+i,1.8));if(!me.in&&ZLURE.cd<=0&&lu>=0){const L=ZLU[lu];return[L[3],()=>{actStand(me,'lu'+lu,L[0],L[1]);me.emo=[L[2]=='bell'?'bell':'door',Math.random(),L[0],L[1]];zring(lu)}]}
+ for(const[n]of M.wings){
+  const W=ZD[n].window,id='w_'+n,inside=me.in===n,pk=(inside?'wi_':'wo_')+n,P=inside?W.at:W.out;
+  if(me.in&&!inside||Math.hypot(me.x-P[0],me.y-P[1])>=actR(pk,1.1))continue;
+  if(zdoor[id]&&inside&&!k&&up(me))return['ปีนออกหน้าต่าง',()=>{actStand(me,pk,...W.out);zwinjump(me,W)}];
+  return[zdoor[id]?'ปิดหน้าต่าง':'เปิดหน้าต่าง',()=>{actStand(me,pk,...W.at);zdoor[id]=+!zdoor[id];me.emo=['door',Math.random(),...W.at]}]
+ }
  {const WW=M.edi.WW;
   for(let i=0;i<2;i++){const Q=WW[i],K2='uw'+i,inside=me.in=='ubosot'&&Math.hypot(me.x-Q.at[0],me.y-Q.at[1])<actR('wi'+i,.85),outside=!me.in&&Math.hypot(me.x-Q.out[0],me.y-Q.out[1])<actR('wo'+i,1.1);if(!inside&&!outside)continue;
    const snd=()=>{actStand(me,inside?'wi'+i:'wo'+i,Q.at[0],Q.at[1]);me.emo=['door',Math.random(),Q.at[0],Q.at[1]]};
    if(!zdoor[K2])return['เปิดหน้าต่าง',()=>{zdoor[K2]=1;snd()}];
    if(inside&&!k&&me.st!='down')return['ปีนออกหน้าต่าง',()=>{actStand(me,'wi'+i,Q.out[0],Q.out[1]);zwinjump(me,Q)}];
    return['ปิดหน้าต่าง',()=>{zdoor[K2]=0;snd()}]}}
- for(const n in ZD){const B=ZD[n],st=zdoor[n],c=ZS[n].cut,near=(!me.in||me.in==n)&&(me.in==n&&Math.hypot(me.x-B.door[0],me.y-B.door[1])<actR('d_'+n,1.7)||!B.doorway.length&&Math.hypot(me.x-c[0],me.y-c[1])<actR('d_'+n,1.7));
+ for(const n in ZD){const B=ZD[n],st=zdoor[n],c=ZS[n].cut,near=(!me.in||me.in==n)&&(me.in==n&&Math.hypot(me.x-B.door[0],me.y-B.door[1])<actR('d_'+n,1.7)||(!B.doorway.length||B.label)&&Math.hypot(me.x-c[0],me.y-c[1])<actR('d_'+n,1.7));
   if(!near||st==2)continue;
   if(k)return st==0?['พังประตู',()=>{zdoor[n]=2;me.slow=3;shake=.45}]:null;
   const gap=B.doorway.length?B.doorway:ZS[n].corr,out=ZS[n].corr?ZS[n].area:B.floors;
@@ -2435,7 +2464,11 @@ function zbody(me,others,main){const k=T/48;g.imageSmoothingEnabled=true;
    if(S&&S.roof&&on>=0&&Z1A.complete){const[s,X,Y]=list.find(q=>q.i==on).it,[ax,ay,w,h]=ZONE1.rect[s];g.save();g.beginPath();S.roof.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x*T,y*T));g.clip();g.globalAlpha=.5;g.drawImage(Z1A,ax,ay,w,h,X*k,Y*k,w*k,h*k);g.restore()}
    continue}
   const[s,X,Y]=o.it,[ax,ay,w,h]=ZONE1.rect[s],n=Object.keys(ZD).find(n=>ZD[n].item==o.i);g.globalAlpha=over.includes(o)&&!me.hid&&!me.well?.45:1;
-  if(n&&(inB&&me.in==n||zroof)){const B=ZD[n];if(B.I.complete)g.drawImage(B.I,B.at[0]*T,B.at[1]*T,B.wh[0]*k,B.wh[1]*k);if(n=='crema'){cofSprite(main&&G.S.find(s=>s.cof)||me);const u=(me.x-B.at[0])*48,v=(me.y-B.at[1])*48;
+  if(n&&ZD[n].label){
+   const inside=!!(inB&&me.in===n||zroof);
+   if(!inside)ED.draw(o.it,w,h,k,()=>{if(Z2I[s]?.naturalWidth)g.drawImage(Z2I[s],X*k,Y*k,w*k,h*k)});
+   roomState(n,inside,k)
+  }else if(n&&(inB&&me.in==n||zroof)){const B=ZD[n];if(B.I.complete)g.drawImage(B.I,B.at[0]*T,B.at[1]*T,B.wh[0]*k,B.wh[1]*k);if(n=='crema'){cofSprite(main&&G.S.find(s=>s.cof)||me);const u=(me.x-B.at[0])*48,v=(me.y-B.at[1])*48;
    // ยืนอยู่หลังประตู (ในห้อง) ให้กรอบประตูโปร่ง จะได้ไม่บังตัว
    g.globalAlpha=v<486+(u-141)*.446?.45:1;door(B,n,B.in);g.globalAlpha=1}else door(B,n,B.in)}
   else{const jj=ZONE1.jars.find(j=>!j[2]&&Math.abs(X+36-j[0]*48)<2&&Math.abs(Y+64-j[1]*48)<2);if(jj)main?M.jar(jj[0],jj[1]):jdraw(jj);else ED.draw(o.it,w,h,k,()=>{if(s=='shr2')shrDraw();else if(folDraw(o,s,X,Y,w,h,k));else if(Z2I[s])g.drawImage(Z2I[s],X*k,Y*k,w*k,h*k);else if(Z1A.complete)g.drawImage(Z1A,ax,ay,w,h,X*k,Y*k,w*k,h*k)});if(o.it.well){g.globalAlpha=1;welDraw(X*k,Y*k,k)};if(n&&!ZD[n].doorway.length&&zdoor[n])door(ZD[n],n,ZD[n].out)}
@@ -2569,7 +2602,7 @@ function goal(){const m=G.me,t=openSecret();
  if(m===G.K){if(G.carry)return['แบกไปที่เสา แล้วกดปุ่มเพื่อขัง',close(m,poles.filter(q=>!G.S.some(s=>s.st=='pole'&&Math.hypot(s.x-q.x,s.y-q.y)<.5)))];return['ล่าผู้หนีให้ล้ม แล้วแบกไปขังที่เสา',null]}
  if(m.st=='dead'||m.st=='out')return null;if(m.st=='pole')return['คุณถูกขัง รอเพื่อนมาช่วย',null];if(m.st=='carried')return['คุณถูกผีแบกอยู่',null];if(m.st=='down')return['คุณล้ม รอเพื่อนมาพยุง',null];
  const f=G.S.find(s=>s!==m&&s.st=='pole');if(f)return['เพื่อนถูกขัง ไปช่วยแล้วกดปุ่มค้าง',f,'#ff7a6a'];
- const n=M.need(),d=G.shr.filter(s=>s.p>=1).length;if(d<n)return['จุดธูปศาล '+d+'/'+n+' : เข้าใกล้ศาลแล้วกดค้างปุ่ม ทำ',close(m,G.shr.filter(s=>s.p<1))];
+ const n=M.need(),d=G.shr.filter(s=>s.p>=1).length;if(d<n)return['จุดธูปศาล '+d+'/'+n+' : เข้าใกล้ศาลแล้วกดค้างปุ่ม ทำ',close(m,G.shr.filter(s=>!s.idle&&s.p<1))];
  const o=gates.filter(e=>e.p>=1);return o.length?['ประตูเปิดแล้ว หนีออกไป',close(m,o)]:['ศาลครบแล้ว ไปกดค้างปุ่ม ทำ ที่ประตู',close(m,gates)]}
 setInterval(()=>{let g=null;const mn=document.getElementById('menu');if(G&&!G.over&&inMatch()&&mn&&mn.hidden&&document.getElementById('pause').hidden&&!(typeof E!='undefined'&&E.on))g=goal();
  if(!g){tip.style.display=arw.style.display=dis.style.display='none';return}
@@ -2668,8 +2701,62 @@ function gdraw(e){if(e.prop)return propDraw(e);if(e.lan)return lanDraw(e);if(!GI
 
  M.marks.dog.length=0;// ยังไม่มีสัตว์ (จะสร้างใหม่ทีหลัง)
  M.ZNPC=[]; // ยังไม่มีชาวบ้าน (จะสร้างใหม่ทีหลัง)
- M.secretFree=(x,y)=>zfree(x,y)&&!ZIN.in(x,y)&&!Object.keys(ZS).some(n=>zin(n,x,y));
- let open=null;M.resetPaths=()=>{open=null;if(M.nav)M.nav.key=''};M.zopen=()=>{if(open)return open;const ok=(x,y)=>zrect(x,y)&&M.free(x+.5,y+.5),sx=ZONE1.spawn[0]|0,sy=ZONE1.spawn[1]|0,seen=new Set([sy*N+sx]),q=[[sx,sy]];
+ // อาคารโซน 2–6 ใช้ทะเบียนอาคารและพื้นของวัดชุดเดียวกัน
+ const wings=M.wings=[],roomArt=new Map();
+ M.extendVillage=()=>{
+  const Z=ZONE1,plans=ZIN.list().splice(0),rect=(x,y,w,h)=>[[x-w,y],[x+w,y],[x+w,y-h],[x-w,y-h]];
+  for(const a of window.__UPL){if(a.imgs?.[0])roomArt.set(a.name,a.id)}
+  const data=[
+   ['shop','ห้องแถวตลาด',71.17,18.55,67.4,18,67.4,20.15],
+   ['z3_school','อาคารเรียน',77.2,62.95,72.4,62.8,72.4,65.1],
+   ['z4_stilt','เรือนไทยใต้ถุนสูง',20.9,66.05,23.8,61.5,26.9,63.1],
+   ['z4_house','เรือนไม้',46.5,65.05,43.7,62,42.8,65],
+   ['z4_kitchen','เรือนครัว',46.1,86.55,43.1,84,42.7,87.7],
+   ['z5_granary','ยุ้งข้าว',21.15,110.2,19.5,107,18.2,109.5,3.25,4.15],
+   ['z5_hut','กระท่อมปลายนา',40,129.8,38.5,128,36.8,129.6,2.05,2.85],
+   ['z6_sala','ศาลาป่าตะเคียน',64.7,109.05,62.4,107.7,61.9,109.6,3.4,3.65]
+  ];
+  for(const[n,label,x,y,wx,wy,ox,oy,w,h]of data){
+   const item=Z.items.findIndex(it=>it[0]===n),it=Z.items[item],plan=plans.find(q=>q.i===item);
+   const gate=[x,y],floor=plan?plan.floor:rect(x,y-.45,w,h);
+   const B=ZD[n]={item,label,at:[it[1]/48,it[2]/48],wh:Z.rect[n].slice(2),I:plan?.d.I,
+    floors:[floor],block:plan?plan.blk.map(([x,y,r])=>rect(x,y+r*.55,r,r*1.1)):[],
+    door:gate.slice(),doorway:rect(x,y+.78,.86,2.5),out:gate.slice(),in:gate.slice(),exit:[x,y+.65],spawn:[x,y-1],
+    window:{at:[wx,wy],out:[ox,oy]}};
+   ZS[n]={gate,cut:[x,y+.18],u:[0,-1],w:.67,d:.61,area:[]};
+   zdoor[n]=zdoor['w_'+n]=0;
+   wings.push([n,label]);
+  }
+  // โอ่งใช้ภาพเคลื่อนไหวเดิม ไม่เลื่อนรหัสวัตถุของฉากเก่า
+  for(const[x,y]of[[65.5,72.5],[37.5,105.5],[20.5,130.5],[73.5,127.5],[84.5,104.5]]){
+   const k=Z.solid.length;Z.solid.push([[x-.55,y],[x,y-.4],[x+.55,y],[x,y+.4]]);
+   zbox.push([x-.55,y-.4,x+.55,y+.4]);Z.jars.push([x,y]);Z.items.push(['z2jar',x*48-36,y*48-64,y,k,1,0])
+  }
+  const baskets=Z.items.find(it=>it[0]==='baskets');
+  Z.jars.push([(baskets[1]+76)/48,(baskets[2]+98)/48,1,2,'เข่งตลาด']);
+ };
+ // ป้ายแทนภาพที่รอเข้าคลัง ใช้ชื่อภาพแยกสถานะในแต่ละอาคาร
+ function roomState(n,inside,k){
+  const B=ZD[n],art=key=>Z2I['u_'+roomArt.get(B.label+' '+key)];
+  const panel=(name,x,y,w,h,img)=>{
+   if(img?.complete&&img.width){g.drawImage(img,x,y,w,h);return}
+   g.fillStyle='#1e1713';g.fillRect(x,y,w,h);g.strokeStyle='#dbb174';g.lineWidth=.6;g.strokeRect(x,y,w,h);
+   g.fillStyle='#ffeac4';g.font='5px PX,sans-serif';g.textAlign='center';g.textBaseline='middle';
+   g.fillText(name,x+w/2,y+(h>20?6:h/2),w-2)
+  };
+  g.save();g.globalAlpha=1;
+  if(inside)panel(B.label,...B.at.map(v=>v*T),...B.wh.map(v=>v*k),art('ภายใน')||B.I);
+  const d=['ประตูปิด','ประตูเปิด','ประตูพัง'][zdoor[n]],w=zdoor['w_'+n]?'หน้าต่างเปิด':'หน้าต่างปิด';
+  const label=(p,t)=>panel(t,p[0]*T-14,p[1]*T-9,28,9,art(t));
+  label(B.door,d);label(B.window.at,w);g.restore()
+ }
+M.secretFree=(x,y)=>zfree(x,y)&&!ZIN.in(x,y)&&!Object.keys(ZS).some(n=>zin(n,x,y));
+ let open=null;M.resetPaths=()=>{
+  roomBounds=wings.map(([name])=>{
+   const B=ZD[name],p=B.floors.flat(),xs=p.map(v=>v[0]),ys=p.map(v=>v[1]);
+   return {name,B,left:Math.min(...xs,B.door[0]-1),right:Math.max(...xs,B.door[0]+1),top:Math.min(...ys),bottom:Math.max(...ys,B.door[1])}
+  });
+  open=null;SIDX=null;propT=-1e9;if(M.nav)M.nav.key=''};M.zopen=()=>{if(open)return open;const ok=(x,y)=>zrect(x,y)&&M.free(x+.5,y+.5),sx=ZONE1.spawn[0]|0,sy=ZONE1.spawn[1]|0,seen=new Set([sy*N+sx]),q=[[sx,sy]];
   for(let i=0;i<q.length;i++){const[x,y]=q[i];for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(!seen.has(Y*N+X)&&ok(X,Y)){seen.add(Y*N+X);q.push([X,Y])}}}
   return open=q.map(at)};}
 // จำนวนศาลที่ต้องจุด: ตามที่มีจริง สูงสุด 5
@@ -2828,7 +2915,7 @@ const PAGES={
   if(where=='zone'){const gate=n=>()=>{const s=ZS[n];warp(s.gate[0],s.gate[1]+.3)};
    go('จุดเริ่ม',()=>warp(...ZONE1.spawn));go('หน้าอุโบสถ',gate('ubosot'));go('หน้ากุฏิ',gate('monk'));go('หน้าศาลา',gate('sala'));go('หน้าเมรุ',gate('crema'));ZONE1.jars.forEach((j,i)=>go(j[2]?'เกวียนฟาง':'โอ่ง '+(i+1),()=>warp(j[0],j[1]+(j[3]?2.3:.9))));
    for(const[n,t]of[['ubosot','หน้าพระอุโบสถ'],['monk','หน้าพระกุฏิ']])go(t,()=>{const A=ZPRAY[n];warp(A.spot[0],A.spot[1],{in:n});A.lit=0})}
-  else{G.shr.forEach((h,i)=>go('ศาล '+(i+1),()=>warp(h.x-.9,h.y+.7)));gates.forEach((h,i)=>go('ประตูออก '+(i+1),()=>warp(h.x,h.y)));secretPins.forEach(p=>go('ทางลับ '+p.zone,()=>warp(p.x,p.y)));poles.forEach((h,i)=>go('วงอาคม '+(i+1),()=>warp(h.x+1,h.y)));G.jars.forEach((h,i)=>go('โอ่ง '+(i+1),()=>warp(h.x+1,h.y)))}},
+  else{G.shr.forEach((h,i)=>go('ศาล '+(h.zoneId||i+1)+(h.idle?' (พัก)':''),()=>warp(h.x-.9,h.y+.7)));gates.forEach((h,i)=>go('ประตูออก '+(i+1),()=>warp(h.x,h.y)));secretPins.forEach(p=>go('ทางลับ '+p.zone,()=>warp(p.x,p.y)));poles.forEach((h,i)=>go('วงอาคม '+(i+1),()=>warp(h.x+1,h.y)));G.jars.forEach((h,i)=>go((h.name||'โอ่ง')+' '+(i+1),()=>warp(h.x+1,h.y)));M.wings.forEach(([n,t])=>go(t,()=>{const [x,y]=ZS[n].gate;warp(x,y+.55)}))}},
  world(){head('ทั่วไป');let r=grid();btn(r,noclip?'เดินทะลุ: เปิด':'เดินทะลุ: ปิด',()=>{noclip=!noclip;show();if(!noclip)unstick();draw()},noclip);btn(r,'ซูม: '+(zoom==1?'ปกติ':zoom>1?'ใกล้':zoom<.5?'ไกลสุด':'ไกล'),()=>{zoom=zoom==1?1.6:zoom==1.6?.6:zoom==.6&&where=='zone'?.35:1;show();draw()});
   btn(r,'ความเร็วเกม: x'+spd,()=>{spd=spd==1?2:spd==2?.5:1;draw()},spd!=1);
   if(where=='game'){btn(r,reveal?'หมอก: ปิด':'หมอก: เปิด',()=>{reveal=!reveal;show();draw()});
