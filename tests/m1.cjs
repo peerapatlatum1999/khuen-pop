@@ -23,25 +23,31 @@ after(async () => {
   await browser?.close();
 });
 
-async function openGame(t, touch=false) {
+async function openGame(t, touch=false, player=false) {
   const viewport = touch ? {width:390, height:844} : {width:1920, height:1080};
   const context = await browser.newContext({viewport, hasTouch:touch, isMobile:touch});
   const page = await context.newPage(), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => {if (m.type()==='error') errors.push(m.text())});
   t.after(async () => {await context.close(); assert.deepEqual(errors, [])});
-  await page.goto('http://127.0.0.1:' + port + '/', {timeout:60000});
+  if (player) await page.addInitScript(() => {
+    localStorage.setItem('nee-dev', '1');
+    localStorage.setItem('nee-resume', JSON.stringify({x:50,y:20,z:1}));
+  });
+  const route = player ? (touch ? '/play/?dev=1#gm' : '/play') : '/';
+  await page.goto('http://127.0.0.1:' + port + route, {timeout:60000});
   const tap = sel => touch ? page.locator(sel).tap() : page.locator(sel).click();
   await tap('#btap');
-  await page.waitForFunction(() => typeof ED!=='undefined' && ED.open && M.zfree &&
-    !document.getElementById('boot')?.getClientRects().length);
+  await page.waitForFunction(player => typeof ED!=='undefined' && (player ? M.sceneReady : ED.open) && M.zfree &&
+    !document.getElementById('boot')?.getClientRects().length, player);
   return {page,tap};
 }
 
-test('M1 · เส้นตาย ประตู วงอาคม บ่อน้ำ และทางลับ', async t => {
-  const {page} = await openGame(t);
+for (const player of [false,true]) {
+test((player?'M8 /play':'M1 /')+' · เส้นตาย ประตู วงอาคม บ่อน้ำ และทางลับ', async t => {
+  const {page} = await openGame(t,false,player);
   // One synchronous browser task avoids frame timers advancing the fixtures.
-  const results = await page.evaluate(() => {
+  const results = await page.evaluate(player => {
     const passed=[];
     function check(ok, text) {
       if(!ok) throw new Error(text);
@@ -132,12 +138,34 @@ test('M1 · เส้นตาย ประตู วงอาคม บ่อ�
     check(G.reason==='secret','บอทผู้หนีใช้ทางลับ');
     m=fresh();last();at(G.K,G.secret);G.K.bot=true;tick();
     check(G.secret.closed,'บอทปอบปิดทางลับ');
-    m=fresh(5);G.gm=true;G.time=.01;G.gate=1;G.end=.01;last();tick(3);
-    check(!G.over&&!G.secret&&G.time===600,'เดินอิสระไม่มีเส้นตายหรือทางลับ');
+    m=fresh(5);
+    Reflect.set(G,'gm',true);
+    G.time=.01;G.gate=1;G.end=.01;last();tick(3);
+    if(player) check(!G.gm&&!!G.over,'หน้าผู้เล่นเปิดเดินอิสระไม่ได้และยังจบเกมตามเวลา');
+    else check(!G.over&&!G.secret&&G.time===600,'เดินอิสระไม่มีเส้นตายหรือทางลับ');
     return passed;
-  });
+  },player);
   console.log(results.length,'checks passed');
 });
+}
+
+for (const touch of [false,true]) {
+  test('M8 · เล่นโดยไม่มีเครื่องมือจัดฉาก '+(touch?'390×844':'1920×1080'), async t => {
+    const {page,tap} = await openGame(t,touch,true);
+    await tap('#gear');
+    assert.equal(await page.locator('#devbtn,#devbox,#devpw,#gmp,#edx,#mkbar').count(),0);
+    await tap('#oclose');
+    for (const id of ['#solo',touch?'#rg':'#rs',touch?'#pk':'#p1','#start']) await tap(id);
+    await page.waitForFunction(() => G?.time<599.9);
+    for (const n of '0123456789') await page.keyboard.press('Alt+Digit'+n);
+    await page.keyboard.press('Alt+KeyH');
+    assert.ok(await page.evaluate(() => !G.gm && !G.zone && !G.noclip && !G.reveal &&
+      !ED.on && !ED.open && !ED.hudSet && !M.gmPut && !window.__hudEdit && !window.__edclose));
+    await tap('#gear');
+    await tap('#go');
+    await page.waitForFunction(() => !paused && !G.over && G.time<599.5);
+  });
+}
 
 // UI tests use the existing developer login only when a tester supplies it.
 for (const touch of [false,true]) {
