@@ -203,10 +203,10 @@ function nav(a,b){const W=NAV.W,n=W*W,now=performance.now();
   const cx=c%W;for(let d=0;d<8;d++){const dx=[-1,1,0,0,-1,1,-1,1][d],dy=[0,0,-1,1,-1,-1,1,1][d],x=cx+dx,i=c+dy*W+dx;if(x<0||x>=W||i<0||i>=n||prev[i]>=0)continue;
    if(!nfree(i)&&i!=s)continue;if(dx&&dy&&(!nfree(c+dx)||!nfree(c+dy*W)))continue;prev[i]=c;q[tail++]=i}}
  return null}
-function go(p,goal,dt){if(p.wig>0){p.wig-=dt;mv(p,Math.cos(p.wa),Math.sin(p.wa),dt*spd(p));return}
+function go(p,goal,dt){if(p.path&&(Math.abs(goal.x-p.destX)>1.4||Math.abs(goal.y-p.destY)>1.4)){p.path=null;p.wig=0}if(p.wig>0){p.wig-=dt;mv(p,Math.cos(p.wa),Math.sin(p.wa),dt*spd(p));return}
  // ติดอยู่กับที่: ขยับหลบแล้วหาทางใหม่
  p.stk=(p.stk||0)+dt;if(p.stk>.8){if(p.sx!=null&&Math.hypot(p.x-p.sx,p.y-p.sy)<.15&&D(p,goal)>1){p.wig=.35;p.wa=Math.random()*6.283;p.path=null}p.sx=p.x;p.sy=p.y;p.stk=0}
-p.think-=dt;if(p.think<=0||!p.path||D(p,p.path)<.15){const out=M.zfree&&!p.in,w=out&&nav(p,goal);p.path=w||(out&&NAV.at<NAV.W*NAV.W?{x:goal.x,y:goal.y}:bfs(p,goal));p.think=w?.3:.6}
+p.think-=dt;if(p.think<=0||!p.path||D(p,p.path)<.15){p.destX=goal.x;p.destY=goal.y;const out=M.zfree&&!p.in,w=out&&nav(p,goal);p.path=w||(out&&NAV.at<NAV.W*NAV.W?{x:goal.x,y:goal.y}:bfs(p,goal));p.think=w?.3:.6}
  if(!p.path)return;const dx=p.path.x-p.x,dy=p.path.y-p.y,d=Math.hypot(dx,dy);if(d<.05)return;p.face=Math.atan2(dy,dx);
  mv(p,dx,dy,Math.min(dt*spd(p),d/(p.role=='killer'?4.4:4)))}
 const spd=p=>p.st=='down'?.25:p.boost>0?1.4:p==G.K&&p.dis?.91:p==G.K&&G.carry?.8:1;
@@ -275,7 +275,7 @@ function lineUp(s,o,dt){{const k0=shrK(o),a0=ACT(k0);if(a0&&a0.s){s.lineO=o;s.li
  const fs=o.fs,C=!fs&&M.shrC?M.shrC(o):null;
   // หันเข้าหากลางวงจุดธูปเสมอ (ถ้ายืนอยู่กลางวงพอดี ใช้ทิศเดิม)
   s.face=Math.hypot(o.x-s.x,o.y-s.y)>.3?Math.atan2(o.y-s.y,o.x-s.x):fs?Math.atan2(-.4,fs):C?Math.atan2(C[1]-s.y,C[0]-s.x):Math.atan2(o.y-1-s.y,o.x-s.x);{const a=ACT(shrK(o));if(a&&a.f!=null)s.face=a.f}return true}
-function work(s,dt){const j=job(s);if(!j)return;const[label,o,need,fin]=j;
+function work(s,dt){const j=job(s);if(!j)return;const[label,o,need,fin]=j;if(s.workTarget!==o){s.prog=0;s.workTarget=o}
  s.act={'จุดธูป':0,'พยุงเพื่อน':1,'รักษาเพื่อน':1,'ช่วยออกจากวงอาคม':1,'เปิดประตู':3}[label];if(o&&o.x!=null)s.face=Math.atan2(o.y-s.y,o.x-s.x);
  if(label.startsWith('ไหว้พระ')){if(!actGo(s,'pr_'+s.in,o.face[0],o.face[1],dt))return;o.lit=1;s.prog+=dt;s.doing=true;s.pray=s.prog;if(s.prog>=need){fin();s.prog=0}return}
  if(s.act==1){s.tgt=o;o.helper=s}
@@ -286,7 +286,7 @@ function work(s,dt){const j=job(s);if(!j)return;const[label,o,need,fin]=j;
  else{s.prog+=dt;s.doing=true;if(s.prog>=need){fin();s.prog=0}}}
 const freePole=()=>poles.some(p=>!G.S.some(s=>s.st=='pole'&&D(s,p)<.5));
 function killerAct(){const K=G.K;if(K.cd>0||K.stun>0||K.dis)return;
- if(G.carry){const h=poles.find(p=>D(K,p)<1.5&&!G.S.some(s=>s.st=='pole'&&D(s,p)<.5));if(h){const s=G.carry;G.carry=null;s.x=h.x;s.y=h.y;s.hooks++;s.st=s.hooks>1?'dead':'pole';s.t=60}return}
+ if(G.carry){const h=poles.find((p,i)=>D(K,p)<actR('pole'+i,1.5)&&!G.S.some(s=>s.st=='pole'&&D(s,p)<.5));if(h){const s=G.carry;G.carry=null;s.x=h.x;s.y=h.y;s.hooks++;s.st=s.hooks>1?'dead':'pole';s.t=60}return}
  if(canSeal(K)){actStand(K,G.secret.key,G.secret.x,G.secret.y);G.secret.closed=true;K.sealedPress=!K.bot;return}
  const d=G.S.find(s=>s.st=='down'&&same(s,K)&&D(K,s)<1.3);if(d&&freePole()){d.st='carried';d.t=0;G.carry=d;K.cd=1;return}
  const v=G.S.find(s=>up(s)&&!hid(s)&&same(s,K)&&D(K,s)<1.3);
@@ -300,23 +300,87 @@ function leave(s,forced){const j=s.jar;j.cd=8;s.jar=null;if(j.hay)s.emo=[['ต�
  const[x,y]=j.hay?[s.ex??j.x,s.ey??j.y+2]:M.free(j.x+.73,j.y-.85)?[j.x+.73,j.y-.85]:[s.ex??j.x,s.ey??j.y+1];s.x=x;s.y=y;s.pray=null;
  if(!forced&&!j.hay)s.jo=[G.jars.indexOf(j),0]}
 function check(j){const K=G.K;if(!K.check&&K.cd<=0&&!K.dis&&!G.carry){K.check={j,t:1.5};if(K.know==j)K.know=null}}
-function botSurvivor(s,dt){const K=G.K;if(s.jo||s.cof||s.well)return;if(s.jar){if(D(s,K)>7&&s.jt>3)leave(s);return}
- if(up(s)&&nearSecret(s))return work(s,dt);
- const threat=!K.dis||D(s,K)<2.5;if(threat&&D(s,K)<3.5)rice(s);
- if(up(s)&&threat&&D(s,K)<7){const j=G.jars.find(j=>j.cd<=0&&!j.hay&&!taken(j)&&D(s,j)<3&&D(K,j)>3);
-  if(j){if(D(s,j)<1)hide(s,j);else go(s,j,dt);return}if(!s.flee||D(s,s.flee)<2||D(s.flee,K)<6)s.flee=[...shr,...poles,...gates].reduce((b,o)=>!b||D(o,K)-D(o,s)*.6>D(b,K)-D(b,s)*.6?o:b,null);return go(s,s.flee,dt)}
- if(s.st=='down')return;
- if(openSecret()){
-  const exit=near(s,[G.secret,...gates.filter(g=>g.p>=1)]);
-  if(exit!==G.secret&&D(s,exit)<1.2)work(s,dt);else go(s,exit,dt);
-  return;
+// ใช้หมุดจริงและจุดยืนที่ตั้งไว้ ทั้งตอนหาทางและเมื่อเริ่มทำท่า
+const botSpot=(key,obj)=>{const a=ACT(key)?.s;return a?{x:a[0],y:a[1]}:obj};
+const botRing=(p,h)=>botSpot(shrK(h),near(p,lineSpots(h))||h);
+function botRoom(s,want,dt){
+ const n=s.in||want;if(!n||s.in===want)return false;
+ const B=M.edi.ZS[n],g=B.gate,u=B.u,d=Math.hypot(s.x-g[0],s.y-g[1]),dir=s.in?-1:1;
+ if(d<3){const a=M.zact(s);if(a&&a[0]==='เปิดประตู'){a[1]();s.path=null;return true}}
+ if(!s.in&&d>1)go(s,botSpot('d_'+n,{x:g[0]-.45*u[0],y:g[1]-.45*u[1]}),dt);
+ else{const dx=g[0]+dir*u[0]*1.3-s.x,dy=g[1]+dir*u[1]*1.3-s.y;s.face=Math.atan2(dy,dx);mv(s,dx,dy,dt);s.path=null}
+ return true
+}
+function botShelter(s,K,dt){
+ const a=M.zact(s);
+ if(a&&!a[2]&&(a[0]==='ซ่อนในบ่อน้ำ'||a[0]==='ซ่อนในโลง')&&!G.S.some(o=>o!==s&&o.cof&&s.in==='crema')){a[1]();return true}
+ if(s.in)return botRoom(s,null,dt);
+ const j=near(s,G.jars.filter(j=>j.cd<=0&&!taken(j)&&D(s,j)<3.6&&D(K,j)>2.8));
+ if(!j)return false;
+ if(nearJar(s)===j)hide(s,j);else go(s,j,dt);
+ return true
+}
+function botGoal(s,K){
+ const active=G.done()<M.need(),pool=active?G.shr.filter(h=>!h.idle&&h.p<1):gates;
+ let best=null,score=Infinity;
+ for(const h of pool){
+  const danger=K.dis?0:Math.max(0,15-D(K,h))*2.7;
+  const crowd=active?G.S.filter(o=>o!==s&&up(o)&&o.plan===h&&!hid(o)).length:0;
+  const cost=D(s,h)+danger+crowd*6-(h.p||0)*(active?12:22)-(h===s.plan?4:0);
+  if(cost<score){score=cost;best=h}
  }
- const helpers=o=>G.S.filter(a=>a!==s&&a.bot&&up(a)).every(a=>D(a,o)>=D(s,o));
- const mate=G.S.find(o=>o!==s&&(o.st=='pole'||o.st=='down')&&D(o,K)>6&&helpers(o));
- if(s.st=='hurt'&&D(s,K)>8&&G.S.some(a=>a!==s&&a.bot&&a.st=='ok'&&!a.jar&&D(a,s)<2))return;
- const pat=!mate&&s.st=='ok'&&G.S.find(o=>o!==s&&o.st=='hurt'&&!o.jar&&D(s,o)<12&&D(o,K)>8&&G.S.every(a=>a===s||a===o||!a.bot||a.st!='ok'||D(a,o)>=D(s,o)));
- const goal=mate||pat||(G.done()<M.need()?near(s,G.shr.filter(h=>!h.idle&&h.p<1)):near(s,gates));
- if(G.shr.includes(goal)){if(ringReach(s,goal))work(s,dt);else{const a=ACT(shrK(goal)),P=a&&a.s?[{x:a.s[0],y:a.s[1]}]:lineSpots(goal);go(s,P.reduce((b,p)=>D(s,p)<D(s,b)?p:b,P[0]),dt)}}else if(D(s,goal)<1.2)work(s,dt);else go(s,goal,dt)}
+ return s.plan=best
+}
+function botSurvivor(s,dt){
+ const K=G.K;if(s.jo||s.cof||s.well||s.jump||!up(s))return;
+ if(s.jar){if(D(s,K)>7&&s.jt>3)leave(s);return}
+ if(nearSecret(s))return work(s,dt);
+ const dist=D(s,K),threat=(!K.dis||dist<2.5)&&dist<7;
+ if(threat){
+  s.plan=s.temple=null;
+  if(dist<3.5)rice(s);
+  if(botShelter(s,K,dt))return;
+  if(!s.flee||D(s,s.flee)<2||D(s.flee,K)<6)s.flee=[...G.shr,...poles,...gates].reduce((b,o)=>!b||D(o,K)-D(o,s)*.6>D(b,K)-D(b,s)*.6?o:b,null);
+  return go(s,s.flee,dt)
+ }
+ s.flee=null;
+ if(openSecret()){
+  if(botRoom(s,null,dt))return;
+  const exit=near(s,[G.secret,...gates.filter(g=>g.p>=1)]);
+  if(exit!==G.secret&&job(s)?.[1]===exit)work(s,dt);else go(s,botSpot(exit===G.secret?exit.key:'gate'+gates.indexOf(exit),exit),dt);
+  return
+ }
+ const ready=a=>a!==s&&a.bot&&up(a)&&!hid(a)&&!a.jump;
+ const closest=(o,heal)=>G.S.every(a=>a===o||!ready(a)||heal&&a.st!=='ok'||D(a,o)>=D(s,o));
+ const mate=G.S.find(o=>o!==s&&(o.st==='pole'||o.st==='down')&&D(o,K)>6&&closest(o,false));
+ const pat=!mate&&s.st==='ok'&&G.S.find(o=>o!==s&&o.st==='hurt'&&!hid(o)&&D(s,o)<12&&D(o,K)>8&&closest(o,true));
+ if(mate||pat){
+  s.plan=s.temple=null;
+  const o=mate||pat;
+  if(botRoom(s,o.in||null,dt))return;
+  if(D(s,o)<1.25&&job(s))work(s,dt);else go(s,o,dt);
+  return
+ }
+ if(s.st==='hurt'&&dist>8){
+  if(G.S.some(a=>ready(a)&&a.st==='ok'&&same(s,a)&&a.tgt===s&&D(a,s)<1.3))return;
+  const n=s.in&&M.altar(s.in)?s.in:['monk','ubosot'].find(n=>{const [x,y]=M.edi.ZS[n].gate;return Math.hypot(x-s.x,y-s.y)<10&&Math.hypot(x-K.x,y-K.y)>8});
+  if(n&&!(s.avoidTemple>0)){
+   if(s.temple!==n){s.temple=n;s.approach=0}
+   if((s.approach+=dt)<20){
+    if(botRoom(s,n,dt))return;
+    const A=M.altar(n),[x,y]=A.spot;
+    if(job(s))work(s,dt);else go(s,botSpot('pr_'+n,{x,y}),dt);
+    return
+   }
+   s.avoidTemple=15
+  }
+ }
+ s.temple=null;s.avoidTemple=Math.max(0,(s.avoidTemple||0)-dt);
+ if(botRoom(s,null,dt))return;
+ const goal=botGoal(s,K);if(!goal)return;
+ if(G.shr.includes(goal)){if(ringReach(s,goal))work(s,dt);else go(s,botRing(s,goal),dt)}
+ else if(job(s)?.[1]===goal)work(s,dt);else go(s,botSpot('gate'+gates.indexOf(goal),goal),dt)
+}
 function botTrick(K,t,dt){K.lureCd-=dt;const L=K.lure;
  if(L){L.t-=dt;if(L.t<=0||G.carry||(L.on&&!K.dis)){K.lure=null;if(K.dis)undis();return false}
   if(t&&D(K,t)<(L.on?1.8:5)){K.lure=null;if(K.dis&&D(K,t)<1.8)undis();return false}
@@ -328,9 +392,10 @@ function botPlot(K){
  // เสียเป้า: บางครั้งแกล้งเดินจากไป แล้วย้อนกลับมาจุดเดิม
  if(K.had&&K.last&&Math.random()<.35){const b={...K.last},a=Math.random()*6.283;for(let i=0;i<8;i++){const x=b.x+Math.cos(a+i*.785)*7,y=b.y+Math.sin(a+i*.785)*7;if(M.zfree&&M.zfree(x,y)){K.feint={t:3.5,to:{x,y},back:b};break}}}
  // ศาลที่จุดค้างไว้: ไปยืนทำเป็นเพื่อนกำลังจุดธูป รอคนเดินมาหา
- if(!K.lure&&!K.feint&&!K.dis&&K.kind==0&&K.skill<=0&&!G.carry&&!(K.lureCd>0)){const q=near(K,G.shr.filter(q=>q.p>.03&&q.p<1&&D(K,q)<18));if(q&&Math.random()<.7){K.lure={at:{...lineSpots(q)[0]},walk:0,t:20};K.lureCd=50}}}
+ if(!K.lure&&!K.feint&&!K.dis&&K.kind==0&&K.skill<=0&&!G.carry&&!(K.lureCd>0)){const q=near(K,G.shr.filter(q=>q.p>.03&&q.p<1&&D(K,q)<18));if(q&&Math.random()<.7){K.lure={at:{...botRing(K,q)},walk:0,t:20};K.lureCd=50}}}
 function botKiller(dt){const K=G.K;if(K.stun>0){K.lure=K.feint=null;return}if(K.check||K.jump)return;
- if(G.carry){const h=near(K,poles.filter(p=>!G.S.some(s=>s.st=='pole'&&D(s,p)<.5)));if(D(K,h)<1.45)killerAct();else go(K,h,dt);return}
+ if(G.carry){if(K.in&&M.botIn(K,{in:null},dt))return;const h=near(K,poles.filter(p=>!G.S.some(s=>s.st=='pole'&&D(s,p)<.5)));if(!h)return;const key='pole'+poles.indexOf(h);
+  if(D(K,h)<actR(key,1.45)){if(K.cd<=0&&actGo(K,key,h.x,h.y,dt))killerAct()}else go(K,botSpot(key,h),dt);return}
  if(canSeal(K))return killerAct();
  const seen=G.S.filter(s=>!hid(s)&&!(M.lost&&M.lost(s,K))&&(up(s)||s.st=='down'&&freePole())&&(D(K,s)<4.5||sees(K,s.x|0,s.y|0)||s.boost>0&&D(K,s)<9));
  for(const s of G.S){s.vx=((s.x-(s.ox??s.x))/Math.max(dt,.01))*.2+(s.vx||0)*.8;s.vy=((s.y-(s.oy??s.y))/Math.max(dt,.01))*.2+(s.vy||0)*.8;s.ox=s.x;s.oy=s.y}
@@ -339,7 +404,7 @@ function botKiller(dt){const K=G.K;if(K.stun>0){K.lure=K.feint=null;return}if(K.
  if(botTrick(K,t,dt))return;
  if(!t&&K.had)botPlot(K);else if(!t&&Math.random()<dt*.25)botPlot(K);
  if(M.botIn(K,t,dt))return;
- if(!t&&!K.dis&&openSecret())return go(K,G.secret,dt);
+ if(!t&&!K.dis&&openSecret())return go(K,botSpot(G.secret.key,G.secret),dt);
  if(t){K.had=true;const lead=K.dis?0:Math.min(1.8,D(K,t)/4.4),ax=t.x+t.vx*lead,ay=t.y+t.vy*lead,aim=D(K,t)>2.2&&M.zfree&&M.zfree(ax,ay)?{x:ax,y:ay}:t;
   K.last={x:t.x+t.vx*1.6,y:t.y+t.vy*1.6};if(!(M.zfree&&M.zfree(K.last.x,K.last.y)))K.last={x:t.x,y:t.y};if(K.kind==1){if(up(t)&&D(K,t)>1.3&&D(K,t)<4.2&&K.skill<=0){K.face=Math.atan2(t.y-K.y,t.x-K.x);grab()}}else if(!K.dis&&up(t)&&D(K,t)>5.5)disguise();if(K.dis&&(D(K,t)<1.5||D(K,t)<6&&(t.vx*(t.x-K.x)+t.vy*(t.y-K.y))>1.5*D(K,t)))undis();
   if(!K.dis&&D(K,t)<1.15)killerAct();else go(K,aim,dt);return}
@@ -348,15 +413,15 @@ function botKiller(dt){const K=G.K;if(K.stun>0){K.lure=K.feint=null;return}if(K.
  if(K.had){K.had=false;const j=near(K,G.jars.filter(j=>pick(j)&&K.last&&D(j,K.last)<5));if(j&&Math.random()<.7)K.know=j}
  const moan=G.S.find(s=>s.jar&&s.jt>12&&D(s,K)<3.5);if(moan)K.know=moan.jar;
  for(const j of G.jars)if(pick(j)&&D(K,j)<(j.r?j.r+.2:1.6)){const o=G.S.find(s=>s.jar==j);j.chk=15;if(Math.random()<(o&&o.st=='hurt'?.6:.1))K.know=j}
- if(K.know){if(D(K,K.know)<(K.know.r?K.know.r+.2:1.2)){K.know.chk=15;check(K.know)}else go(K,K.know,dt);return}
- for(const q of G.shr){if(q.p<1&&q.p>(q.was??0)+1e-6)q.noise=4;q.was=q.p;q.noise=(q.noise||0)-dt}
- {const q=near(K,G.shr.filter(q=>q.noise>0&&q.p<1));if(q&&D(K,q)>2){K.last={x:q.x,y:q.y};if(!K.dis&&K.kind==0&&D(K,q)>8)disguise()}}
+ if(K.know){if(K.dis)undis();if(D(K,K.know)<(K.know.r?K.know.r+.2:1.2)){K.know.chk=15;check(K.know)}else go(K,K.know,dt);return}
+ for(const q of G.shr){if(q.idle)continue;if(q.p<1&&q.p>(q.was??0)+1e-6)q.noise=4;q.was=q.p;q.noise=(q.noise||0)-dt}
+ {const q=near(K,G.shr.filter(q=>q.noise>0&&q.p<1));if(q&&D(K,q)>2){K.last=botRing(K,q);if(!K.dis&&K.kind==0&&D(K,q)>8)disguise()}}
  smell();if(K.smell>0){const h=near(K,G.S.filter(s=>s.st=='hurt'&&D(K,s)<20));if(h){K.last={x:h.x,y:h.y};if(h.jar)K.know=h.jar}}
  K.pt=(K.pt||0)+dt;if(!K.last||D(K,K.last)<2||K.pt>25){K.pt=0;const jailed=G.S.find(s=>s.st=='pole');
   if(jailed&&D(K,jailed)>12&&Math.random()<.35)K.last={x:jailed.x,y:jailed.y};
   else{const open=G.done()>=(M.need?M.need():5),l=open?gates:G.shr.filter(h=>!h.idle&&h.p<1),w=l.filter(q=>D(K,q)>5).sort((a,b)=>(b.p||0)*30-D(K,b)-((a.p||0)*30-D(K,a)));
    K.last=(Math.random()<.65?w[0]:w[Math.random()*w.length|0])||gates[0]}}
- go(K,K.last,dt)}
+ go(K,G.shr.includes(K.last)?botRing(K,K.last):K.last,dt)}
 // รอยเลือดของคนเจ็บ: จางหายเมื่อเจ้าของเดินต่อไปครบ 10 ก้าว 
 const STEPS10=10*Math.PI/5.5;
 // โดนผีตีหรือโดนแขนคว้า: เลือดกระเด็นออกจากตัว ไปทางตรงข้ามกับผี (แขนยืดรอให้มือถึงก่อน)
@@ -2776,9 +2841,9 @@ M.tick=dt=>{ZLURE.t-=dt;ZLURE.cd-=dt;ZMSG.t-=dt;ZPEEK=Math.max(0,ZPEEK-dt);
   if(p.cof){if(!up(p)&&p.st!='down')p.cof=null;else cofStep(p,dt)}}};
 // ผีบอท: ฟังระฆัง และตามคนเข้าอาคาร (พังประตูที่ปิด)
 M.botIn=(K,t,dt)=>{if(!t&&ZLURE.t>0&&Math.hypot(K.x-ZBELL[0],K.y-ZBELL[1])>1.5){go(K,{x:ZBELL[0],y:ZBELL[1]+1},dt);return true}
- const want=t?t.in||null:null,cur=K.in||null;if(want===cur){if(!cur)return false;if(!t)return M.botIn(K,{in:null},dt);if(D(K,t)<1.1&&!K.dis){killerAct();return true}K.face=Math.atan2(t.y-K.y,t.x-K.x);mv(K,t.x-K.x,t.y-K.y,dt*M.spd(K));return true}
+ const want=t?t.in||null:null,cur=K.in||null;if(want===cur){if(!cur)return false;if(!t)return M.botIn(K,{in:null},dt);if(D(K,t)<1.1){if(K.dis)undis();killerAct();return true}K.face=Math.atan2(t.y-K.y,t.x-K.x);mv(K,t.x-K.x,t.y-K.y,dt*M.spd(K));return true}
  const n=cur||want,s=ZS[n],[gx,gy]=s.gate,d=Math.hypot(gx-K.x,gy-K.y);
- if(zdoor[n]===0&&d<3.2){zdoor[n]=2;K.slow=3;K.cd=2;shake=.3;hiss(300,.3,.5);return true}
+ if(zdoor[n]===0&&d<actR('d_'+n,1.7)){if(K.dis)undis();actStand(K,'d_'+n,gx,gy);zdoor[n]=2;K.slow=3;K.cd=2;shake=.3;hiss(300,.3,.5);return true}
  let dx,dy;if(cur){dx=gx-s.u[0]*1.2-K.x;dy=gy-s.u[1]*1.2-K.y}else if(d>1){go(K,{x:gx-s.u[0]*.4,y:gy-s.u[1]*.4},dt);return true}else{dx=s.u[0];dy=s.u[1]}
  K.face=Math.atan2(dy,dx);mv(K,dx,dy,dt*M.spd(K));return true};
 M.nav={key:'',c:[]};
