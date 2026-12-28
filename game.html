@@ -2741,7 +2741,7 @@ function zbody(me,others,main){const k=T/48;g.imageSmoothingEnabled=true;
   const[s,X,Y]=o.it,[ax,ay,w,h]=ZONE1.rect[s],n=Object.keys(ZD).find(n=>ZD[n].item==o.i);g.globalAlpha=over.includes(o)&&!me.hid&&!me.well?.45:1;
   if(n&&ZD[n].label){
    const inside=!!(inB&&me.in===n||zroof);
-   if(!inside)ED.draw(o.it,w,h,k,()=>{if(Z2I[s]?.naturalWidth)g.drawImage(Z2I[s],X*k,Y*k,w*k,h*k)});
+   if(!inside)ED.draw(o.it,w,h,k,()=>{if(!roomFrame(n,'หลังคาปกติ',X*k,Y*k,w,h,k)&&Z2I[s]?.naturalWidth)g.drawImage(Z2I[s],X*k,Y*k,w*k,h*k)});
    roomState(n,inside,k)
   }else if(n&&(inB&&me.in==n||zroof)){const B=ZD[n];if(B.I.complete)g.drawImage(B.I,B.at[0]*T,B.at[1]*T,B.wh[0]*k,B.wh[1]*k);if(n=='crema'){cofSprite(main&&G.S.find(s=>s.cof)||me);const u=(me.x-B.at[0])*48,v=(me.y-B.at[1])*48;
    // ยืนอยู่หลังประตู (ในห้อง) ให้กรอบประตูโปร่ง จะได้ไม่บังตัว
@@ -3032,10 +3032,17 @@ function gdraw(e){if(e.prop)return propDraw(e);if(e.lan)return lanDraw(e);if(!GI
    g.fillText(name,x+w/2,y+(h>20?6:h/2),w-2)
   };
   g.save();g.globalAlpha=1;
-  if(inside)panel(B.label,...B.at.map(v=>v*T),...B.wh.map(v=>v*k),art('ภายใน')||B.I);
+  if(inside&&!roomFrame(n,'ภายใน',B.at[0]*T,B.at[1]*T,B.wh[0],B.wh[1],k))panel(B.label,...B.at.map(v=>v*T),...B.wh.map(v=>v*k),B.I);
   const d=['ประตูปิด','ประตูเปิด','ประตูพัง'][zdoor[n]],w=zdoor['w_'+n]?'หน้าต่างเปิด':'หน้าต่างปิด';
-  const label=(p,t)=>panel(t,p[0]*T-14,p[1]*T-9,28,9,art(t));
+  // ภาพประตูและหน้าต่างวาดตามสัดส่วนจริง ฐานกลางอยู่ที่หมุด สูงตามขนาดในคลัง
+  const label=(p,t)=>{const im=art(t),r=ZONE1.rect['u_'+roomArt.get(B.label+' '+t)];if(im?.complete&&im.naturalWidth&&r){const H=r[3]*k,W=H*im.naturalWidth/im.naturalHeight;g.drawImage(im,p[0]*T-W/2,p[1]*T-H,W,H)}else panel(t,p[0]*T-14,p[1]*T-9,28,9)};
   label(B.door,d);label(B.window.at,w);g.restore()
+ }
+ // ภาพอาคารจากคลัง: ภาพที่กว้างหรือสูงกว่ากรอบอาคารจะวางกึ่งกลางแนวนอน ฐานตรงกับฐานอาคาร เพื่อไม่ตัดชายคา
+ function roomFrame(n,key,x,y,w,h,k){
+  const B=ZD[n],id=roomArt.get(B.label+' '+key),im=id&&Z2I['u_'+id];if(!im?.complete||!im.naturalWidth)return false;
+  const r=ZONE1.rect['u_'+id]||[0,0,w,h],big=r[2]>=w&&r[3]>=h,W=big?r[2]:w,H=big?r[3]:h;
+  g.drawImage(im,x-(W-w)/2*k,y-(H-h)*k,W*k,H*k);return true
  }
 M.secretFree=(x,y)=>zfree(x,y)&&!ZIN.in(x,y)&&!Object.keys(ZS).some(n=>zin(n,x,y));
  let open=null;M.resetPaths=()=>{
