@@ -8,7 +8,7 @@ const {chromium} = require('playwright');
 function checkRooms() {
   const reports=[];
   for(const [name,label] of M.wings){
-    newGame('survivor');
+    newGame('survivor',RIG.cast[reports.length%5]);
     const b=M.edi.ZD[name], [x,y]=b.door, me=G.me, w=b.window;
     const errors=[],check=(v,msg)=>{if(!v)errors.push(msg)};
     const near=(p,a)=>Math.hypot(p.x-a[0],p.y-a[1]);
@@ -94,9 +94,9 @@ test('M9 · เดินผ่านประตูและปีนหน้�
     await page.waitForFunction(()=>typeof ED!=='undefined' && (ED.open||M.sceneReady) && M.zfree &&
        !document.getElementById('boot')?.getClientRects().length);
     for(const id of ['#solo','#rs','#p1','#start'])await tap(id);
-    await page.waitForFunction(()=>G?.time<599.9 && M.wings.every(([,label])=>
+    await page.waitForFunction(()=>G?.time<599.9 && RIG.custom.size===6 && M.wings.every(([,label])=>
       ['หลังคาปกติ','ภายใน','ประตูปิด','ประตูเปิด','ประตูพัง','หน้าต่างปิด','หน้าต่างเปิด'].every(state=>
-       M.edi.I2()['u_'+window.__UPL.find(a=>a.name===label+' '+state)?.id]?.naturalWidth)));
+       M.edi.I2()['u_'+window.__UPL.find(a=>a.name===label+' '+state)?.id]?.naturalWidth)),null,{timeout:60000});
     const rooms=await page.evaluate(checkRooms);
     for(const r of rooms)console.log(viewport.width,r.name,r.steps,r.errors.join(',')||'OK');
     assert.equal(rooms.length,8);assert.deepEqual(rooms.flatMap(r=>r.errors),[]);
