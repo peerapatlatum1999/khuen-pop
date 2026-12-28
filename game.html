@@ -204,36 +204,45 @@ p.think-=dt;if(p.think<=0||!p.path||D(p,p.path)<.15){const out=M.zfree&&!p.in,w=
 const spd=p=>p.st=='down'?.25:p.boost>0?1.4:p==G.K&&p.dis?.91:p==G.K&&G.carry?.8:1;
 M.spd=spd;
 const near=(p,list)=>list.reduce((b,o)=>!b||D(p,o)<D(p,b)?o:b,null);
+// จุดทำท่าที่ตั้งเองในโหมดจัดฉาก (ต่อหมุด): ระยะกดได้ จุดยืน ทิศหัน
+window.ACT=k=>{try{return k&&window.__actOf?window.__actOf(k):null}catch(e){return null}};
+window.actR=(k,d)=>{const a=ACT(k);return a&&a.r>0?a.r:d};
+window.actStand=(p,k,cx,cy)=>{const a=ACT(k);if(a&&a.s){p.x=a.s[0];p.y=a.s[1]}if(a&&a.f!=null)p.face=a.f;else if(cx!=null&&Math.hypot(cx-p.x,cy-p.y)>.05)p.face=Math.atan2(cy-p.y,cx-p.x);return!!a};
+window.actGo=(p,k,cx,cy,dt)=>{const a=ACT(k);let ok=true;if(a&&a.s){const d=Math.hypot(a.s[0]-p.x,a.s[1]-p.y);if(d>.04){const st=Math.min(d,3.2*dt);p.x+=(a.s[0]-p.x)/d*st;p.y+=(a.s[1]-p.y)/d*st;ok=d<=st+.04}}
+ if(a&&a.f!=null)p.face=a.f;else if(cx!=null&&Math.hypot(cx-p.x,cy-p.y)>.05)p.face=Math.atan2(cy-p.y,cx-p.x);return ok};
+const shrK=o=>o.pk||(o.z?'z1shr':o.art?'z'+(o.art==1?2:o.art)+'shr':null);
 const up=s=>s.st=='ok'||s.st=='hurt';
 function job(s){if(hid(s))return null;const mate=st=>G.S.find(o=>o!==s&&!hid(o)&&same(o,s)&&o.st==st&&D(s,o)<1.3);let o;
- const A=(s.st=='hurt'||s.st=='ok'&&!s.bot)&&s.in&&M.altar(s.in);if(A&&Math.hypot(s.x-A.spot[0],s.y-A.spot[1])<1.2&&!mate('down')&&!mate('hurt'))return[s.st=='hurt'?'ไหว้พระรักษาตัว':'ไหว้พระ',A,M.PRAY_T,()=>{s.st='ok';A.lit=0;s.pray=null}];
+ const A=(s.st=='hurt'||s.st=='ok'&&!s.bot)&&s.in&&M.altar(s.in);if(A&&Math.hypot(s.x-A.spot[0],s.y-A.spot[1])<actR('pr_'+s.in,1.2)&&!mate('down')&&!mate('hurt'))return[s.st=='hurt'?'ไหว้พระรักษาตัว':'ไหว้พระ',A,M.PRAY_T,()=>{s.st='ok';A.lit=0;s.pray=null}];
  if(o=mate('pole'))return['ช่วยออกจากวงอาคม',o,3,()=>{o.st='hurt';o.boost=3}];
  if(o=mate('down'))return['พยุงเพื่อน',o,10,()=>o.st='hurt'];
  if(o=mate('hurt'))return['รักษาเพื่อน',o,12,()=>o.st='ok'];
- if(G.done()<M.need()&&!s.in){o=G.shr.find(h=>h.p<1&&D(s,h)<RING_IN);if(o)return['จุดธูป',o,0]}
- else{o=gates.find(g=>D(s,g)<1.6);if(o)return[o.p<1?'เปิดประตู':'หนีออก',o,15]}
+ if(G.done()<M.need()&&!s.in){o=G.shr.find(h=>h.p<1&&ringReach(s,h));if(o)return['จุดธูป',o,0]}
+ else{o=gates.find((g,i)=>D(s,g)<actR('gate'+i,1.6));if(o)return[o.p<1?'เปิดประตู':'หนีออก',o,15]}
  return null}
 // วงจุดธูป: ต้องเข้ามาใกล้วงก่อนถึงจุดได้ แล้วตัวละครจะเข้าไปยืนชิดขอบวง หันหน้าเข้ากลางวง
-const RING_IN=2.2;
-function ringSpots(cx,cy,ok){const out=[];for(let i=0;i<16;i++){const a=i/16*Math.PI*2,ux=Math.cos(a),uy=Math.sin(a);
-  for(let r=.8;r<=1.8;r+=.1){const p={x:cx+ux*r,y:cy+uy*r};if(ok(p)&&ok({x:cx+ux*(r+.2),y:cy+uy*(r+.2)})){out.push(p);break}}}return out}
+const RING_IN=1; // ห่างกลางวงไม่เกิน 1 ช่อง หรือยืนอยู่ที่จุดชิดขอบวง (กรณีฐานศาลบังทำให้เข้าไม่ถึง 1 ช่อง)
+const ringReach=(s,o)=>{const k=shrK(o),a=ACT(k);if(a)return D(s,o)<=actR(k,RING_IN)||!!a.s&&Math.hypot(s.x-a.s[0],s.y-a.s[1])<.45;return D(s,o)<=RING_IN||lineSpots(o).some(p=>D(s,p)<.45)};
+function ringSpots(cx,cy,ok){const out=[]; // เดินจากนอกวงเข้าหากลางวง หยุดตรงที่เดินเข้าไปได้ใกล้ที่สุด
+ for(let i=0;i<16;i++){const a=i/16*Math.PI*2,ux=Math.cos(a),uy=Math.sin(a);
+  let last=null;for(let r=2.4;r>=.75;r-=.1){const p={x:cx+ux*r,y:cy+uy*r};if(!ok(p))break;last=p}if(last&&Math.hypot(last.x-cx,last.y-cy)<=2.2)out.push(last)}return out}
 M.ringSpots=ringSpots;
 function lineSpots(o){const ok=p=>!M.zfree||M.zfree(p.x,p.y),lk=o.x+','+o.y;if(o.line&&o.lk===lk&&o.line.every(ok))return o.line;o.lk=lk;
  {const r=ringSpots(o.x,o.y,ok);if(r.length>=2)return o.line=r}
  for(const gap of[1.1,.95,.8])for(const dy of[0,.3,-.3,.6,.9,1.2,1.5])for(const dx of[0,-.5,.5,-1,1,-1.5,1.5]){const l=[-2,-1,0,1,2].map(i=>({x:o.x+dx+i*gap,y:o.y+dy}));if(l.every(ok))return o.line=l}
  return o.line=[{x:o.x,y:o.y}]}
-function lineUp(s,o,dt){const P=lineSpots(o),live=q=>q.lineO===o&&Math.abs(q.lineAt-G.time)<.25,used=G.S.filter(q=>q!==s&&live(q)).map(q=>q.lineI);
+function lineUp(s,o,dt){{const k0=shrK(o),a0=ACT(k0);if(a0&&a0.s){s.lineO=o;s.lineAt=G.time;return actGo(s,k0,o.x,o.y,dt)}}const P=lineSpots(o),live=q=>q.lineO===o&&Math.abs(q.lineAt-G.time)<.25,used=G.S.filter(q=>q!==s&&live(q)).map(q=>q.lineI);
  if(!live(s)||used.includes(s.lineI)){let best=0,bd=1e9;P.forEach((p,i)=>{const d=D(s,p);if(!used.includes(i)&&d<bd){bd=d;best=i}});s.lineO=o;s.lineI=best;s.lineT=0;s.path=null}
  s.lineAt=G.time;const q=P[s.lineI]||P[0];if(D(s,q)>.12&&s.lineT<4){s.lineT+=dt;go(s,q,dt);return false}
  const fs=o.fs,C=!fs&&M.shrC?M.shrC(o):null;
   // หันเข้าหากลางวงจุดธูปเสมอ (ถ้ายืนอยู่กลางวงพอดี ใช้ทิศเดิม)
-  s.face=Math.hypot(o.x-s.x,o.y-s.y)>.3?Math.atan2(o.y-s.y,o.x-s.x):fs?Math.atan2(-.4,fs):C?Math.atan2(C[1]-s.y,C[0]-s.x):Math.atan2(o.y-1-s.y,o.x-s.x);return true}
+  s.face=Math.hypot(o.x-s.x,o.y-s.y)>.3?Math.atan2(o.y-s.y,o.x-s.x):fs?Math.atan2(-.4,fs):C?Math.atan2(C[1]-s.y,C[0]-s.x):Math.atan2(o.y-1-s.y,o.x-s.x);{const a=ACT(shrK(o));if(a&&a.f!=null)s.face=a.f}return true}
 function work(s,dt){const j=job(s);if(!j)return;const[label,o,need,fin]=j;
  s.act={'จุดธูป':0,'พยุงเพื่อน':1,'รักษาเพื่อน':1,'ช่วยออกจากวงอาคม':1,'เปิดประตู':3}[label];if(o&&o.x!=null)s.face=Math.atan2(o.y-s.y,o.x-s.x);
- if(label.startsWith('ไหว้พระ')){s.face=Math.atan2(o.face[1]-s.y,o.face[0]-s.x);o.lit=1;s.prog+=dt;s.doing=true;s.pray=s.prog;if(s.prog>=need){fin();s.prog=0}return}
+ if(label.startsWith('ไหว้พระ')){if(!actGo(s,'pr_'+s.in,o.face[0],o.face[1],dt))return;o.lit=1;s.prog+=dt;s.doing=true;s.pray=s.prog;if(s.prog>=need){fin();s.prog=0}return}
  if(s.act==1){s.tgt=o;o.helper=s}
  if(label=='จุดธูป'){if(!lineUp(s,o,dt)){s.act=null;return}const n=G.S.filter(a=>up(a)&&a.working===o).length;s.working=o;o.p=Math.min(1,o.p+dt/(n>1?27*n:45))}
- else if(label=='เปิดประตู'){o.p=Math.min(1,o.p+dt/15);if(o.p>=1&&G.gate<1)G.end=90;G.gate=Math.max(G.gate,o.p)}
+ else if(label=='เปิดประตู'){if(!actGo(s,'gate'+gates.indexOf(o),o.x,o.y,dt))return;o.p=Math.min(1,o.p+dt/15);if(o.p>=1&&G.gate<1)G.end=90;G.gate=Math.max(G.gate,o.p)}
  else if(label=='หนีออก')s.st='out';
  else{s.prog+=dt;s.doing=true;if(s.prog>=need){fin();s.prog=0}}}
 const freePole=()=>poles.some(p=>!G.S.some(s=>s.st=='pole'&&D(s,p)<.5));
@@ -260,7 +269,7 @@ function botSurvivor(s,dt){const K=G.K;if(s.jo||s.cof||s.well)return;if(s.jar){i
  if(s.st=='hurt'&&D(s,K)>8&&G.S.some(a=>a!==s&&a.bot&&a.st=='ok'&&!a.jar&&D(a,s)<2))return;
  const pat=!mate&&s.st=='ok'&&G.S.find(o=>o!==s&&o.st=='hurt'&&!o.jar&&D(s,o)<12&&D(o,K)>8&&G.S.every(a=>a===s||a===o||!a.bot||a.st!='ok'||D(a,o)>=D(s,o)));
  const goal=mate||pat||(G.done()<M.need()?near(s,G.shr.filter(h=>h.p<1)):near(s,gates));
- if(D(s,goal)<(G.shr.includes(goal)?RING_IN-.15:1.2))work(s,dt);else go(s,goal,dt)}
+ if(G.shr.includes(goal)){if(ringReach(s,goal))work(s,dt);else{const a=ACT(shrK(goal)),P=a&&a.s?[{x:a.s[0],y:a.s[1]}]:lineSpots(goal);go(s,P.reduce((b,p)=>D(s,p)<D(s,b)?p:b,P[0]),dt)}}else if(D(s,goal)<1.2)work(s,dt);else go(s,goal,dt)}
 function botTrick(K,t,dt){K.lureCd-=dt;const L=K.lure;
  if(L){L.t-=dt;if(L.t<=0||G.carry||(L.on&&!K.dis)){K.lure=null;if(K.dis)undis();return false}
   if(t&&D(K,t)<(L.on?1.8:5)){K.lure=null;if(K.dis&&D(K,t)<1.8)undis();return false}
@@ -981,8 +990,11 @@ const rectOf=i=>Z.rect[BI[i][0]],wall=i=>BI[i]&&BI[i][6]===1,
 const jarHit=BJ.map(j=>{let best=-1,bd=j[2]?3:1e9;BI.forEach((b,i)=>{if(j[2]){if(!b[5]||b[6]===1)return;const[x,y]=anchor(b),d=Math.hypot(x-j[0],y-j[1]);if(d<bd){bd=d;best=i}}else if(Math.abs(b[1]+36-j[0]*48)<2&&Math.abs(b[2]+64-j[1]*48)<2)best=i});return best}),
  jarOf=i=>jarHit.indexOf(i),wellI=BI.findIndex(it=>it[1]==1170&&it[2]==528);
 if(wellI>=0)Z.items[wellI].well=1;
-const empty=()=>({v:1,o:{},add:[],p:{},pt:{},g:{},auto:1,sf:{},bf:{}});
+const empty=()=>({v:1,o:{},add:[],p:{},pt:{},g:{},auto:1,sf:{},bf:{},act:{}});
 let L=empty();
+// จุดทำท่าของแต่ละหมุด: r ระยะกดได้ (ช่อง), s จุดยืน (ห่างจากกลางวง), f ทิศหัน (เรเดียน)
+const ACTD=k=>/shr$/.test(k)?1:/^gate\d/.test(k)?1.6:/^d_/.test(k)?1.7:/^wi\d/.test(k)?.85:/^(wo\d|mwi)$/.test(k)?1.1:/^pr_/.test(k)?1.2:/^lu\d/.test(k)?1.8:null;
+window.__actOf=k=>{const a=L.act&&L.act[k],p=PTS[k];if(!a||!p)return null;return{r:a.r||0,s:a.s?[p.x+a.s[0],p.y+a.s[1]]:null,f:a.f!=null?a.f:null}};
 const def=()=>({dx:0,dy:0,r:0,s:1,f:0,z:0,del:0});
 const xf=(x,y,A,B,o)=>{let u=(x-A[0])*o.s*(o.f?-1:1),v=(y-A[1])*o.s;const c=Math.cos(o.r*Math.PI/180),s=Math.sin(o.r*Math.PI/180);return[B[0]+u*c-v*s,B[1]+u*s+v*c]};
 const inv=(x,y,it)=>{const o=it.tf||def(),A=anchor(it),c=Math.cos(-o.r*Math.PI/180),s=Math.sin(-o.r*Math.PI/180),u=x-A[0],v=y-A[1];return[A[0]+(u*c-v*s)/o.s*(o.f?-1:1),A[1]+(u*s+v*c)/o.s]};
@@ -1027,7 +1039,7 @@ const num=(v,d)=>Number.isFinite(+v)?+v:d,fix=o=>({dx:num(o.dx,0),dy:num(o.dy,0)
 function clean(v){const out=empty();out.auto=v.auto===0?0:1;for(const k in v.o||{})if(BI[+k]&&!locked(+k)&&!FIX.has(+k))out.o[+k]=fix(v.o[k]);
  for(const a0 of v.add||[]){const a=a0&&typeof a0.src==='string'?{...a0,src:UIDX[a0.src]}:a0;if(a&&BI[a.src]&&!locked(a.src))out.add.push(Object.assign(fix(a),{src:a.src}))}
  for(const k in v.g||{})if(v.g[k]>=0&&v.g[k]<6)out.g[k]=v.g[k]|0;for(const[j,a,b,q]of v.gr||[])for(let i=a;i<b&&i-a<1000;i++)if(q>=0&&q<6)out.g[j*1000+i]=q|0;for(const k in v.p||{})out.p[k]=v.p[k]?1:0;for(const[j,a,b,q]of v.pr||[])for(let i=a;i<b&&i-a<1000;i++)out.p[j*1000+i]=q?1:0;
- for(const k in v.pt||{})if(BP[k]&&Number.isFinite(v.pt[k][0])&&Number.isFinite(v.pt[k][1]))out.pt[k]=[v.pt[k][0],v.pt[k][1]];for(const k in v.sf||{})if(BP[k]&&(v.sf[k]==1||v.sf[k]==-1))out.sf[k]=+v.sf[k];for(const n in v.bf||{})if(BLD[n]&&Array.isArray(v.bf[n]))out.bf[n]=v.bf[n].slice(0,30).map(q=>Array.isArray(q)?q.filter(p=>Array.isArray(p)&&Number.isFinite(+p[0])&&Number.isFinite(+p[1])).slice(0,60).map(p=>[+p[0],+p[1]]):[]);
+ for(const k in v.pt||{})if(BP[k]&&Number.isFinite(v.pt[k][0])&&Number.isFinite(v.pt[k][1]))out.pt[k]=[v.pt[k][0],v.pt[k][1]];for(const k in v.sf||{})if(BP[k]&&(v.sf[k]==1||v.sf[k]==-1))out.sf[k]=+v.sf[k];for(const k in v.act||{}){const a=v.act[k];if(!BP[k]||ACTD(k)==null||!a||typeof a!=='object')continue;const q={};if(+a.r>0)q.r=Math.max(.3,Math.min(5,+a.r));if(Array.isArray(a.s)&&Number.isFinite(+a.s[0])&&Number.isFinite(+a.s[1])&&Math.hypot(a.s[0],a.s[1])<6)q.s=[+a.s[0],+a.s[1]];if(a.f!=null&&Number.isFinite(+a.f))q.f=+a.f;if(Object.keys(q).length)out.act[k]=q}for(const n in v.bf||{})if(BLD[n]&&Array.isArray(v.bf[n]))out.bf[n]=v.bf[n].slice(0,30).map(q=>Array.isArray(q)?q.filter(p=>Array.isArray(p)&&Number.isFinite(+p[0])&&Number.isFinite(+p[1])).slice(0,60).map(p=>[+p[0],+p[1]]):[]);
  // ตำแหน่งและขนาดปุ่มบนจอ แยกคอม (pc) กับมือถือ (m): [เลื่อนแนวนอน, เลื่อนแนวตั้ง (สัดส่วนของกรอบเกม), ขนาด]
  if(v.hud&&typeof v.hud==='object'){out.hud={};for(const dv of['pc','m']){const o=v.hud[dv];if(!o||typeof o!=='object')continue;const q={};for(const id in o){const a=o[id];if(/^[a-z0-9]{1,12}$/i.test(id)&&Array.isArray(a)&&a.length===3&&a.every(x=>Number.isFinite(+x)))q[id]=[Math.max(-1,Math.min(1,+a[0])),Math.max(-1,Math.min(1,+a[1])),Math.max(.4,Math.min(3,+a[2]))]}out.hud[dv]=q}}return out}
 let cache=new Map(),old=new Map();const dirty=()=>{for(const[k,v]of cache)old.set(k,v);cache=new Map()};
@@ -1149,7 +1161,7 @@ addEventListener('keydown',e=>{if(!E.on||typing(e))return;const c=e.code,ctl=e.c
 
 // แถบสถานะล่างแผนที่ (คอม): โหมด ชิ้นที่เลือก พิกัดเมาส์ ซูม และสถานะบันทึก
 let sb=null,sbT=0,mouseW=null,editT=0,webT=0;function edMark(){editT=Date.now()}
-const MODEN={pick:'เลือก',drag:'ลากย้าย',drop:'ดูดของ',paint:'ทาพื้น',block:'ปิดทาง',open:'เปิดทาง',erase:'ยางลบ',pan:'เลื่อนจอ',place:'กำลังวาง',shape:'แก้กรอบชน',floor:'แก้พื้นเดิน'};
+const MODEN={pick:'เลือก',drag:'ลากย้าย',stand:'ตั้งจุดยืน',drop:'ดูดของ',paint:'ทาพื้น',block:'ปิดทาง',open:'เปิดทาง',erase:'ยางลบ',pan:'เลื่อนจอ',place:'กำลังวาง',shape:'แก้กรอบชน',floor:'แก้พื้นเดิน'};
 function sbTick(){const t=performance.now();if(t-sbT<150)return;sbT=t;if(!sb.firstChild)for(const k of['m','s','p','z','n','w']){const e=mk('span',sb);e.dataset.k=k}
  const q=k=>sb.querySelector('[data-k="'+k+'"]'),put=(k,a,b,c)=>{const e=q(k);e.textContent='';mk('i',e,a);mk('b',e,b);e.className=c||''};
  put('m','โหมด ',MODEN[mode]||mode);let sn='-';try{sn=sel?(sel.pt?PN[sel.pt]:name(sel.n)):stamp?'ถือ '+stamp.label:'-'}catch(e){}put('s','เลือก ',sn);
@@ -1213,12 +1225,15 @@ function down(e){hideMenu();const ms=e.pointerType==='mouse';if(ms&&e.button===2
  if(mode==='block'||mode==='open'||mode==='erase'||mode==='paint'){snap();drag={paint:1,x,y};dab(x,y);return}
  if(mode==='shape'&&csCan()){const h=csHit(x,y);if(h){drag={vert:h,moved:false,cx:e.clientX,cy:e.clientY};return}}
  if(mode==='floor'&&bSel()){const h=fHit(x,y);if(h){drag={fv:h,moved:false};return}}
+ if(sel&&sel.pt&&ACTD(sel.pt)!=null&&PTS[sel.pt]){const k=sel.pt,p=PTS[k],a=(L.act||{})[k];
+  if(mode==='stand'||a&&a.s&&Math.hypot(p.x+a.s[0]-x,p.y+a.s[1]-y)<.45){snap();L.act=L.act||{};L.act[k]=Object.assign({},a,{s:[x-p.x,y-p.y]});drag={stand:1,moved:true};return}}
  if(mode==='drag'&&sel||ms&&mode==='pick'&&sel&&hitSel(x,y)){const p=sel.pt?ptPos(sel.pt):[rec().dx,rec().dy];drag={move:1,x,y,p:p.slice(),cx:e.clientX,cy:e.clientY,moved:false};return}
  drag={pan:1,cx:e.clientX,cy:e.clientY,moved:false,x,y}}
 function move(e){if(e.pointerType==='mouse')mouseW=world(e);if(!fingers.has(e.pointerId)){if(e.pointerType==='mouse'){if(mode==='place')ghost=world(e);const c=spaceKey?'grab':mode==='pick'&&sel&&hitSel(...world(e))?'move':'';if(view.style.cursor!==c)view.style.cursor=c}return}fingers.set(e.pointerId,[e.clientX,e.clientY]);
  const r=view.getBoundingClientRect(),f=cv.width/r.width/Zk();
  if(pinch&&fingers.size===2){const[a,b]=[...fingers.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];E.zoom=Math.max(.35,Math.min(3,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));E.cam.x-=(m[0]-pinch.m[0])*f;E.cam.y-=(m[1]-pinch.m[1])*f;pinch.m=m;return}
  if(!drag)return;const[x,y]=world(e);
+ if(drag.stand){const p=sel&&sel.pt&&PTS[sel.pt];if(p&&L.act[sel.pt])L.act[sel.pt].s=[x-p.x,y-p.y];return}
  if(drag.stamp){ghost=[x,y];return}
  if(drag.paint){const n=Math.ceil(Math.hypot(x-drag.x,y-drag.y)/.2)||1;for(let i=1;i<=n;i++)dab(drag.x+(x-drag.x)*i/n,drag.y+(y-drag.y)*i/n);drag.x=x;drag.y=y;return}
  if(drag.fv){const{n,j,i}=drag.fv;if(!drag.moved){snap();drag.moved=true;L.bf=L.bf||{};if(!L.bf[n]){const d=boff(n);L.bf[n]=bPolys(n).map(P=>P.map(([a,b])=>[a-d[0],b-d[1]]))}}const d=boff(n),P=L.bf[n][j];if(P&&P[i]){P[i]=[x-d[0],y-d[1]];apply(true)}return}
@@ -1229,7 +1244,8 @@ function move(e){if(e.pointerType==='mouse')mouseW=world(e);if(!fingers.has(e.po
  let nx=drag.p[0]+x-drag.x,ny=drag.p[1]+y-drag.y;if(snapG){nx=Math.round(nx*2)/2;ny=Math.round(ny*2)/2}
  if(sel.pt){ptSet(sel.pt,nx,ny)}else{const o=rec();o.dx=nx;o.dy=ny}apply(true)}
 function up2(e){fingers.delete(e.pointerId);if(pinch){if(fingers.size<2)pinch=null;drag=null;return}
- if(!drag)return;if(drag.stamp){drag=null;if(e.type==='pointerup'){placeAt(...ghost);ghost=null}return}
+ if(!drag)return;if(drag.stand){drag=null;save();if(mode==='stand')mode='pick';ui();return}
+ if(drag.stamp){drag=null;if(e.type==='pointerup'){placeAt(...ghost);ghost=null}return}
  if(mode==='drop'&&drag.pan&&!drag.moved){const h=pick(drag.x,drag.y);drag=null;if(h&&h.n!=null)stampItem(h.n);else say('ตรงนั้นไม่มีของให้ดูด');return}
  if(drag.paint){I.retile();save();}else if(drag.move){if(drag.moved){apply();save();ui()}else{const h=pick(drag.x,drag.y);if(h){sel=h;ui()}}}else if(drag.vert||drag.fv){if(drag.moved){apply();save()}}else if(drag.pan&&!drag.moved&&(mode==='pick'||mode==='drag'||mode==='shape'||mode==='floor')){sel=pick(drag.x,drag.y);ui()}drag=null}
 // ---- ดูดของ / ลากวาง / ชุดสำเร็จรูป / ปุ่มลอย ----
@@ -1309,7 +1325,12 @@ function loop(){if(!E.on)return;requestAnimationFrame(loop);sync();
   }
  x.font='bold '+Math.max(11,k*.34)+'px sans-serif';x.textAlign='center';x.lineWidth=2;
  for(const n in PTS){if(!xpins&&XPN.has(n)&&!(sel&&sel.pt===n))continue;const p=PTS[n],on=sel&&sel.pt===n;x.strokeStyle=on?'#fff':'#ffd24a';x.beginPath();x.arc(X(p.x),Y(p.y),k*.8,0,7);x.stroke();x.fillStyle=x.strokeStyle;x.fillText(PN[n],X(p.x),Y(p.y)-k*.9);
-   {const cx=X(p.x),cy=Y(p.y),a=Math.max(5,k*.22);x.save();x.lineWidth=Math.max(1.5,k*.03);x.beginPath();x.moveTo(cx-a,cy);x.lineTo(cx+a,cy);x.moveTo(cx,cy-a);x.lineTo(cx,cy+a);x.stroke();x.beginPath();x.arc(cx,cy,Math.max(2.5,k*.06),0,7);x.fill();x.restore()}} // จุดกลางวง
+   {const cx=X(p.x),cy=Y(p.y),a=Math.max(5,k*.22);x.save();x.lineWidth=Math.max(1.5,k*.03);x.beginPath();x.moveTo(cx-a,cy);x.lineTo(cx+a,cy);x.moveTo(cx,cy-a);x.lineTo(cx,cy+a);x.stroke();x.beginPath();x.arc(cx,cy,Math.max(2.5,k*.06),0,7);x.fill();x.restore()}
+   if(on&&ACTD(n)!=null){const a=(L.act||{})[n]||{},rr=a.r||ACTD(n),arrow=(SX,SY,f)=>{const l=k*.75,hx=SX+Math.cos(f)*l,hy=SY+Math.sin(f)*l;x.lineWidth=3;x.beginPath();x.moveTo(SX,SY);x.lineTo(hx,hy);x.stroke();x.beginPath();x.moveTo(hx,hy);x.lineTo(hx-Math.cos(f-.5)*k*.24,hy-Math.sin(f-.5)*k*.24);x.lineTo(hx-Math.cos(f+.5)*k*.24,hy-Math.sin(f+.5)*k*.24);x.closePath();x.fill()};
+    x.save();x.strokeStyle='#4df3ff';x.fillStyle='#4df3ff';x.lineWidth=2;x.setLineDash([7,5]);x.beginPath();x.arc(X(p.x),Y(p.y),k*rr,0,7);x.stroke();x.setLineDash([]);
+    if(a.s){const sx=p.x+a.s[0],sy=p.y+a.s[1],f=a.f!=null?a.f:Math.atan2(p.y-sy,p.x-sx),SX=X(sx),SY=Y(sy);
+     x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(SX,SY,k*.3,k*.12,0,0,7);x.fill();x.fillStyle='rgba(77,243,255,.5)';x.beginPath();x.ellipse(SX,SY-k*.4,k*.17,k*.34,0,0,7);x.fill();x.stroke();x.beginPath();x.arc(SX,SY-k*.88,k*.14,0,7);x.fill();x.stroke();
+     x.fillStyle='#4df3ff';arrow(SX,SY,f)}else if(a.f!=null)arrow(X(p.x),Y(p.y),a.f);x.restore()}} // จุดกลางวง + ระยะกดได้ + จุดยืนและทิศหัน (ของหมุดที่เลือก)
  if(sel&&!sel.pt){const it=Z.items[sel.n];if(it&&!it.del){const[,,w,h]=Z.rect[it[0]],o=it.tf||def(),A=anchor(it),C=[[it[1],it[2]],[it[1]+w,it[2]],[it[1]+w,it[2]+h],[it[1],it[2]+h]].map(([a,b])=>xf(a/48,b/48,A,A,o));
    x.strokeStyle='#fff';x.setLineDash([6,4]);x.beginPath();C.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](X(a),Y(b)));x.closePath();x.stroke();x.setLineDash([]);
    x.strokeStyle='#4df3ff';for(let q=0;q<it[5];q++){const P=Z.solid[it[4]+q];if(!P.length)continue;x.beginPath();P.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](X(a),Y(b)));x.closePath();x.stroke();
@@ -1357,6 +1378,12 @@ function ui(){if(!E.on)return;const keep=bar.scrollTop;bar.textContent='';const 
   else{r=row();B(r,'คืนค่าจุดนี้',()=>{snap();delete L.pt[sel.pt];apply();save()})}
   if(bSel()){const n=bSel();r=row('พื้นที่เดินในอาคาร'+(L.bf&&L.bf[n]?' (แก้แล้ว)':''));B(r,'แก้พื้นเดิน',()=>{mode=mode==='floor'?'pick':'floor';ui()},mode==='floor');B(r,'คืนพื้นเดิม',()=>{snap();if(L.bf)delete L.bf[n];apply();save();ui()})}
   if(sel.pt&&/shr$/.test(sel.pt)){const k=sel.pt,v=(L.sf||{})[k]||0;r=row('หันหน้าตอนจุดธูป');for(const[t,q]of[['←',-1],['หันหาศาล',0],['→',1]])B(r,t,()=>{snap();L.sf=L.sf||{};if(q)L.sf[k]=q;else delete L.sf[k];apply();save();ui()},v===q)}
+   if(sel.pt&&ACTD(sel.pt)!=null){const k=sel.pt,d0=ACTD(k),a=(L.act||{})[k]||{},ed=f=>{snap();L.act=L.act||{};const q=L.act[k]=Object.assign({},L.act[k]);f(q);if(!Object.keys(q).length)delete L.act[k];save();ui()},lab=v=>'จุดทำท่า: ระยะกดได้ '+(+v).toFixed(1)+' ช่อง';
+    r=row(lab(a.r||d0)+(a.r?'':' (ค่าเดิม)'));r.classList.add('brush');const tl=r.previousSibling,sl=mk('input',r);sl.type='range';sl.min='0.3';sl.max='4';sl.step='0.1';sl.value=String(a.r||d0);
+    sl.onpointerdown=sl.onkeydown=()=>snap();sl.oninput=()=>{L.act=L.act||{};L.act[k]=Object.assign({},L.act[k],{r:+sl.value});tl.textContent=lab(sl.value)};sl.onchange=()=>save();
+    r=row('จุดยืน'+(a.s?' (ลากตัวสีฟ้าบนแมปเพื่อย้าย)':' (กดตั้งจุดยืน แล้วแตะบนแมป)'));B(r,'ตั้งจุดยืน',()=>{mode=mode==='stand'?'pick':'stand';ui()},mode==='stand');B(r,'ล้างจุดยืน',()=>ed(q=>{delete q.s}),!a.s);
+    r=row('หันหน้า');for(const[t,deg]of[['↖',225],['↑',270],['↗',315],['←',180],['→',0],['↙',135],['↓',90],['↘',45]])B(r,t,()=>ed(q=>{q.f=deg*Math.PI/180}),a.f!=null&&Math.abs(((a.f*180/Math.PI-deg)%360+360)%360)<1);
+    B(r,'หันเข้ากลางวง',()=>ed(q=>{delete q.f}),a.f==null);r=row();B(r,'คืนค่าจุดทำท่า',()=>ed(q=>{delete q.r;delete q.s;delete q.f}))}
   r=row();B(r,'วางเสร็จ / เลิกเลือก',()=>{sel=null;mode='pick';ui()})}
  // หมวดพับได้ จำไว้ว่าเปิดหมวดไหน
  const sec=(id,t,def)=>{const open=SEC[id]??def,h=mk('button',bar,(open?'▾ ':'▸ ')+t,'sec');h.type='button';h.onclick=()=>{SEC[id]=!open;try{localStorage.setItem('nee-edsec',JSON.stringify(SEC))}catch(e){}ui()};return open?mk('div',bar,null,'r'):null};
@@ -2059,14 +2086,14 @@ function shrDraw(){const t=performance.now()/1000,lit=shrLit(),I=lit?SHR.on:SHR.
     g.strokeStyle=`rgba(225,225,232,${.34*(1-u)*(.75+.25*Math.sin(u*11-t*3+i))})`;g.lineWidth=T*(.018+u*.055);g.lineCap='round';g.beginPath();g.moveTo(px,py);g.lineTo(nx,ny);g.stroke();px=nx;py=ny}})}
  g.restore()}
 // คนที่ช่วยกันจุดธูปถูกจัดไปคนละมุมอัตโนมัติ
-function shrSlot(s,dt){const now=performance.now(),used=G.S.filter(q=>q!==s&&q.slot!=null&&now-q.slotT<300).map(q=>q.slot);
+function shrSlot(s,dt){{const a=ACT('z1shr');if(a&&a.s){actGo(s,'z1shr',ZSHR[0],ZSHR[1],dt);return}}const now=performance.now(),used=G.S.filter(q=>q!==s&&q.slot!=null&&now-q.slotT<300).map(q=>q.slot);
  // จุดยืนรอบขอบวงจุดธูป (หาใหม่เมื่อย้ายหมุด)
  const ZC=typeof ZSHR!=='undefined'?ZSHR:SHR.c,rk=ZC[0]+','+ZC[1];if(!SHR.ring||SHR.ringK!==rk){const r=M.ringSpots?M.ringSpots(ZC[0],ZC[1],p=>zfree(p.x,p.y)):[];SHR.ring=r.length>=2?r.map(p=>[p.x-SHR.c[0],p.y-SHR.c[1]]):SHR.slots;SHR.ringK=rk}const SL=SHR.ring;
  if(s.slot==null||now-s.slotT>=300||used.includes(s.slot)||!SL[s.slot]){let best=null,bd=1e9;SL.forEach((o,i)=>{const d=Math.hypot(s.x-SHR.c[0]-o[0],s.y-SHR.c[1]-o[1]);if(!used.includes(i)&&d<bd){bd=d;best=i}});s.slot=best}
  s.slotT=now;if(s.slot==null)return;const o=SL[s.slot],tx=SHR.c[0]+o[0],ty=SHR.c[1]+o[1];
  if(!s.gl||s.gl.i!==s.slot||now-s.gl.at>=300)s.gl={i:s.slot,x:s.x,y:s.y,u:0,d:Math.hypot(tx-s.x,ty-s.y)};const q=s.gl;q.at=now;
  if(q.d>.12&&q.u<1){q.u=Math.min(1,q.u+dt/(.6+q.d*.3));const e=q.u*q.u*(3-2*q.u);s.x=q.x+(tx-q.x)*e;s.y=q.y+(ty-q.y)*e;s.glide=Math.sin(Math.PI*q.u)*Math.min(.55,.25+q.d*.15)}else{s.x=tx;s.y=ty}
- {const Z0=typeof ZSHR!=='undefined'&&Math.hypot(ZSHR[0]-s.x,ZSHR[1]-s.y)>.3?ZSHR:SHR.c;s.face=Math.atan2(Z0[1]-s.y,Z0[0]-s.x)}} // หันเข้าหากลางวงจุดธูป
+ {const Z0=typeof ZSHR!=='undefined'&&Math.hypot(ZSHR[0]-s.x,ZSHR[1]-s.y)>.3?ZSHR:SHR.c;s.face=Math.atan2(Z0[1]-s.y,Z0[0]-s.x);const a=ACT('z1shr');if(a&&a.f!=null)s.face=a.f}} // หันเข้าหากลางวงจุดธูป
 // แสงจ้ารอบศาลเมื่อจุดสำเร็จ
 function shrGlow(){if(!shrLit()||!SHR.on.width)return;const t=performance.now()/1000,k=1+Math.sin(t*2.6)*.035+Math.sin(t*7.3)*.015;
  const w=SHR.w*T,u=w/390,x0=SHR.c[0]*T-w*.54,y0=SHR.c[1]*T-w*SHR.on.height/SHR.on.width*.85,P=(a,b)=>[x0+a*u,y0+b*u];
@@ -2114,26 +2141,26 @@ M.shrArt=shrArt;
 function zact(who){const me=who||G&&G.me;if(!me||me.jump||me.jar||me.jo||['dead','out','pole','carried'].includes(me.st))return null;const k=me.role=='killer';
  if(me.well)return['ขึ้นจากบ่อ',()=>welLeave(me)];
  if(!k&&!me.in&&!me.hid&&me.st!='down'&&Math.hypot(me.x-WEL.at[0],me.y-WEL.at[1])<1.7){const cd=Math.ceil((WEL.until-performance.now())/1000);if(!welOcc())return cd>0?['ซ่อนในบ่อ '+cd,()=>{},1]:['ซ่อนในบ่อน้ำ',()=>welEnter(me)]}
- if(znearwin(me)&&me.st!='down')return['โดดออกหน้าต่าง',()=>zwinjump(me)];
+ if(znearwin(me)&&me.st!='down')return['โดดออกหน้าต่าง',()=>{actStand(me,'mwi',ZWIN.out[0],ZWIN.out[1]);zwinjump(me)}];
  // ซ่อนในโลง (ในเมรุ)
  if(me.cof)return['ออกจากโลง',()=>{if(me.cof&&cofHidden(me))me.cof.dir=-1}];
  if(!k&&me.in=='crema'&&me.st!='down'){const[sx,sy]=cofStand(),cd=Math.ceil((COF.until-performance.now())/1000)||0;if(Math.hypot(me.x-sx,me.y-sy)<1.1)return cd>0?['ซ่อนในโลง '+cd,()=>{},1]:['ซ่อนในโลง',()=>{me.cof={dir:0,t:0,w:0,hold:0};me.pray=null;zsaw({cof:1})}]}
  // ซ่อนในโอ่ง
  if(G.zone&&me.hid)return['ออกจาก'+jname(me.hid.j),()=>{const h=me.hid;if(h&&!(h.a<JDUR))jleave(me)}];
  if(G.zone&&!k&&!me.in&&me.st!='down'){const j=ZONE1.jars.find(j=>Math.hypot(me.x-j[0],me.y-j[1])<(j[3]||1.3)),cd=j?Math.ceil((j.until-performance.now())/1000)||0:0;if(j)return cd>0?['ซ่อนใน'+jname(j)+' '+cd,()=>{},1]:['ซ่อนใน'+jname(j),()=>{me.hid={j,x:me.x,y:me.y,t:0,a:0};me.x=j[0];me.y=j[1];me.pray=null;zsaw({j})}]}
- const lu=ZLU.findIndex(L=>Math.hypot(me.x-L[0],me.y-L[1])<1.8);if(!me.in&&ZLURE.cd<=0&&lu>=0){const L=ZLU[lu];return[L[3],()=>{me.emo=[L[2]=='bell'?'bell':'door',Math.random(),L[0],L[1]];zring(lu)}]}
+ const lu=ZLU.findIndex((L,i)=>Math.hypot(me.x-L[0],me.y-L[1])<actR('lu'+i,1.8));if(!me.in&&ZLURE.cd<=0&&lu>=0){const L=ZLU[lu];return[L[3],()=>{actStand(me,'lu'+lu,L[0],L[1]);me.emo=[L[2]=='bell'?'bell':'door',Math.random(),L[0],L[1]];zring(lu)}]}
  {const WW=M.edi.WW;
-  for(let i=0;i<2;i++){const Q=WW[i],K2='uw'+i,inside=me.in=='ubosot'&&Math.hypot(me.x-Q.at[0],me.y-Q.at[1])<.85,outside=!me.in&&Math.hypot(me.x-Q.out[0],me.y-Q.out[1])<1.1;if(!inside&&!outside)continue;
-   const snd=()=>{me.emo=['door',Math.random(),Q.at[0],Q.at[1]]};
+  for(let i=0;i<2;i++){const Q=WW[i],K2='uw'+i,inside=me.in=='ubosot'&&Math.hypot(me.x-Q.at[0],me.y-Q.at[1])<actR('wi'+i,.85),outside=!me.in&&Math.hypot(me.x-Q.out[0],me.y-Q.out[1])<actR('wo'+i,1.1);if(!inside&&!outside)continue;
+   const snd=()=>{actStand(me,inside?'wi'+i:'wo'+i,Q.at[0],Q.at[1]);me.emo=['door',Math.random(),Q.at[0],Q.at[1]]};
    if(!zdoor[K2])return['เปิดหน้าต่าง',()=>{zdoor[K2]=1;snd()}];
-   if(inside&&!k&&me.st!='down')return['ปีนออกหน้าต่าง',()=>zwinjump(me,Q)];
+   if(inside&&!k&&me.st!='down')return['ปีนออกหน้าต่าง',()=>{actStand(me,'wi'+i,Q.out[0],Q.out[1]);zwinjump(me,Q)}];
    return['ปิดหน้าต่าง',()=>{zdoor[K2]=0;snd()}]}}
- for(const n in ZD){const B=ZD[n],st=zdoor[n],c=ZS[n].cut,near=(!me.in||me.in==n)&&(me.in==n&&Math.hypot(me.x-B.door[0],me.y-B.door[1])<1.7||!B.doorway.length&&Math.hypot(me.x-c[0],me.y-c[1])<1.7);
+ for(const n in ZD){const B=ZD[n],st=zdoor[n],c=ZS[n].cut,near=(!me.in||me.in==n)&&(me.in==n&&Math.hypot(me.x-B.door[0],me.y-B.door[1])<actR('d_'+n,1.7)||!B.doorway.length&&Math.hypot(me.x-c[0],me.y-c[1])<actR('d_'+n,1.7));
   if(!near||st==2)continue;
   if(k)return st==0?['พังประตู',()=>{zdoor[n]=2;me.slow=3;shake=.45}]:null;
   const gap=B.doorway.length?B.doorway:ZS[n].corr,out=ZS[n].corr?ZS[n].area:B.floors;
   if(st==1&&me.in==n&&[[0,0],[-.18,0],[.18,0],[0,-.12],[0,.12]].some(([a,b])=>inPoly(me.x+a,me.y+b,gap)&&!(ZS[n].corr&&out.some(q=>inPoly(me.x+a,me.y+b,q)))))return null;
-  return[st?'ปิดประตู':'เปิดประตู',()=>{zdoor[n]=st?0:1;const m=B.doorway.length?[0,1].map(i=>B.doorway.reduce((a,q)=>a+q[i],0)/B.doorway.length):B.door;me.emo=['door',Math.random(),m[0],m[1]]}]}
+  return[st?'ปิดประตู':'เปิดประตู',()=>{actStand(me,'d_'+n,B.door[0],B.door[1]);zdoor[n]=st?0:1;const m=B.doorway.length?[0,1].map(i=>B.doorway.reduce((a,q)=>a+q[i],0)/B.doorway.length):B.door;me.emo=['door',Math.random(),m[0],m[1]]}]}
  return null}
 const JART={"w": 141, "h": 192, "ax": 61.3, "ay": 182.6},JARI=[ __A[490] ,  __A[491] ,  __A[492] ,  __A[493] ,  __A[494] ,  __A[495] ,  __A[496] ,  __A[497] ,  __A[498] ].map(u=>{const i=new Image();i.src=u;return i});
 // ลงโอ่ง/ออกจากโอ่ง: เฟรม 0-6 คือลง, เล่นย้อนคือออก, 6 ปิดฝา, 7 แง้มดู
@@ -2226,7 +2253,9 @@ function zworld(m,dt){const K=G.K;for(const p of[K,...G.S])zjump(p,dt);for(const
 function zjob(m){if(!m||m===G.K||!up(m)||zhidden(m))return null;
  const o=zpeople().find(o=>o!==m&&!zhidden(o)&&o.in==m.in&&(o.st=='down'||o.st=='hurt')&&D(m,o)<1.3);
  if(o)return{o,need:o.st=='down'?10:12,label:o.st=='down'?'พยุงเพื่อน':'รักษาเพื่อน'};
- if(!m.in&&!ZSH.lit&&Math.hypot(m.x-ZSHR[0],m.y-ZSHR[1])<2.2)return{shr:1,need:20,label:'จุดธูปศาล'};return null}
+ if(!m.in&&!ZSH.lit&&zShrNear(m))return{shr:1,need:20,label:'จุดธูปศาล'};return null}
+const zShrNear=m=>{const a=ACT('z1shr'),d=Math.hypot(m.x-ZSHR[0],m.y-ZSHR[1]);if(a)return d<=actR('z1shr',1)||!!a.s&&Math.hypot(m.x-a.s[0],m.y-a.s[1])<.45;return d<=1||zRing().some(p=>Math.hypot(m.x-p.x,m.y-p.y)<.45)};
+let ZRC=null;const zRing=()=>{const k=ZSHR[0]+','+ZSHR[1];if(!ZRC||ZRC.k!==k)ZRC={k,r:M.ringSpots?M.ringSpots(ZSHR[0],ZSHR[1],p=>zfree(p.x,p.y)):[]};return ZRC.r};
 function zhelp(m,dt,moving){const J=zjob(m);if(!J||!zhold||moving){m.prog=0;return false}
  if(J.shr){m.act=0;shrSlot(m,dt);ZSH.p+=dt/J.need;if(ZSH.p>=1){ZSH.p=1;ZSH.lit=1;zhold=false;[523,659,784].forEach((f,i)=>tone(f,f,.9,.25,'sine',i*.12));zsay('จุดธูปศาลสำเร็จ')}}
  else{m.act=1;m.tgt=J.o;J.o.helper=m;m.face=Math.atan2(J.o.y-m.y,J.o.x-m.x);if((m.prog+=dt)>=J.need){J.o.st=J.o.st=='down'?'hurt':'ok';m.prog=0;zhold=false}}
@@ -2264,7 +2293,7 @@ function zwinjump(p,Q=ZWIN){const out={...p,in:null},[ax,ay]=Q.at,[bx,by]=Q.out,
   for(let d=l;d<=l+2;d+=.15){const X=p.x+vx*d,Y=p.y+vy*d;
    if(zcan(out,X,Y)&&zcan(out,X+vx*.25,Y+vy*.25)){p.jump={t:0,x0:p.x,y0:p.y,x1:X,y1:Y};p.eg=null;p.pray=null;tone(420,620,.14,.15,'triangle');return true}}}
  return false}
-const znearwin=p=>p.in=='monk'&&Math.hypot(p.x-ZWIN.at[0],p.y-ZWIN.at[1])<1.1;
+const znearwin=p=>p.in=='monk'&&Math.hypot(p.x-ZWIN.at[0],p.y-ZWIN.at[1])<actR('mwi',1.1);
 // ยืนอยู่หลังผนังหน้าต่าง: วาดผนังทับตัว เว้นช่องหน้าต่างไว้ให้เห็นตัว
 function zwinwall(p,k){const B=ZD.monk;if(p.in!='monk'||!B.I.complete||!(p.jump?p.jump.t<(RIG.isMan(p)?.18:.55):znearwin(p)))return;
  const path=q=>{q.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](B.at[0]*T+x*k,B.at[1]*T+y*k));g.closePath()};
@@ -2337,9 +2366,9 @@ const PRAY_T=16; // เพื่อนรักษา 12 วินาที ไ�
 const ZPRAY=(()=>{const P=p=>p.map((v,i)=>v*45/1932+(i?ZY:ZX)),A=(spot,face,candle,incense)=>({spot:P(spot),face:P(face),candle:candle.map(P),incense:incense.map(P),lit:0});
  return{ubosot:A([601.1, 1021.5],[547.4, 971.4],[],[]),monk:A([402,350],[388,312],[[415,307],[390,303]],[[398,299],[402,297],[406,300]])}})();
 let zhold=false;
-const zpraySpot=m=>{const A=m&&m.in&&ZPRAY[m.in];return A&&m!==G.K&&(m.st=='hurt'||m.st=='ok')&&Math.hypot(m.x-A.spot[0],m.y-A.spot[1])<1.2?A:null};
+const zpraySpot=m=>{const A=m&&m.in&&ZPRAY[m.in];return A&&m!==G.K&&(m.st=='hurt'||m.st=='ok')&&Math.hypot(m.x-A.spot[0],m.y-A.spot[1])<actR('pr_'+m.in,1.2)?A:null};
 function zpray(m,dt,moving){const A=zpraySpot(m);if(!A||!zhold||moving){m.pray=null;for(const n in ZPRAY)ZPRAY[n].lit=0;return false}
- m.pray=(m.pray||0)+dt;m.face=Math.atan2(A.face[1]-m.y,A.face[0]-m.x);if(m.pray>1.2)A.lit=1;
+ m.pray=(m.pray||0)+dt;actGo(m,'pr_'+m.in,A.face[0],A.face[1],dt);if(m.pray>1.2)A.lit=1;
  if(m.pray>=PRAY_T){m.st='ok';m.pray=null;zhold=false;A.lit=0}return true}
 // ธูปเทียนที่จุดแล้ว: เทียนสว่าง ปลายธูปแดง มีควันลอย
 function altarFx(A,t){if(![G.me,...G.S].some(p=>p.pray>1.2&&p.in&&ZPRAY[p.in]===A))return;const glow=(x,y,r,c)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
