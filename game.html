@@ -159,7 +159,7 @@ function chooseShrines(skip){
  for(const h of G.shr)h.idle=h.zoneId===skip;
  G.shr.push(G.shr.splice(skip-1,1)[0]);G.restShrine=skip
 }
-function newGame(role,sk=1){if(role=='survivor'&&![1,2,4,5,7].includes(+sk))sk=1;const mk=(x,y,role,name)=>({x,y,role,name,face:0,st:'ok',t:0,hooks:0,prog:0,cd:0,boost:0,bot:true,path:null,think:0});
+function newGame(role,sk=1){if(!M.roomStarting)M.roomLayout?.(null);if(role=='survivor'&&![1,2,4,5,7].includes(+sk))sk=1;const mk=(x,y,role,name)=>({x,y,role,name,face:0,st:'ok',t:0,hooks:0,prog:0,cd:0,boost:0,bot:true,path:null,think:0});
  const OP=M.zopen(),any=()=>OP[Math.random()*OP.length|0],kp=any(),SP=[];
  for(let i=0;i<4;i++){let q=any();for(let n=0;n<300&&(D(q,kp)<20||SP.some(o=>D(o,q)<5));n++)q=any();SP.push(q)}
  const S=SP.map(q=>[q.x,q.y]).map((p,i)=>mk(p[0],p[1],'survivor','เพื่อน '+(i+1)));
@@ -444,7 +444,7 @@ function drawTrail(){for(const b of G.bl||[]){const a=Math.min(1,(1-(b.p.walked-
  g.globalAlpha=1}
 function control(me,input,dt){const{K}=G;
  const press=input.act&&!me.pa;me.pa=input.act;
- if(input.z){const a=M.zact(me);if(a)a[1]()}
+ if(input.z){const a=M.zact(me);if(a&&!a[2])a[1]()}
  if(me!==K){if(me.jar){if((press||input.dx||input.dy)&&me.jt>=M.JDUR)leave(me)}else if(press&&up(me)&&!job(me)&&nearJar(me))hide(me,nearJar(me))}
  if(input.q)me===K?disguise():rice(me);if(input.r&&me===K)smell();
  if(!['dead','out','pole','carried'].includes(me.st)&&!(me===K&&(K.stun>0||K.check))&&!me.jar&&!me.jo&&!me.cof&&!me.well&&!me.jump){
@@ -1602,8 +1602,15 @@ function open(){if(E.on||!G||G.net)return;E.on=true;mode='pick';sel=null;E.cam={
  root.hidden=false;document.body.classList.add('editing');lay();ui();loop()}
 window.__edclose=()=>E.on&&close();function close(){E.on=false;fingers.clear();drag=pinch=null;libDrag=null;spaceKey=false;hideMenu();lay();root.querySelectorAll('.sheet').forEach(s=>s.remove());root.hidden=true;document.body.classList.remove('editing');I.retile();
  for(const me of[G.K,...G.S])if(me&&!me.in&&!me.well&&!me.jar&&!['pole','carried','dead','out'].includes(me.st)&&!I.zfree(me.x,me.y))for(let r=.2;r<8;r+=.2){let q=null;for(let a=0;a<6.3;a+=.4){const x=me.x+Math.cos(a)*r,y=me.y+Math.sin(a)*r;if(I.zfree(x,y)){q=[x,y];break}}if(q){me.x=me.lx=q[0];me.y=me.ly=q[1];break}}}
-apply();setInterval(()=>sync(),500);
-WEBL.then(w=>{if(!w||!w.layout||(+w.t||0)<=LT||E.on)return;let v;try{v=clean(w.layout)}catch(e){return}L=v;apply();LT=+w.t;try{localStorage.setItem(KEY,JSON.stringify(withU(L)));localStorage.setItem(KEY+'-t',LT)}catch(e){}if(typeof NAV!=='undefined'&&NAV)NAV.dirty=true});
+let draft=null;
+M.roomLayout=data=>{
+ if(data?.v===1){
+  if(!draft)draft=L;
+  L=clean(data);L.hud=draft.hud;apply();NAV.dirty=true
+ }else if(draft){L=draft;draft=null;apply();NAV.dirty=true}
+};
+apply();setInterval(()=>{if(draft&&G?.over)M.roomLayout(null);sync()},500);
+WEBL.then(w=>{if(draft||!w||!w.layout||(+w.t||0)<=LT||E.on)return;let v;try{v=clean(w.layout)}catch(e){return}L=v;apply();LT=+w.t;try{localStorage.setItem(KEY,JSON.stringify(withU(L)));localStorage.setItem(KEY+'-t',LT)}catch(e){}if(typeof NAV!=='undefined'&&NAV)NAV.dirty=true});
 // วาดสิ่งของที่หมุน/ย่อขยาย
 function draw(it,w,h,k,fn){const t=it.tf;if(!t)return fn();const x=(it[1]+w/2)*k,y=(it[2]+h*.85)*k;g.save();g.translate(x,y);g.rotate(t.r*Math.PI/180);g.scale(t.f?-t.s:t.s,t.s);g.translate(-x,-y);fn();g.restore()}
 return Object.assign(E,{hudL:()=>L.hud||{},hudSet:v=>{snap();L.hud=v;save()},packed:()=>packed(),toWorld:(x,y)=>world({clientX:x,clientY:y}),paintGround,open,close,draw,apply,noRoof:()=>E.on&&noRoof,code:packed,get L(){return L}})})()})();
@@ -1625,7 +1632,7 @@ function frame(now){if(now-last<10){requestAnimationFrame(frame);return}if(typeo
  if(G&&IMG.complete&&IMG2.complete&&IMG3.complete&&IMG4.complete){let dx=(keys.KeyD|keys.ArrowRight|0)-(keys.KeyA|keys.ArrowLeft|0),dy=(keys.KeyS|keys.ArrowDown|0)-(keys.KeyW|keys.ArrowUp|0);
   if(drag&&Math.hypot(drag.dx,drag.dy)>10){dx=drag.dx;dy=drag.dy}
   const use=!!(btn||keys.KeyE||keys.Space||G.secretTap);G.secretTap=false;
-  if(G.net&&!G.net.host){netFrame(dt,{dx,dy,act:use,q,r,e:dn});q=r=false;dn=0;sound(dt)}
+  if(G.net&&!G.net.host&&!G.over){netFrame(dt,{dx,dy,act:use,q,r,e:dn});q=r=false;dn=0;sound(dt)}
   else if(!ED.on&&!G.over&&(G.net||!turned&&!paused)){step(dt,paused||turned?{dx:0,dy:0}:{dx,dy,act:use,q,r,e:dn});q=r=false;dn=0;sound(dt);if(G.over){$('res').textContent=G.over;$('menu').hidden=false}}
   const{me,K,S}=G,view=ED.on?ED.cam:me!==K&&['dead','out'].includes(me.st)?S.find(s=>up(s))||me:me;
   const z=(ED.on?cv.height:Math.max(cv.width,cv.height))/((view===K?22:14)*T)*(ED.on?ED.zoom:G.zoom||1),cullX=Math.max(18,cv.width/2/(z*T)+6),cullY=Math.max(24,cv.height/2/(z*T)+8);
@@ -1916,11 +1923,11 @@ function connect(code){audio();msg('กำลังเชื่อมต่อ�
   if(!sock){sock=io({transports:['websocket','polling']});
     sock.on('room',d=>{room=d;me=d.you;$('nshow').textContent=d.code;const mine=d.players.find(p=>p.id==me);lobby(d);$('nstart').hidden=!mine.host;msg(d.started?'กำลังเล่นอยู่':mine.host?'บอกรหัสห้องให้เพื่อน ช่องที่ว่างบอทจะเล่นแทน':'รอเจ้าของห้องกดเริ่ม');show()});
     sock.on('go',d=>begin(d));
-    sock.on('st',d=>inbox=d);
-    sock.on('in',(id,d)=>{const h=G&&G.humans&&G.humans.find(h=>h.id==id);if(!h)return;const q=h.input.q||!!d.q,r=h.input.r||!!d.r,z=h.input.z||!!d.z,e=h.input.e||(+d.e|0);h.input={dx:+d.dx||0,dy:+d.dy||0,act:!!d.act||!!(h.input.act&&!h.p.pa&&nearSecret(h.p)),q,r,z,e}});
-    sock.on('left',id=>{if(!G||!G.humans)return;const h=G.humans.find(h=>h.id==id);if(h){h.p.bot=true;h.p.name+=' (บอท)';G.humans.splice(G.humans.indexOf(h),1)}});
-    sock.on('closed',()=>{room=null;show();msg('เจ้าของห้องออกไปแล้ว');if(G&&G.net&&!G.net.host&&!G.over)finish('เจ้าของห้องออกจากเกม')});
-    sock.on('disconnect',()=>{if(G&&G.net&&!G.over)finish('การเชื่อมต่อหลุด');room=null;show();msg('การเชื่อมต่อหลุด ลองเข้าห้องใหม่')});
+    sock.on('st',d=>{if(G?.net&&!G.net.host&&!G.over)inbox=d});
+    sock.on('in',(id,d)=>{const h=G&&G.humans&&G.humans.find(h=>h.id==id);if(!h||G.over||!G.net?.host)return;const axis=x=>Number.isFinite(x)?Math.max(-1,Math.min(1,x)):0;const q=h.input.q||!!d.q,r=h.input.r||!!d.r,z=h.input.z||!!d.z,e=h.input.e||(+d.e|0);h.input={dx:axis(d.dx),dy:axis(d.dy),act:!!d.act||!!(h.input.act&&!h.p.pa),q,r,z,e}});
+    sock.on('left',id=>{if(!G||!G.humans)return;const h=G.humans.find(h=>h.id==id);if(h){h.p.bot=true;h.p.pa=false;h.p.sealedPress=false;h.p.name+=' (บอท)';G.humans.splice(G.humans.indexOf(h),1)}});
+    sock.on('closed',()=>{room=null;show();msg('เจ้าของห้องออกไปแล้ว');if(G&&G.net&&!G.net.host&&!G.over)finish('เจ้าของห้องออกจากเกม',true)});
+    sock.on('disconnect',()=>{if(G&&G.net&&!G.over)finish('การเชื่อมต่อหลุด',true);room=null;show();msg('การเชื่อมต่อหลุด ลองเข้าห้องใหม่')});
     sock.on('connect_error',()=>msg('ยังต่อเซิร์ฟเวอร์ไม่ได้ กำลังลองใหม่'));
   }
   if(!sock.connected)sock.connect();
@@ -1928,9 +1935,14 @@ function connect(code){audio();msg('กำลังเชื่อมต่อ�
 $('nnew').onclick=()=>connect('');$('njoin').onclick=()=>{const c=$('ncode').value.trim().toUpperCase();c?connect(c):msg('ใส่รหัสห้องก่อน')};
 $('nstart').onclick=()=>{audio();sock.emit('start')};
 $('nleave').onclick=()=>{sock.emit('leave');room=null;show();msg('')};
-function finish(t){G.over=t;$('res').textContent=t;$('menu').hidden=false;setPause(false)}
+function finish(t,interrupted=false){G.interrupted=interrupted;G.over=t;
+  if(interrupted){inbox=null;G.net=null;M.roomLayout?.(null);$('menu').dataset.s='friend'}
+  $('res').textContent=t;$('menu').hidden=false;setPause(false)}
 // จัดตัวละครตามรายชื่อในห้อง
-function begin(d){let seed=d.seed>>>0||1;const rnd=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;roster=d.players;const mine=roster.find(p=>p.id==d.you),host=mine.host;newGame('survivor',0);
+function begin(d){
+  if(!M.roomLayout){setTimeout(()=>{if(room?.started)begin(d)},60);return}
+  M.roomLayout(d.layout);M.zq();over=false;gid=rid=null;sent=0;
+  let seed=d.seed>>>0||1;const rnd=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;roster=d.players;const mine=roster.find(p=>p.id==d.you),host=mine.host;M.roomStarting=true;try{newGame('survivor',0)}finally{M.roomStarting=false}
   const{S,K}=G,surv=roster.filter(p=>p.role[0]=='s'),ghost=roster.find(p=>p.role[0]=='k');
   const okS=p=>[1,2,4,5,7].includes(+p.role.slice(1)),taken=surv.filter(okS).map(p=>+p.role.slice(1)),rest=[1,2,4,5,7].filter(k=>!taken.includes(k));
   G.net={host};G.humans=host?[]:null;inbox=null;lastIn='';
@@ -1940,17 +1952,17 @@ function begin(d){let seed=d.seed>>>0||1;const rnd=()=>(seed=(Math.imul(seed,166
   surv.forEach((p,i)=>seat(p,S[i]));if(ghost){const n=K.name;seat(ghost,K);K.name=n}
   G.names=[...S.map((s,i)=>surv[i]?surv[i].name:'บอท '+(i+1))];$('menu').hidden=true;setPause(false)}
 // แปลงสถานะเกมเป็นข้อความ (อ้างตัวละคร/โอ่ง/ศาลด้วยลำดับ)
-const KEYS=['x','y','face','st','route','t','prog','boost','cd','hooks','jt','act','rice','doing','in','jump','emo','glide','well','cof','jo','pray'];
+const KEYS=['bot','skin','x','y','face','st','route','t','prog','boost','cd','hooks','jt','act','rice','doing','in','jump','emo','glide','well','cof','jo','pray'];
 const KK=['slow','skill','sc','smell','stun','imm','morph'];
 function pack(){const{S,K}=G,all=[...S,K],pi=o=>o?all.indexOf(o):-1;
   return{z:M.zpack(),p:all.map(p=>{const o={};for(const k of KEYS)o[k]=p[k];o.j=p.jar?G.jars.indexOf(p.jar):-1;o.tg=pi(p.tgt);o.hp=pi(p.helper);return o}),
    k:Object.assign(Object.fromEntries(KK.map(k=>[k,K[k]])),{dis:K.dis,chk:K.check?[G.jars.indexOf(K.check.j),K.check.t]:null,grab:K.grab&&K.grab.t>0?K.grab:null,rice:K.riceFx?[K.riceFx.x,K.riceFx.y,performance.now()/1000-K.riceFx.t,K.riceFx.t]:null}),
-   rest:G.restShrine,h:G.shr.map(h=>h.p),n:G.npc.map(n=>[n.x,n.y,n.face]),c:pi(G.carry),time:G.time,gate:G.gate,gs:gates.map(e=>[e.id,e.p]),end:G.end,secret:G.secret,reason:G.reason,over:G.over,bots:S.map(s=>s.bot)}}
+   jars:G.jars.map(j=>Math.max(0,j.cd)),rest:G.restShrine,h:G.shr.map(h=>h.p),n:G.npc.map(n=>[n.x,n.y,n.face]),c:pi(G.carry),time:G.time,gate:G.gate,gs:gates.map(e=>[e.id,e.p]),end:G.end,secret:G.secret,reason:G.reason,over:G.over,bots:S.map(s=>s.bot)}}
 let gid=null,rid=null;
 function unpack(d){const{S,K}=G,all=[...S,K];
-  d.p.forEach((o,i)=>{const p=all[i];for(const k of KEYS)if(k!='x'&&k!='y')p[k]=o[k];if(p.tx==null||Math.hypot(o.x-p.x,o.y-p.y)>2){p.x=o.x;p.y=o.y}p.tx=o.x;p.ty=o.y;
+  d.p.forEach((o,i)=>{const p=all[i];if(o.bot&&!p.bot)p.name+=' (บอท)';if(p.in!==o.in||!!p.well!==!!o.well||!!p.jar!==(o.j>=0))p.tx=null;for(const k of KEYS)if(k!='x'&&k!='y')p[k]=o[k];if(p.tx==null||Math.hypot(o.x-p.x,o.y-p.y)>2){p.x=o.x;p.y=o.y}p.tx=o.x;p.ty=o.y;
     p.jar=o.j>=0?G.jars[o.j]:null;p.tgt=o.tg>=0?all[o.tg]:null;p.helper=o.hp>=0?all[o.hp]:null});
-  M.zunpack(d.z);const k=d.k;for(const f of KK)K[f]=k[f];K.dis=k.dis;K.check=k.chk?{j:G.jars[k.chk[0]],t:k.chk[1]}:null;
+  if(d.jars)d.jars.forEach((v,i)=>{if(G.jars[i])G.jars[i].cd=v});M.zunpack(d.z);const k=d.k;for(const f of KK)K[f]=k[f];K.dis=k.dis;K.check=k.chk?{j:G.jars[k.chk[0]],t:k.chk[1]}:null;
   if(k.grab){const id=k.grab.x+','+k.grab.y;if(id!=gid){gid=id;K.grab={...k.grab}}}else gid=null;
   if(k.rice&&k.rice[3]!=rid){rid=k.rice[3];K.riceFx={x:k.rice[0],y:k.rice[1],t:performance.now()/1000-k.rice[2]}}
   if(d.rest&&d.rest!==G.restShrine)chooseShrines(d.rest);d.h.forEach((v,i)=>G.shr[i].p=v);d.n.forEach((v,i)=>Object.assign(G.npc[i],{x:v[0],y:v[1],face:v[2]}));
@@ -1963,9 +1975,12 @@ netFrame=(dt,input)=>{if(inbox){unpack(inbox);inbox=null}trail(dt);
 let over=false,tick=performance.now();
 setInterval(()=>{const now=performance.now(),dt=Math.min(.1,(now-tick)/1000);tick=now;if(!G||!G.net||!G.net.host||!room)return;
   if(document.hidden&&!G.over){step(dt,{dx:0,dy:0});}
-  if(G.over&&over)return;over=!!G.over;sock.volatile.emit('st',pack());if(G.over)sock.emit('over',pack())},50);
+  if(G.over&&over)return;over=!!G.over;if(G.over)sock.emit('over',pack());else sock.volatile.emit('st',pack())},50);
 // กดยอมแพ้ขณะเป็นเพื่อนในห้อง = ออกจากห้อง ให้บอทเล่นแทน
-const quit=$('quit').onclick;$('quit').onclick=()=>{const guest=G&&G.net&&!G.net.host;quit();if(guest){sock.emit('leave');room=null;show()}};
+const quit=$('quit').onclick;$('quit').onclick=()=>{const online=G?.net;quit();if(online){
+ sock.emit('leave');room=null;inbox=null;G.net=null;M.roomLayout?.(null);show()
+}};
+
 })();
 </script>
 <script>
@@ -2691,7 +2706,7 @@ document.body.append(vig,hitf,sum);
 let last=null,prev='',drum=0,done=null;
 setInterval(()=>{const mn=document.getElementById('menu');if(!G||!mn)return;const m=G.me,K=G.K;
  if(G!==last){last=G;prev=m&&m.st;done=null;sum.style.display='none'}
- if(!G.over)sum.style.display='none';
+ if(!G.over||G.interrupted)sum.style.display='none';
  else if(done!==G&&!mn.hidden&&!String(G.over).startsWith('ออกจาก')){done=G;const t=Math.max(0,Math.round(600-G.time));
   const reason={gate:'หนีทางประตู',secret:'หนีทางลับ',dead:'ผู้หนีตายหมด',caught:'ไม่มีผู้หนีที่ช่วยเพื่อนได้',time:'หมดเวลา 10 นาที',gateTime:'หมดเวลาหนี 90 วินาที'}[G.reason];
   const word=s=>s.st=='out'?(s.route==='secret'?'หนีทางลับ':s.route==='gate'?'หนีทางประตู':'หนีรอด'):s.st=='dead'?'ไม่รอด':s.st=='pole'?'ถูกขังอยู่':s.st=='down'?'ล้มอยู่':'ยังไม่ได้หนี';
@@ -2831,9 +2846,13 @@ M.need=()=>Math.min(5,shr.length);
 M.PRAY_T=PRAY_T;M.altar=n=>ZPRAY[n];M.cof=()=>cofStand();M.free=(x,y)=>zrect(x,y)?zfree(x,y):[[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]].every(([a,b])=>!M.solid(x+a,y+b));
 M.JDUR=JDUR;M.zact=p=>zact(p);M.zq=()=>{const v=zq;zq=false;return v};
 M.zmsg=()=>ZMSG.t>0?ZMSG.s:'';
-M.zpack=()=>({d:{...zdoor},n:ZLURE.n||0,l:ZLURE.t,c:ZLURE.cd,m:ZMSG});
-M.zunpack=z=>{if(!z)return;Object.assign(zdoor,z.d);if(z.l>8&&!(ZLURE.t>8))zring(z.n);ZBELL[0]=ZLU[z.n||0][0];ZBELL[1]=ZLU[z.n||0][1];ZLURE={t:z.l,cd:z.c,n:z.n};ZMSG=z.m};
-{const _new=newGame;newGame=function(...a){_new(...a);for(const n in zdoor)zdoor[n]=0;ZLURE={t:0,cd:0};ZMSG={s:'',t:0};COF.until=0;for(const n in ZPRAY)ZPRAY[n].lit=0;
+// ส่งเวลาที่เหลือ เพราะ performance.now ของแต่ละเครื่องเริ่มคนละเวลา
+M.zpack=()=>({w:Math.max(0,WEL.until-performance.now()),f:Math.max(0,COF.until-performance.now()),lit:Object.keys(ZPRAY).filter(n=>ZPRAY[n].lit),d:{...zdoor},n:ZLURE.n||0,l:ZLURE.t,c:ZLURE.cd,m:ZMSG});
+M.zunpack=z=>{if(!z)return;
+ const t=performance.now();WEL.until=z.w?t+z.w:0;COF.until=z.f?t+z.f:0;
+ for(const n in ZPRAY)ZPRAY[n].lit=+(z.lit||[]).includes(n);
+ Object.assign(zdoor,z.d);if(z.l>8&&!(ZLURE.t>8))zring(z.n);ZBELL[0]=ZLU[z.n||0][0];ZBELL[1]=ZLU[z.n||0][1];ZLURE={t:z.l,cd:z.c,n:z.n};ZMSG=z.m};
+{const _new=newGame;newGame=function(...a){_new(...a);for(const n in zdoor)zdoor[n]=0;ZLURE={t:0,cd:0};ZMSG={s:'',t:0};WEL.until=COF.until=0;zq=false;for(const n in ZPRAY)ZPRAY[n].lit=0;
  for(const j of ZONE1.jars)G.jars.push({x:j[0],y:j[1],cd:0,chk:0,...(j[2]?{hay:1,r:j[3],plain:j[4]&&j[4]!='กองฟาง',name:j[4]||'กองฟาง'}:{})})}}
 M.tick=dt=>{ZLURE.t-=dt;ZLURE.cd-=dt;ZMSG.t-=dt;ZPEEK=Math.max(0,ZPEEK-dt);
  for(const p of[G.K,...G.S]){if(p.slow>0)p.slow=p.slow-dt<1e-8?0:p.slow-dt;zjump(p,dt);if(p.well)welStep(p,dt);
