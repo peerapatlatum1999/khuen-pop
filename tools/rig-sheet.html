@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>หนีอย่างไทย · ตัดชิ้นตัวละคร</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#131918;color:#f8eedb;font:16px/1.58 system-ui,sans-serif}
+main{width:min(1050px,94%);margin:32px auto}header{border-bottom:1px solid #515244;padding:0 0 18px}
+small{color:#e6b575;letter-spacing:.05em}h1{font-size:clamp(24px,4vw,36px);margin:6px 0}p{margin:4px 0;color:#c9c8b9}
+form{display:grid;grid-template-columns:1fr 1.6fr auto;gap:14px;align-items:end;margin:22px 0}
+label,button,a{font-weight:600}input,select,button,a{font:inherit;border:1px solid #586359;border-radius:7px;min-height:48px;padding:9px 14px}
+input,select{display:block;width:100%;min-width:0;background:#202927;color:#fff;margin-top:5px}
+input[type=file]{padding:8px;font-size:14px}label{min-width:0}
+button,a{cursor:pointer;background:#eac081;color:#241a0e;border-color:#eac081;text-decoration:none;font-weight:700;text-align:center}
+button:disabled{opacity:.6}button:hover,a:hover{background:#ffdaa2}a.secondary{background:none;border-color:#9ba697;color:#eef0e5}
+#status{display:block;color:#93ddbd;margin:14px 0}#status.bad{color:#ffae89}
+nav{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+#grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+figure{margin:0;background:#212b29;border:1px solid #35403d;border-radius:6px;padding:8px 0 4px;position:relative;display:flex;align-items:center;flex-direction:column}
+canvas{display:block;max-width:100%;height:auto}
+span{height:130px;display:flex;width:100%;align-items:center;justify-content:center}
+span>div{position:relative;max-width:100%}
+i{position:absolute;transform:translate(-50%,-50%);width:9px;height:9px;background:#ffcf77;border:2px solid #1a1c19;border-radius:50%}
+figcaption{font-size:12px;font-family:monospace;text-align:center;color:#ded7c6}
+details{margin:16px 0;padding:10px 14px;background:#202927;border-radius:6px}summary{cursor:pointer;color:#e6b575}
+@media(max-width:750px){form{grid-template-columns:1fr}#grid{grid-template-columns:repeat(4,minmax(0,1fr))}nav a{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header><small>หนีอย่างไทย · สตูดิโอตัวละคร</small>
+<h1>ตัดชิ้นตัวละครจากภาพเดียว</h1>
+<p>เลือกรหัสกับภาพพื้นขาวจาก Gemini ระบบจะแยกชิ้น ปรับขนาด และจัดจุดหมุนในเครื่องของคุณ</p></header>
+<form id="pick">
+<label>ตัวละคร<select id="actor">
+<option value="1">1 · พรานเฒ่า</option><option value="2">2 · ป้าสมศรี</option>
+<option value="4">4 · ปลัด</option><option value="5">5 · หมอผี</option>
+<option value="7">7 · ตามภาพเดิม</option><option value="pop">ปอบ</option>
+</select></label>
+<label>รูปแผ่นเดียว<input required type="file" id="image" accept="image/png,image/jpeg,image/webp"></label>
+<button>ตัด 37 ชิ้น</button>
+</form>
+<details><summary>รูปแบบแผ่นและการตรวจจุดหมุน</summary>
+<p>สามแถวแรกมีแถวละ 7 ชิ้น มองด้านหน้า ด้านข้างหันขวา และด้านหลัง สองแถวสุดท้ายมีแถวละ 8 ใบหน้า เรียงเหมือนแผ่นอ้างอิง เว้นร่องขาวระหว่างชิ้นและแถว</p>
+<p>จุดสีทองแสดงจุดหมุนในเกม เฉพาะบนหน้าตรวจ ดูว่าคอ ไหล่ ข้อศอก และเข่าอยู่ใกล้จุด หากชิ้นติดกันหรือเรียงผิด ให้แก้แผ่นแล้วตัดใหม่</p>
+</details>
+<output id="status" role="status">รองรับ PNG, WebP และ JPEG · ภาพจะไม่ถูกอัปโหลด</output>
+<nav id="links"></nav>
+<section id="grid" aria-label="ชิ้นส่วนที่ตัดแล้ว"></section>
+</main>
+<script src="rig-sheet.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),urls=[];
+function clearResults(){
+  while(urls.length)URL.revokeObjectURL(urls.pop());
+  $('grid').replaceChildren();$('links').replaceChildren();
+  $('status').className='';$('status').textContent='พร้อมตัดภาพ';
+}
+function download(name,text,body,type){
+  const a=document.createElement('a');
+  if(urls.length)a.className='secondary';
+  a.download=name;a.textContent=text;a.href=URL.createObjectURL(new Blob([body],{type}));
+  urls.push(a.href);$('links').append(a);
+}
+function canvas(w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;return c;
+}
+function preview(s,c){
+  const card=document.createElement('figure'),slot=document.createElement('span'),box=document.createElement('div');
+  const caption=document.createElement('figcaption'),dot=document.createElement('i');
+  const line=s.key+' · '+s.w+'×'+s.h;
+  card.title=line;caption.textContent=s.key;box.style.width=(s.w*120/s.h)+'px';
+  dot.style.left=(100*s.pivot[0]/s.w)+'%';dot.style.top=(100*s.pivot[1]/s.h)+'%';
+  box.append(c,dot);slot.append(box);card.append(slot,caption);$('grid').append(card);
+}
+$('pick').onchange=clearResults;
+$('pick').onsubmit=async event=>{
+  event.preventDefault();clearResults();
+  const id=$('actor').value,file=$('image').files[0],inputs=document.querySelectorAll('input,select,button');
+  if(!file)return;
+  inputs.forEach(el=>el.disabled=true);$('status').textContent='กำลังตรวจแถวและขอบชิ้นส่วน…';
+  let src;
+  try{
+    src=await createImageBitmap(file);
+    const W=src.width,H=src.height;
+    if(W*H>50000000)throw Error('ภาพใหญ่เกินไป กรุณาใช้ภาพไม่เกิน 50 ล้านพิกเซล');
+    const sheet=canvas(W,H),ctx=sheet.getContext('2d');
+    ctx.drawImage(src,0,0);src.close();src=null;
+    const parts=RigSheet.plan(ctx.getImageData(0,0,W,H).data,W,H);
+    sheet.width=sheet.height=0;
+    const images=[],rig=[];
+    for(const s of parts){
+      const crop=canvas(s.sw,s.sh),c=canvas(s.w,s.h),g=c.getContext('2d');
+      crop.getContext('2d').putImageData(new ImageData(s.data,s.sw,s.sh),0,0);
+      g.imageSmoothingQuality='high';g.drawImage(crop,s.x,s.y,s.dw,s.dh);
+      crop.width=crop.height=0;
+      const name='rig-'+id+'-'+s.key,uri=c.toDataURL('image/png');
+      const image=Uint8Array.from(atob(uri.split(',')[1]),ch=>ch.charCodeAt(0));
+      images.push({name:name+'.png',image});rig.push({name,imgs:[uri],sz:[[s.w,s.h]]});
+      preview(s,c);
+    }
+    download('rig-'+id+'.zip','ดาวน์โหลด PNG ทั้ง 37 ชิ้น',RigSheet.zip(images),'application/zip');
+    download('rig-'+id+'.json','ข้อมูลชุดสำหรับเกม',JSON.stringify(rig),'application/json');
+    download('pivots-'+id+'.json','ตำแหน่งจุดหมุน',JSON.stringify(parts.map(({data,...meta})=>meta),null,2),'application/json');
+    $('status').textContent='ตัดครบ 37 ชิ้น · ตรวจว่าทุกชิ้นถูกช่องก่อนใช้ จุดสีทองไม่ติดในไฟล์';
+  }catch(e){
+    clearResults();$('status').className='bad';$('status').textContent='ยังส่งออกไม่ได้ · '+e.message;
+  }finally{src?.close();inputs.forEach(el=>el.disabled=false)}
+};
+</script></body></html>

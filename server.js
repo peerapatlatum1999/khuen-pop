@@ -19,7 +19,17 @@ const gh=(path,o={})=>fetch((process.env.GITHUB_API||'https://api.github.com')+'
 // ตอนเปิดเซิร์ฟเวอร์ ดึงฉากล่าสุดจาก GitHub เพราะการบันทึกไม่ได้สั่ง deploy ใหม่
 const boot=!process.env.GITHUB_TOKEN?Promise.resolve():Promise.race([gh(LFILE+'?ref='+BRANCH,{headers:{Accept:'application/vnd.github.raw'}}).then(async x=>{if(!x.ok)return;const t=await x.text();JSON.parse(t);layout=t;console.log('layout from github')}),new Promise(ok=>setTimeout(ok,6000))]).catch(e=>console.log('layout fetch failed',e.message));
 // ---- ภาพที่อัปโหลดจากโหมดจัดฉาก: เก็บเป็น assets/<id>.json ใน GitHub ----
-let assets=[],assetsJson='[]';const setAssets=()=>{assets.sort((a,b)=>a.t-b.t);assetsJson=JSON.stringify(assets)};
+const rigName=/^rig-(1|2|4|5|7|pop)-sheet$/;
+let assets=[],assetsJson='[]',rigsJson='[]',rigsGz;
+const setAssets=()=>{
+  const latest=new Map(),scene=[];
+  for(const a of assets.sort((a,b)=>a.t-b.t)){
+    if(rigName.test(a.name)&&a.imgs?.length===37)latest.set(a.name,a);
+    else scene.push(a)
+  }
+  assetsJson=JSON.stringify(scene);
+  rigsJson=JSON.stringify([...latest.values()]);rigsGz=null
+};
 try{for(const f of fs.readdirSync(__dirname+'/assets'))if(/^u\w+\.json$/.test(f))assets.push(JSON.parse(fs.readFileSync(__dirname+'/assets/'+f,'utf8')))}catch(e){}setAssets();
 const bootAssets=!process.env.GITHUB_TOKEN?Promise.resolve():gh('assets?ref='+BRANCH).then(async x=>{if(!x.ok)return;const list=(await x.json()).filter(f=>/^u\w+\.json$/.test(f.name));const got=[];
   for(const f of list){const r=await gh('assets/'+f.name+'?ref='+BRANCH,{headers:{Accept:'application/vnd.github.raw'}});if(r.ok)got.push(JSON.parse(await r.text()))}
@@ -40,7 +50,19 @@ function saveAsset(q,r){const out=(c,o)=>{r.writeHead(c,{'Content-Type':'applica
   if(!process.env.EDIT_PASSWORD)return out(503,{error:'เซิร์ฟเวอร์ยังไม่ได้ตั้งรหัส EDIT_PASSWORD ใน Render'});
   readJson(q,r,4e6,async d=>{if(Date.now()-lastBad<1500)return out(429,{error:'รอสักครู่แล้วลองใหม่'});if(!pwOk(d.pw)){lastBad=Date.now();return out(403,{error:'รหัสไม่ถูกต้อง'})}
     const a=d.asset||{},imgs=Array.isArray(a.imgs)?a.imgs:[],sz=Array.isArray(a.sz)?a.sz:[];
-    if(!imgs.length||imgs.length>4||imgs.length!==sz.length||imgs.some(u=>typeof u!='string'||!/^data:image\/(png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)||u.length>1.5e6)||sz.some(v=>!Array.isArray(v)||!(v[0]>0&&v[0]<=1200&&v[1]>0&&v[1]<=1200)))return out(400,{error:'ภาพไม่ถูกต้อง'});
+    // Keep 37 transparent pieces together so clients cannot load a half-updated character.
+    const kit=typeof a.name==='string'&&rigName.test(a.name);
+    if(kit){
+      const {target}=require('./tools/rig-sheet.js');
+      const keys=Object.keys(target).sort();
+      if(imgs.length!==keys.length||sz.length!==keys.length||keys.some((k,i)=>{
+        const [w,h]=target[k],u=imgs[i];
+        if(sz[i]?.[0]!==w||sz[i]?.[1]!==h||typeof u!=='string'||!u.startsWith('data:image/png;base64,'))return true;
+        const header=Buffer.from(u.slice(22,54),'base64');
+        return header.length!==24||header.toString('hex',0,8)!=='89504e470d0a1a0a'||header.readUInt32BE(16)!==w||header.readUInt32BE(20)!==h
+      }))return out(400,{error:'ขนาดหรือจำนวนชิ้นส่วนตัวละครไม่ตรงกับโครง'});
+    }
+    if(!imgs.length||(!kit&&imgs.length>4)||imgs.length!==sz.length||imgs.some(u=>typeof u!='string'||!/^data:image\/(png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)||u.length>1.5e6)||sz.some(v=>!Array.isArray(v)||!(v[0]>0&&v[0]<=1200&&v[1]>0&&v[1]<=1200)))return out(400,{error:'ภาพไม่ถูกต้อง'});
     const id='u'+Date.now().toString(36)+crypto.randomBytes(3).toString('hex'),item={id,t:Date.now(),name:String(a.name||'ภาพใหม่').slice(0,40),cat:Math.max(0,Math.min(40,a.cat|0)),imgs,sz:sz.map(v=>[Math.round(v[0]),Math.round(v[1])])};
     assets.push(item);setAssets();const text=JSON.stringify(item);try{fs.mkdirSync(__dirname+'/assets',{recursive:true});fs.writeFileSync(__dirname+'/assets/'+id+'.json',text)}catch(e){}
     if(!process.env.GITHUB_TOKEN)return out(200,{ok:true,id,github:false});
@@ -62,6 +84,12 @@ const web=http.createServer((q,r)=>{const u=q.url.split('?')[0];
   if(u=='/healthz'){r.end('ok');return}
   if(u=='/layout.json'&&q.method=='GET'){if(!layout){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});return r.end(layout)}
   if(u=='/layout'&&q.method=='POST')return saveLayout(q,r);
+  if(u=='/rigs.json'&&q.method=='GET'){
+    const z=/gzip/.test(q.headers['accept-encoding']||'');
+    r.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...(z?{'Content-Encoding':'gzip'}:{})});
+    if(z&&!rigsGz)rigsGz=zlib.gzipSync(rigsJson,{level:1});
+    return r.end(z?rigsGz:rigsJson)
+  }
   if(u=='/assets.json'&&q.method=='GET'){const z=/gzip/.test(q.headers['accept-encoding']||'');r.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...(z?{'Content-Encoding':'gzip'}:{})});return r.end(z?zlib.gzipSync(assetsJson):assetsJson)}
   if(u=='/asset'&&q.method=='POST')return saveAsset(q,r);
   const f=files.get(u);if(f){const z=/gzip/.test(q.headers['accept-encoding']||'');r.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'public,max-age=31536000,immutable',...(z?{'Content-Encoding':'gzip'}:{})});return r.end(z?f.gz:f.b)}
