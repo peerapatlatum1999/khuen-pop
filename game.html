@@ -1528,7 +1528,8 @@ return Object.assign(E,{hudL:()=>L.hud||{},hudSet:v=>{snap();L.hud=v;save()},pac
 function drawSecret(p){
  const label=p.closed?'ทางลับปิด':'ทางลับเปิด',art=secretArt[label],w=2.5*T,h=1.5*T;
  g.save();g.translate(p.x*T,p.y*T);
- if(art?.naturalWidth)g.drawImage(art,-w/2,-h/2,w,h);
+ // ภาพจริง: ฐานทางลับ (รวมดินรอบ) กว้าง 2.5 ช่อง คงสัดส่วนภาพ ศูนย์กลางฐานอยู่ที่หมุด ฝาที่เปิดตั้งขึ้นด้านบน
+ if(art?.naturalWidth){const W=w/.977,H=W*art.naturalHeight/art.naturalWidth;g.drawImage(art,-W*.499,-H*.664,W,H)}
  else{
   g.fillStyle='#160f0b';g.fillRect(-w/2,-h/2,w,h);
   g.strokeStyle=g.fillStyle=p.closed?'#de8e78':'#ffe3a2';g.lineWidth=1;
