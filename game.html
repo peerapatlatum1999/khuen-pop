@@ -1478,7 +1478,7 @@ return Object.assign(E,{hudL:()=>L.hud||{},hudSet:v=>{snap();L.hud=v;save()},pac
 function frame(now){if(now-last<10){requestAnimationFrame(frame);return}if(typeof G!=='undefined'&&G&&G.shr&&!G.done)G.done=()=>G.shr.filter(h=>h.p>=1).length;$('gear').hidden=false;$('mute').hidden=true;const dt=Math.min(.05,(now-last)/1000);last=now;{const w=$('stage').clientWidth,hh=$('stage').clientHeight;if(cv.width!==w||cv.height!==hh||!g.reset){cv.width=w;cv.height=hh}else g.reset()}if(ED.on)NAV.dirty=true;const turned=getComputedStyle($('rot')).display!='none';
  if(G&&IMG.complete&&IMG2.complete&&IMG3.complete&&IMG4.complete){let dx=(keys.KeyD|keys.ArrowRight|0)-(keys.KeyA|keys.ArrowLeft|0),dy=(keys.KeyS|keys.ArrowDown|0)-(keys.KeyW|keys.ArrowUp|0);
   if(drag&&Math.hypot(drag.dx,drag.dy)>10){dx=drag.dx;dy=drag.dy}
-  if(G.net&&!G.net.host){netFrame(dt,{dx,dy,act:!!(btn||keys.KeyE||keys.Space),q,r});q=r=false;sound(dt)}
+  if(G.net&&!G.net.host){netFrame(dt,{dx,dy,act:!!(btn||keys.KeyE||keys.Space),q,r,e:dn});q=r=false;dn=0;sound(dt)}
   else if(!ED.on&&!G.over&&(G.net||!turned&&!paused)){step(dt,paused||turned?{dx:0,dy:0}:{dx,dy,act:btn||keys.KeyE||keys.Space,q,r,e:dn});q=r=false;dn=0;sound(dt);if(G.over){$('res').textContent=G.over;$('menu').hidden=false}}
   const{me,K,S}=G,view=ED.on?ED.cam:me!==K&&['dead','out'].includes(me.st)?S.find(s=>up(s))||me:me;
   const z=(ED.on?cv.height:Math.max(cv.width,cv.height))/((view===K?22:14)*T)*(ED.on?ED.zoom:G.zoom||1),cullX=Math.max(18,cv.width/2/(z*T)+6),cullY=Math.max(24,cv.height/2/(z*T)+8);
