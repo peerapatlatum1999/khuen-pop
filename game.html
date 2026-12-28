@@ -994,6 +994,12 @@ const empty=()=>({v:1,o:{},add:[],p:{},pt:{},g:{},auto:1,sf:{},bf:{},act:{}});
 let L=empty();
 // จุดทำท่าของแต่ละหมุด: r ระยะกดได้ (ช่อง), s จุดยืน (ห่างจากกลางวง), f ทิศหัน (เรเดียน)
 const ACTD=k=>/shr$/.test(k)?1:/^gate\d/.test(k)?1.6:/^d_/.test(k)?1.7:/^wi\d/.test(k)?.85:/^(wo\d|mwi)$/.test(k)?1.1:/^pr_/.test(k)?1.2:/^lu\d/.test(k)?1.8:null;
+// ตัวอย่างจริง: ย้ายตัวละครที่บังคับอยู่ไปยืนจุดนั้น หันตามทิศ และทำท่าของจุดนั้นค้างไว้
+function actPreview(k){try{if(typeof G==='undefined'||!G||!G.me||ACTD(k)==null||!PTS[k])return;const m=G.me,p=PTS[k],a=(L.act||{})[k]||{},r=a.r||ACTD(k);let x=m.x,y=m.y;
+ if(a.s){x=p.x+a.s[0];y=p.y+a.s[1]}else if(Math.hypot(m.x-p.x,m.y-p.y)>r){x=p.x;y=p.y+Math.min(r,1)*.9}
+ m.x=m.lx=x;m.y=m.ly=y;m.face=a.f!=null?a.f:Math.hypot(p.x-x,p.y-y)>.05?Math.atan2(p.y-y,p.x-x):-Math.PI/2;
+ m.in=OWN[k]&&/^(wi\d|pr_|mwi|d_)/.test(k)?OWN[k]:null;m.act=null;m.pray=null;m.working=null;m.path=null;m.glide=0;m.jump=null;
+ if(/shr$/.test(k)){m.act=0;m.inc0=null}else if(/^gate/.test(k))m.act=3;else if(/^pr_/.test(k)){m.pray=2;m.prayAt=null}}catch(e){}}
 window.__actOf=k=>{const a=L.act&&L.act[k],p=PTS[k];if(!a||!p)return null;return{r:a.r||0,s:a.s?[p.x+a.s[0],p.y+a.s[1]]:null,f:a.f!=null?a.f:null}};
 const def=()=>({dx:0,dy:0,r:0,s:1,f:0,z:0,del:0});
 const xf=(x,y,A,B,o)=>{let u=(x-A[0])*o.s*(o.f?-1:1),v=(y-A[1])*o.s;const c=Math.cos(o.r*Math.PI/180),s=Math.sin(o.r*Math.PI/180);return[B[0]+u*c-v*s,B[1]+u*s+v*c]};
@@ -1226,14 +1232,14 @@ function down(e){hideMenu();const ms=e.pointerType==='mouse';if(ms&&e.button===2
  if(mode==='shape'&&csCan()){const h=csHit(x,y);if(h){drag={vert:h,moved:false,cx:e.clientX,cy:e.clientY};return}}
  if(mode==='floor'&&bSel()){const h=fHit(x,y);if(h){drag={fv:h,moved:false};return}}
  if(sel&&sel.pt&&ACTD(sel.pt)!=null&&PTS[sel.pt]){const k=sel.pt,p=PTS[k],a=(L.act||{})[k];
-  if(mode==='stand'||a&&a.s&&Math.hypot(p.x+a.s[0]-x,p.y+a.s[1]-y)<.45){snap();L.act=L.act||{};L.act[k]=Object.assign({},a,{s:[x-p.x,y-p.y]});drag={stand:1,moved:true};return}}
+  if(mode==='stand'||a&&a.s&&Math.hypot(p.x+a.s[0]-x,p.y+a.s[1]-y)<.45){snap();L.act=L.act||{};L.act[k]=Object.assign({},a,{s:[x-p.x,y-p.y]});actPreview(k);drag={stand:1,moved:true};return}}
  if(mode==='drag'&&sel||ms&&mode==='pick'&&sel&&hitSel(x,y)){const p=sel.pt?ptPos(sel.pt):[rec().dx,rec().dy];drag={move:1,x,y,p:p.slice(),cx:e.clientX,cy:e.clientY,moved:false};return}
  drag={pan:1,cx:e.clientX,cy:e.clientY,moved:false,x,y}}
 function move(e){if(e.pointerType==='mouse')mouseW=world(e);if(!fingers.has(e.pointerId)){if(e.pointerType==='mouse'){if(mode==='place')ghost=world(e);const c=spaceKey?'grab':mode==='pick'&&sel&&hitSel(...world(e))?'move':'';if(view.style.cursor!==c)view.style.cursor=c}return}fingers.set(e.pointerId,[e.clientX,e.clientY]);
  const r=view.getBoundingClientRect(),f=cv.width/r.width/Zk();
  if(pinch&&fingers.size===2){const[a,b]=[...fingers.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];E.zoom=Math.max(.35,Math.min(3,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));E.cam.x-=(m[0]-pinch.m[0])*f;E.cam.y-=(m[1]-pinch.m[1])*f;pinch.m=m;return}
  if(!drag)return;const[x,y]=world(e);
- if(drag.stand){const p=sel&&sel.pt&&PTS[sel.pt];if(p&&L.act[sel.pt])L.act[sel.pt].s=[x-p.x,y-p.y];return}
+ if(drag.stand){const p=sel&&sel.pt&&PTS[sel.pt];if(p&&L.act[sel.pt]){L.act[sel.pt].s=[x-p.x,y-p.y];actPreview(sel.pt)}return}
  if(drag.stamp){ghost=[x,y];return}
  if(drag.paint){const n=Math.ceil(Math.hypot(x-drag.x,y-drag.y)/.2)||1;for(let i=1;i<=n;i++)dab(drag.x+(x-drag.x)*i/n,drag.y+(y-drag.y)*i/n);drag.x=x;drag.y=y;return}
  if(drag.fv){const{n,j,i}=drag.fv;if(!drag.moved){snap();drag.moved=true;L.bf=L.bf||{};if(!L.bf[n]){const d=boff(n);L.bf[n]=bPolys(n).map(P=>P.map(([a,b])=>[a-d[0],b-d[1]]))}}const d=boff(n),P=L.bf[n][j];if(P&&P[i]){P[i]=[x-d[0],y-d[1]];apply(true)}return}
@@ -1378,7 +1384,7 @@ function ui(){if(!E.on)return;const keep=bar.scrollTop;bar.textContent='';const 
   else{r=row();B(r,'คืนค่าจุดนี้',()=>{snap();delete L.pt[sel.pt];apply();save()})}
   if(bSel()){const n=bSel();r=row('พื้นที่เดินในอาคาร'+(L.bf&&L.bf[n]?' (แก้แล้ว)':''));B(r,'แก้พื้นเดิน',()=>{mode=mode==='floor'?'pick':'floor';ui()},mode==='floor');B(r,'คืนพื้นเดิม',()=>{snap();if(L.bf)delete L.bf[n];apply();save();ui()})}
   if(sel.pt&&/shr$/.test(sel.pt)){const k=sel.pt,v=(L.sf||{})[k]||0;r=row('หันหน้าตอนจุดธูป');for(const[t,q]of[['←',-1],['หันหาศาล',0],['→',1]])B(r,t,()=>{snap();L.sf=L.sf||{};if(q)L.sf[k]=q;else delete L.sf[k];apply();save();ui()},v===q)}
-   if(sel.pt&&ACTD(sel.pt)!=null){const k=sel.pt,d0=ACTD(k),a=(L.act||{})[k]||{},ed=f=>{snap();L.act=L.act||{};const q=L.act[k]=Object.assign({},L.act[k]);f(q);if(!Object.keys(q).length)delete L.act[k];save();ui()},lab=v=>'จุดทำท่า: ระยะกดได้ '+(+v).toFixed(1)+' ช่อง';
+   if(sel.pt&&ACTD(sel.pt)!=null){const k=sel.pt,d0=ACTD(k),a=(L.act||{})[k]||{},_pv=(a.s||a.f!=null)&&actPreview(k),ed=f=>{snap();L.act=L.act||{};const q=L.act[k]=Object.assign({},L.act[k]);f(q);if(!Object.keys(q).length)delete L.act[k];save();actPreview(k);ui()},lab=v=>'จุดทำท่า: ระยะกดได้ '+(+v).toFixed(1)+' ช่อง';
     r=row(lab(a.r||d0)+(a.r?'':' (ค่าเดิม)'));r.classList.add('brush');const tl=r.previousSibling,sl=mk('input',r);sl.type='range';sl.min='0.3';sl.max='4';sl.step='0.1';sl.value=String(a.r||d0);
     sl.onpointerdown=sl.onkeydown=()=>snap();sl.oninput=()=>{L.act=L.act||{};L.act[k]=Object.assign({},L.act[k],{r:+sl.value});tl.textContent=lab(sl.value)};sl.onchange=()=>save();
     r=row('จุดยืน'+(a.s?' (ลากตัวสีฟ้าบนแมปเพื่อย้าย)':' (กดตั้งจุดยืน แล้วแตะบนแมป)'));B(r,'ตั้งจุดยืน',()=>{mode=mode==='stand'?'pick':'stand';ui()},mode==='stand');B(r,'ล้างจุดยืน',()=>ed(q=>{delete q.s}),!a.s);
