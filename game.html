@@ -1593,7 +1593,18 @@ const $=id=>document.getElementById(id),dev=()=>matchMedia('(pointer:fine)').mat
 const sr=()=>{const s=$('stage'),r=s&&s.getBoundingClientRect();return r&&r.width?r:{left:0,top:0,width:innerWidth,height:innerHeight}};
 const cp=o=>JSON.parse(JSON.stringify(o||{}));
 function saved(){try{return(typeof ED!=='undefined'&&ED.hudL?ED.hudL():{})[dev()]||{}}catch(e){return{}}}
-function applyAll(m){const r=sr();for(const[id]of IDS){const el=$(id);if(!el)continue;const a=m[id];if(a){el.style.translate=(a[0]*r.width).toFixed(1)+'px '+(a[1]*r.height).toFixed(1)+'px';el.style.scale=String(a[2])}else if(el.style.translate||el.style.scale){el.style.translate='';el.style.scale=''}}}
+// แยกปุ่มดมกลิ่นเฉพาะตอนเล่นเมื่อชนปุ่มท่าทาง โดยไม่แก้พิกัดที่บันทึกไว้
+function separateSmell(stage){
+ const el=$('b2'),dance=$('b3');el.style.marginRight=el.style.marginBottom='';
+ if(on||el.hidden||!dance.offsetWidth)return;
+ const a=el.getBoundingClientRect(),b=dance.getBoundingClientRect();
+ if(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom)return;
+ const shift=a.right-b.left+10;
+ if(a.left-shift>=stage.left)el.style.marginRight=shift+'px';
+ else if(b.right+10+a.width<=stage.right)el.style.marginRight=(a.left-b.right-10)+'px';
+ else el.style.marginBottom=(parseFloat(getComputedStyle(el).marginBottom)+a.bottom-b.top+10)+'px';
+}
+function applyAll(m){const r=sr();for(const[id]of IDS){const el=$(id);if(!el)continue;const a=m[id];if(a){el.style.translate=(a[0]*r.width).toFixed(1)+'px '+(a[1]*r.height).toFixed(1)+'px';el.style.scale=String(a[2])}else if(el.style.translate||el.style.scale){el.style.translate='';el.style.scale=''}}separateSmell(r)}
 let on=false,cur={},sel=null,drag=null,ov=null,bar=null,info=null,pwIn=null,boxes={};
 setInterval(()=>{if(!on)applyAll(saved())},400);addEventListener('resize',()=>applyAll(on?cur:saved()));
 const st=document.createElement('style');st.textContent='body.hudedit #act,body.hudedit #b1,body.hudedit #b3,body.hudedit #mapbtn,body.hudedit #gear{display:flex!important;visibility:visible!important}'+
