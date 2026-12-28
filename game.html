@@ -219,7 +219,9 @@ function lineSpots(o){const ok=p=>!M.zfree||M.zfree(p.x,p.y),lk=o.x+','+o.y;if(o
 function lineUp(s,o,dt){const P=lineSpots(o),live=q=>q.lineO===o&&Math.abs(q.lineAt-G.time)<.25,used=G.S.filter(q=>q!==s&&live(q)).map(q=>q.lineI);
  if(!live(s)||used.includes(s.lineI)){let best=0,bd=1e9;P.forEach((p,i)=>{const d=D(s,p);if(!used.includes(i)&&d<bd){bd=d;best=i}});s.lineO=o;s.lineI=best;s.lineT=0;s.path=null}
  s.lineAt=G.time;const q=P[s.lineI]||P[0];if(D(s,q)>.12&&s.lineT<4){s.lineT+=dt;go(s,q,dt);return false}
- const fs=o.fs,C=!fs&&M.shrC?M.shrC(o):null;s.face=fs?Math.atan2(-.4,fs):C?Math.atan2(C[1]-s.y,C[0]-s.x):Math.atan2(o.y-1-s.y,o.x-s.x);return true}
+ const fs=o.fs,C=!fs&&M.shrC?M.shrC(o):null;
+  // หันเข้าหากลางวงจุดธูปเสมอ (ถ้ายืนอยู่กลางวงพอดี ใช้ทิศเดิม)
+  s.face=Math.hypot(o.x-s.x,o.y-s.y)>.3?Math.atan2(o.y-s.y,o.x-s.x):fs?Math.atan2(-.4,fs):C?Math.atan2(C[1]-s.y,C[0]-s.x):Math.atan2(o.y-1-s.y,o.x-s.x);return true}
 function work(s,dt){const j=job(s);if(!j)return;const[label,o,need,fin]=j;
  s.act={'จุดธูป':0,'พยุงเพื่อน':1,'รักษาเพื่อน':1,'ช่วยออกจากวงอาคม':1,'เปิดประตู':3}[label];if(o&&o.x!=null)s.face=Math.atan2(o.y-s.y,o.x-s.x);
  if(label.startsWith('ไหว้พระ')){s.face=Math.atan2(o.face[1]-s.y,o.face[0]-s.x);o.lit=1;s.prog+=dt;s.doing=true;s.pray=s.prog;if(s.prog>=need){fin();s.prog=0}return}
@@ -1300,7 +1302,8 @@ function loop(){if(!E.on)return;requestAnimationFrame(loop);sync();
   x.fillStyle='rgba(60,255,110,.5)';for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++)if(I.PAINT.get(Math.round(j*2.5)*1000+Math.round(i*2.5))===0)x.fillRect(X(i/4-.125),Y(j/4-.125),k/4+1,k/4+1);
   }
  x.font='bold '+Math.max(11,k*.34)+'px sans-serif';x.textAlign='center';x.lineWidth=2;
- for(const n in PTS){if(!xpins&&XPN.has(n)&&!(sel&&sel.pt===n))continue;const p=PTS[n],on=sel&&sel.pt===n;x.strokeStyle=on?'#fff':'#ffd24a';x.beginPath();x.arc(X(p.x),Y(p.y),k*.8,0,7);x.stroke();x.fillStyle=x.strokeStyle;x.fillText(PN[n],X(p.x),Y(p.y)-k*.9)}
+ for(const n in PTS){if(!xpins&&XPN.has(n)&&!(sel&&sel.pt===n))continue;const p=PTS[n],on=sel&&sel.pt===n;x.strokeStyle=on?'#fff':'#ffd24a';x.beginPath();x.arc(X(p.x),Y(p.y),k*.8,0,7);x.stroke();x.fillStyle=x.strokeStyle;x.fillText(PN[n],X(p.x),Y(p.y)-k*.9);
+   {const cx=X(p.x),cy=Y(p.y),a=Math.max(5,k*.22);x.save();x.lineWidth=Math.max(1.5,k*.03);x.beginPath();x.moveTo(cx-a,cy);x.lineTo(cx+a,cy);x.moveTo(cx,cy-a);x.lineTo(cx,cy+a);x.stroke();x.beginPath();x.arc(cx,cy,Math.max(2.5,k*.06),0,7);x.fill();x.restore()}} // จุดกลางวง
  if(sel&&!sel.pt){const it=Z.items[sel.n];if(it&&!it.del){const[,,w,h]=Z.rect[it[0]],o=it.tf||def(),A=anchor(it),C=[[it[1],it[2]],[it[1]+w,it[2]],[it[1]+w,it[2]+h],[it[1],it[2]+h]].map(([a,b])=>xf(a/48,b/48,A,A,o));
    x.strokeStyle='#fff';x.setLineDash([6,4]);x.beginPath();C.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](X(a),Y(b)));x.closePath();x.stroke();x.setLineDash([]);
    x.strokeStyle='#4df3ff';for(let q=0;q<it[5];q++){const P=Z.solid[it[4]+q];if(!P.length)continue;x.beginPath();P.forEach(([a,b],i)=>x[i?'lineTo':'moveTo'](X(a),Y(b)));x.closePath();x.stroke();
@@ -2055,7 +2058,7 @@ function shrSlot(s,dt){const now=performance.now(),used=G.S.filter(q=>q!==s&&q.s
  s.slotT=now;if(s.slot==null)return;const o=SHR.slots[s.slot],tx=SHR.c[0]+o[0],ty=SHR.c[1]+o[1];
  if(!s.gl||s.gl.i!==s.slot||now-s.gl.at>=300)s.gl={i:s.slot,x:s.x,y:s.y,u:0,d:Math.hypot(tx-s.x,ty-s.y)};const q=s.gl;q.at=now;
  if(q.d>.12&&q.u<1){q.u=Math.min(1,q.u+dt/(.6+q.d*.3));const e=q.u*q.u*(3-2*q.u);s.x=q.x+(tx-q.x)*e;s.y=q.y+(ty-q.y)*e;s.glide=Math.sin(Math.PI*q.u)*Math.min(.55,.25+q.d*.15)}else{s.x=tx;s.y=ty}
- s.face=Math.atan2(SHR.c[1]-s.y,SHR.c[0]-s.x)}
+ {const Z0=typeof ZSHR!=='undefined'&&Math.hypot(ZSHR[0]-s.x,ZSHR[1]-s.y)>.3?ZSHR:SHR.c;s.face=Math.atan2(Z0[1]-s.y,Z0[0]-s.x)}} // หันเข้าหากลางวงจุดธูป
 // แสงจ้ารอบศาลเมื่อจุดสำเร็จ
 function shrGlow(){if(!shrLit()||!SHR.on.width)return;const t=performance.now()/1000,k=1+Math.sin(t*2.6)*.035+Math.sin(t*7.3)*.015;
  const w=SHR.w*T,u=w/390,x0=SHR.c[0]*T-w*.54,y0=SHR.c[1]*T-w*SHR.on.height/SHR.on.width*.85,P=(a,b)=>[x0+a*u,y0+b*u];
