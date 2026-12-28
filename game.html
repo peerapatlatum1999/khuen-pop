@@ -1779,7 +1779,7 @@ function begin(d){let seed=d.seed>>>0||1;const rnd=()=>(seed=(Math.imul(seed,166
   G.names=[...S.map((s,i)=>surv[i]?surv[i].name:'บอท '+(i+1))];$('menu').hidden=true;setPause(false)}
 // แปลงสถานะเกมเป็นข้อความ (อ้างตัวละคร/โอ่ง/ศาลด้วยลำดับ)
 const KEYS=['x','y','face','st','t','prog','boost','cd','hooks','jt','act','rice','doing','in','jump','emo','glide','well','cof','jo','pray'];
-const KK=['skill','sc','smell','stun','imm','morph'];
+const KK=['slow','skill','sc','smell','stun','imm','morph'];
 function pack(){const{S,K}=G,all=[...S,K],pi=o=>o?all.indexOf(o):-1;
   return{z:M.zpack(),p:all.map(p=>{const o={};for(const k of KEYS)o[k]=p[k];o.j=p.jar?G.jars.indexOf(p.jar):-1;o.tg=pi(p.tgt);o.hp=pi(p.helper);return o}),
    k:Object.assign(Object.fromEntries(KK.map(k=>[k,K[k]])),{dis:K.dis,chk:K.check?[G.jars.indexOf(K.check.j),K.check.t]:null,grab:K.grab&&K.grab.t>0?K.grab:null,rice:K.riceFx?[K.riceFx.x,K.riceFx.y,performance.now()/1000-K.riceFx.t,K.riceFx.t]:null}),
@@ -2589,14 +2589,14 @@ M.zunpack=z=>{if(!z)return;Object.assign(zdoor,z.d);if(z.l>8&&!(ZLURE.t>8))zring
 {const _new=newGame;newGame=function(...a){_new(...a);for(const n in zdoor)zdoor[n]=0;ZLURE={t:0,cd:0};ZMSG={s:'',t:0};COF.until=0;for(const n in ZPRAY)ZPRAY[n].lit=0;
  for(const j of ZONE1.jars)G.jars.push({x:j[0],y:j[1],cd:0,chk:0,...(j[2]?{hay:1,r:j[3],plain:j[4]&&j[4]!='กองฟาง',name:j[4]||'กองฟาง'}:{})})}}
 M.tick=dt=>{ZLURE.t-=dt;ZLURE.cd-=dt;ZMSG.t-=dt;ZPEEK=Math.max(0,ZPEEK-dt);
- for(const p of[G.K,...G.S]){zjump(p,dt);if(p.well)welStep(p,dt);
+ for(const p of[G.K,...G.S]){if(p.slow>0)p.slow=p.slow-dt<1e-8?0:p.slow-dt;zjump(p,dt);if(p.well)welStep(p,dt);
   if(p.jo&&(p.jo[1]+=dt)>=JOUT)p.jo=null;
   if(p.cof){if(!up(p)&&p.st!='down')p.cof=null;else cofStep(p,dt)}}};
 // ผีบอท: ฟังระฆัง และตามคนเข้าอาคาร (พังประตูที่ปิด)
 M.botIn=(K,t,dt)=>{if(!t&&ZLURE.t>0&&Math.hypot(K.x-ZBELL[0],K.y-ZBELL[1])>1.5){go(K,{x:ZBELL[0],y:ZBELL[1]+1},dt);return true}
  const want=t?t.in||null:null,cur=K.in||null;if(want===cur){if(!cur)return false;if(!t)return M.botIn(K,{in:null},dt);if(D(K,t)<1.1&&!K.dis){killerAct();return true}K.face=Math.atan2(t.y-K.y,t.x-K.x);mv(K,t.x-K.x,t.y-K.y,dt*M.spd(K));return true}
  const n=cur||want,s=ZS[n],[gx,gy]=s.gate,d=Math.hypot(gx-K.x,gy-K.y);
- if(zdoor[n]===0&&d<3.2){zdoor[n]=2;K.cd=2;shake=.3;hiss(300,.3,.5);return true}
+ if(zdoor[n]===0&&d<3.2){zdoor[n]=2;K.slow=3;K.cd=2;shake=.3;hiss(300,.3,.5);return true}
  let dx,dy;if(cur){dx=gx-s.u[0]*1.2-K.x;dy=gy-s.u[1]*1.2-K.y}else if(d>1){go(K,{x:gx-s.u[0]*.4,y:gy-s.u[1]*.4},dt);return true}else{dx=s.u[0];dy=s.u[1]}
  K.face=Math.atan2(dy,dx);mv(K,dx,dy,dt*M.spd(K));return true};
 M.nav={key:'',c:[]};
