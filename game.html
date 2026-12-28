@@ -2224,8 +2224,8 @@ function zfxDraw(t){const glow=(x,y,r,c)=>{const q=g.createRadialGradient(x,y,0,
  if(ZLURE.t>7){g.lineWidth=2;for(let i=0;i<3;i++){const u=(t*.8+i/3)%1;g.strokeStyle=`rgba(255,215,120,${.6*(1-u)})`;g.beginPath();g.ellipse(ZBELL[0]*T,(ZBELL[1]-2.2)*T,(.3+u*2.4)*T,(.2+u*1.4)*T,0,0,7);g.stroke()}}
  // ธูปมีเฉพาะในมือตัวละคร; จุดสำเร็จแล้วศาลเรืองแสง
  }
-const za=document.createElement('button');za.id='zatk';za.hidden=true;za.textContent='ตี';document.body.appendChild(za);
-const zb=document.createElement('button');zb.id='zbtn';zb.hidden=true;document.body.appendChild(zb);
+const za=document.createElement('button');za.id='zatk';za.hidden=true;za.textContent='ตี';(document.getElementById('stage')||document.body).appendChild(za);
+const zb=document.createElement('button');zb.id='zbtn';zb.hidden=true;(document.getElementById('stage')||document.body).appendChild(zb); // อยู่ในกรอบเกม แผงนักพัฒนาข้างจอบนคอมจะได้ไม่ทับ
 zb.style.cssText='position:fixed;right:14px;top:42%;z-index:5;min-width:96px;min-height:52px;font:inherit;font-size:16px;color:#ffe9b0;background:#7a4a10e6;border:2px solid #ffd36b;border-radius:10px;touch-action:manipulation';
 za.style.cssText=zb.style.cssText.replace(/top:\s*42%/,'top:62%').replace('#7a4a10e6','#7a1a10e6');za.style.top='52%';
 za.onpointerdown=e=>{e.preventDefault();e.stopPropagation();audio();zatk()};
@@ -2260,7 +2260,9 @@ function zwinwall(p,k){const B=ZD.monk;if(p.in!='monk'||!B.I.complete||!(p.jump?
  g.save();g.beginPath();path([[14,102],[118,160],[118,278],[14,224]]);path([[47,149],[78,164],[77,221],[47,206]]);g.clip('evenodd');
  g.globalAlpha=.78;g.drawImage(B.I,B.at[0]*T,B.at[1]*T,B.wh[0]*k,B.wh[1]*k);g.restore()}
 const zlift=p=>p.jump?Math.sin(Math.PI*Math.min(1,p.jump.t))*.9:p.glide||0;
-function zmove(p,dx,dy,dt,raw){const l=Math.hypot(dx,dy);if(!l||p.jump)return;if(G&&G.gm&&G.noclip&&p===G.me){const v=4.4*Math.min(dt,.1)/l;p.in=null;p.x=Math.max(.5,Math.min(N-.5,p.x+dx*v));p.y=Math.max(.5,Math.min(N-.5,p.y+dy*v));return}if(p.in=='sala'&&zleap(p,dx/l,dy/l))return;zpass(p,dx,dy,l);let s=(p.role=='killer'?4.4:4)*Math.min(dt,.1)*(p.slow>0?.5:1)*(raw?1:(p.st=='down'?.35:1)*(p.boost>0&&p.role!='killer'?1.35:1));
+function zmove(p,dx,dy,dt,raw){const l=Math.hypot(dx,dy);if(!l||p.jump)return;if(G&&G.gm&&G.noclip&&p===G.me){const v=4.4*Math.min(dt,.1)/l;p.x=Math.max(.5,Math.min(N-.5,p.x+dx*v));p.y=Math.max(.5,Math.min(N-.5,p.y+dy*v));
+  // เดินทะลุ: ยังรู้ว่ายืนอยู่ในอาคารไหน จะได้เปิดประตู ปีนหน้าต่าง ซ่อนตัว ได้เหมือนเล่นปกติ
+  p.in=null;for(const n in ZS)if(zin(n,p.x,p.y)){p.in=n;break}return}if(p.in=='sala'&&zleap(p,dx/l,dy/l))return;zpass(p,dx,dy,l);let s=(p.role=='killer'?4.4:4)*Math.min(dt,.1)*(p.slow>0?.5:1)*(raw?1:(p.st=='down'?.35:1)*(p.boost>0&&p.role!='killer'?1.35:1));
  // ก้าวทีละนิด จะได้ไม่ข้ามของบางๆ
  for(;s>0;s-=.1){const q=Math.min(s,.1),d=q/l,ox=p.x,oy=p.y;if(zcan(p,p.x+dx*d,p.y))p.x+=dx*d;if(zcan(p,p.x,p.y+dy*d))p.y+=dy*d;
   if(Math.hypot(p.x-ox,p.y-oy)<q*.35)zslide(p,dx/l,dy/l,q)}}
@@ -2338,7 +2340,7 @@ function altarFx(A,t){if(![G.me,...G.S].some(p=>p.pray>1.2&&p.in&&ZPRAY[p.in]===
  A.incense.forEach(([ix,iy],i)=>{const x=ix*T,y=iy*T;g.strokeStyle='#7a3a22';g.lineWidth=.6;g.beginPath();g.moveTo(x,y+7);g.lineTo(x,y);g.stroke();g.fillStyle='#ff3a14';g.fillRect(x-.6,y-.8,1.2,1.4);
   for(let j=0;j<12;j++){const u=(t*.35+j/12+i*.27)%1;g.fillStyle=`rgba(225,228,235,${.5*(1-u)*Math.min(1,u*8)})`;g.beginPath();g.arc(x+Math.sin(u*7+i*2+t)*u*6,y-2-u*36,.5+u*1.3,0,7);g.fill()}});
  g.restore()}
-const zb2=document.createElement('button');zb2.id='zpraybtn';zb2.hidden=true;zb2.textContent='ไหว้พระ (กดค้าง)';document.body.appendChild(zb2);
+const zb2=document.createElement('button');zb2.id='zpraybtn';zb2.hidden=true;zb2.textContent='ไหว้พระ (กดค้าง)';(document.getElementById('stage')||document.body).appendChild(zb2);
 zb2.style.cssText=zb.style.cssText.replace(/top:\s*42%/,'top:52%')+';user-select:none;-webkit-user-select:none;touch-action:none';
 zb2.onpointerdown=e=>{e.preventDefault();e.stopPropagation();zhold=true;try{zb2.setPointerCapture(e.pointerId)}catch(_){}};
 zb2.onpointerup=zb2.onpointercancel=zb2.onlostpointercapture=()=>{zhold=false};zb2.oncontextmenu=e=>e.preventDefault();
