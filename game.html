@@ -178,7 +178,7 @@ function grab(){const K=G.K;if(K.skill>0||K.stun>0||K.cd>0||G.carry)return;
  if(!v){K.skill=3;K.grab={x:K.x+Math.cos(K.face)*4,y:K.y+Math.sin(K.face)*4,t:.6};return}K.grab={x:v.x,y:v.y,t:.6,hit:1};hit(v);K.skill=22}
 function undis(){const K=G.K;if(K.dis){K.dis=null;K.cd=1;K.skill=45;K.morph=.6}}
 function disguise(){const K=G.K;if(K.kind==1)return grab();if(K.dis)return undis();if(K.skill>0||K.stun>0||G.carry)return;
- const far=G.S.filter(s=>up(s)&&D(s,K)>15),o=far[Math.random()*far.length|0];const bn=o||G.S.filter(up).sort((a,b)=>D(b,K)-D(a,K))[0];K.dis={t:20,name:K.bot?(bn?bn.name:''):o&&Math.random()<.6?o.name:''}}
+ const far=G.S.filter(s=>up(s)&&D(s,K)>15),o=far[Math.random()*far.length|0];const bn=o||G.S.filter(up).sort((a,b)=>D(b,K)-D(a,K))[0];K.dis={t:20,skin:bn?.skin,name:K.bot?(bn?bn.name:''):o&&Math.random()<.6?o.name:''}}
 function smell(){const K=G.K;if(K.sc>0||K.dis)return;K.sc=30;K.smell=4}
 function rice(s){const K=G.K;if(hid(s)||!same(s,K)||s.rice>0||!up(s)||D(s,K)>4||s.bot&&(K.imm>0||!sees(s,K.x|0,K.y|0)))return;s.rice=30;K.stun=3;K.imm=15;K.riceFx={x:s.x,y:s.y-.5,t:performance.now()/1000};undis();
  if(G.carry){G.carry.st='hurt';G.carry.boost=3;G.carry=null}}
@@ -759,14 +759,73 @@ const helpDir=(h,o)=>Math.abs(o.x-h.x)>.08?Math.sign(o.x-h.x):Math.cos(h.face)<0
 const RIG=(()=>{
 const PARTS={"f_head":  __A[8] , "f_torso":  __A[9] , "f_hips":  __A[10] , "f_uarm":  __A[11] , "f_farm":  __A[12] , "f_thigh":  __A[13] , "f_shin":  __A[14] , "s_head":  __A[15] , "s_torso":  __A[16] , "s_hips":  __A[17] , "s_uarm":  __A[18] , "s_farm":  __A[19] , "s_thigh":  __A[20] , "s_shin":  __A[21] , "b_head":  __A[22] , "b_torso":  __A[23] , "b_hips":  __A[24] , "b_uarm":  __A[25] , "b_farm":  __A[26] , "b_thigh":  __A[27] , "b_shin":  __A[28] , "f_face0":  __A[29] , "f_face1":  __A[30] , "f_face2":  __A[31] , "f_face3":  __A[32] , "f_face4":  __A[33] , "f_face5":  __A[34] , "f_face6":  __A[35] , "f_face7":  __A[36] , "s_face0":  __A[37] , "s_face1":  __A[38] , "s_face2":  __A[39] , "s_face3":  __A[40] , "s_face4":  __A[41] , "s_face5":  __A[42] , "s_face6":  __A[43] , "s_face7":  __A[44] , "bag":  __A[45] };
 // โครงก้างปลา: มุม 0 = ชี้ลง, บวก = ไปข้างหน้า  พิกัดอ้างอิงตัวสูง ~595 เท้าอยู่ที่ y=0
-const PARTSX={"0": {"f_head":  __A[46] , "f_torso":  __A[47] , "f_hips":  __A[48] , "f_uarm":  __A[49] , "f_farm":  __A[50] , "f_thigh":  __A[51] , "f_shin":  __A[52] , "s_head":  __A[53] , "s_torso":  __A[54] , "s_hips":  __A[55] , "s_uarm":  __A[56] , "s_farm":  __A[57] , "s_thigh":  __A[58] , "s_shin":  __A[59] , "b_head":  __A[60] , "b_torso":  __A[61] , "b_hips":  __A[62] , "b_uarm":  __A[63] , "b_farm":  __A[64] , "b_thigh":  __A[65] , "b_shin":  __A[66] , "f_face0":  __A[67] , "f_face1":  __A[68] , "f_face2":  __A[69] , "f_face3":  __A[70] , "f_face4":  __A[71] , "f_face5":  __A[72] , "f_face6":  __A[73] , "f_face7":  __A[74] , "s_face0":  __A[75] , "s_face1":  __A[76] , "s_face2":  __A[77] , "s_face3":  __A[78] , "s_face4":  __A[79] , "s_face5":  __A[80] , "s_face6":  __A[81] , "s_face7":  __A[82] }, "1": {"f_head":  __A[83] , "f_torso":  __A[84] , "f_hips":  __A[85] , "f_uarm":  __A[86] , "f_farm":  __A[87] , "f_thigh":  __A[88] , "f_shin":  __A[89] , "s_head":  __A[90] , "s_torso":  __A[91] , "s_hips":  __A[92] , "s_uarm":  __A[93] , "s_farm":  __A[94] , "s_thigh":  __A[95] , "s_shin":  __A[96] , "b_head":  __A[97] , "b_torso":  __A[98] , "b_hips":  __A[99] , "b_uarm":  __A[100] , "b_farm":  __A[101] , "b_thigh":  __A[102] , "b_shin":  __A[103] , "f_face0":  __A[104] , "f_face1":  __A[105] , "f_face2":  __A[106] , "f_face3":  __A[107] , "f_face4":  __A[108] , "f_face5":  __A[109] , "f_face6":  __A[110] , "f_face7":  __A[111] , "s_face0":  __A[112] , "s_face1":  __A[113] , "s_face2":  __A[114] , "s_face3":  __A[115] , "s_face4":  __A[116] , "s_face5":  __A[117] , "s_face6":  __A[118] , "s_face7":  __A[119] }, "2": {"f_head":  __A[120] , "f_torso":  __A[121] , "f_hips":  __A[122] , "f_uarm":  __A[123] , "f_farm":  __A[124] , "f_thigh":  __A[125] , "f_shin":  __A[126] , "s_head":  __A[127] , "s_torso":  __A[128] , "s_hips":  __A[129] , "s_uarm":  __A[130] , "s_farm":  __A[131] , "s_thigh":  __A[132] , "s_shin":  __A[133] , "b_head":  __A[134] , "b_torso":  __A[135] , "b_hips":  __A[136] , "b_uarm":  __A[137] , "b_farm":  __A[138] , "b_thigh":  __A[139] , "b_shin":  __A[140] , "f_face0":  __A[141] , "f_face1":  __A[142] , "f_face2":  __A[143] , "f_face3":  __A[144] , "f_face4":  __A[145] , "f_face5":  __A[146] , "f_face6":  __A[147] , "f_face7":  __A[148] , "s_face0":  __A[149] , "s_face1":  __A[150] , "s_face2":  __A[151] , "s_face3":  __A[152] , "s_face4":  __A[153] , "s_face5":  __A[154] , "s_face6":  __A[155] , "s_face7":  __A[156] }, "4": {"f_head":  __A[157] , "f_torso":  __A[158] , "f_hips":  __A[159] , "f_uarm":  __A[160] , "f_farm":  __A[161] , "f_thigh":  __A[162] , "f_shin":  __A[163] , "s_head":  __A[164] , "s_torso":  __A[165] , "s_hips":  __A[166] , "s_uarm":  __A[167] , "s_farm":  __A[168] , "s_thigh":  __A[169] , "s_shin":  __A[170] , "b_head":  __A[171] , "b_torso":  __A[172] , "b_hips":  __A[173] , "b_uarm":  __A[174] , "b_farm":  __A[175] , "b_thigh":  __A[176] , "b_shin":  __A[177] , "f_face0":  __A[178] , "f_face1":  __A[179] , "f_face2":  __A[180] , "f_face3":  __A[181] , "f_face4":  __A[182] , "f_face5":  __A[183] , "f_face6":  __A[184] , "f_face7":  __A[185] , "s_face0":  __A[186] , "s_face1":  __A[187] , "s_face2":  __A[188] , "s_face3":  __A[189] , "s_face4":  __A[190] , "s_face5":  __A[191] , "s_face6":  __A[192] , "s_face7":  __A[193] }, "5": {"f_head":  __A[194] , "f_torso":  __A[195] , "f_hips":  __A[196] , "f_uarm":  __A[197] , "f_farm":  __A[198] , "f_thigh":  __A[199] , "f_shin":  __A[200] , "s_head":  __A[201] , "s_torso":  __A[202] , "s_hips":  __A[203] , "s_uarm":  __A[204] , "s_farm":  __A[205] , "s_thigh":  __A[206] , "s_shin":  __A[207] , "b_head":  __A[208] , "b_torso":  __A[209] , "b_hips":  __A[210] , "b_uarm":  __A[211] , "b_farm":  __A[212] , "b_thigh":  __A[213] , "b_shin":  __A[214] , "f_face0":  __A[215] , "f_face1":  __A[216] , "f_face2":  __A[217] , "f_face3":  __A[218] , "f_face4":  __A[219] , "f_face5":  __A[220] , "f_face6":  __A[221] , "f_face7":  __A[222] , "s_face0":  __A[223] , "s_face1":  __A[224] , "s_face2":  __A[225] , "s_face3":  __A[226] , "s_face4":  __A[227] , "s_face5":  __A[228] , "s_face6":  __A[229] , "s_face7":  __A[230] }, "6": {"f_head":  __A[231] , "f_torso":  __A[232] , "f_hips":  __A[233] , "f_uarm":  __A[234] , "f_farm":  __A[235] , "f_thigh":  __A[236] , "f_shin":  __A[237] , "s_head":  __A[238] , "s_torso":  __A[239] , "s_hips":  __A[240] , "s_uarm":  __A[241] , "s_farm":  __A[242] , "s_thigh":  __A[243] , "s_shin":  __A[244] , "b_head":  __A[245] , "b_torso":  __A[246] , "b_hips":  __A[247] , "b_uarm":  __A[248] , "b_farm":  __A[249] , "b_thigh":  __A[250] , "b_shin":  __A[251] , "f_face0":  __A[252] , "f_face1":  __A[253] , "f_face2":  __A[254] , "f_face3":  __A[255] , "f_face4":  __A[256] , "f_face5":  __A[257] , "f_face6":  __A[258] , "f_face7":  __A[259] , "s_face0":  __A[260] , "s_face1":  __A[261] , "s_face2":  __A[262] , "s_face3":  __A[263] , "s_face4":  __A[264] , "s_face5":  __A[265] , "s_face6":  __A[266] , "s_face7":  __A[267] }, "7": {"f_head":  __A[268] , "f_torso":  __A[269] , "f_hips":  __A[270] , "f_uarm":  __A[271] , "f_farm":  __A[272] , "f_thigh":  __A[273] , "f_shin":  __A[274] , "s_head":  __A[275] , "s_torso":  __A[276] , "s_hips":  __A[277] , "s_uarm":  __A[278] , "s_farm":  __A[279] , "s_thigh":  __A[280] , "s_shin":  __A[281] , "b_head":  __A[282] , "b_torso":  __A[283] , "b_hips":  __A[284] , "b_uarm":  __A[285] , "b_farm":  __A[286] , "b_thigh":  __A[287] , "b_shin":  __A[288] , "f_face0":  __A[289] , "f_face1":  __A[290] , "f_face2":  __A[291] , "f_face3":  __A[292] , "f_face4":  __A[293] , "f_face5":  __A[294] , "f_face6":  __A[295] , "f_face7":  __A[296] , "s_face0":  __A[297] , "s_face1":  __A[298] , "s_face2":  __A[299] , "s_face3":  __A[300] , "s_face4":  __A[301] , "s_face5":  __A[302] , "s_face6":  __A[303] , "s_face7":  __A[304] }, "8": {"f_head":  __A[305] , "f_torso":  __A[306] , "f_hips":  __A[307] , "f_uarm":  __A[308] , "f_farm":  __A[309] , "f_thigh":  __A[310] , "f_shin":  __A[311] , "s_head":  __A[312] , "s_torso":  __A[313] , "s_hips":  __A[314] , "s_uarm":  __A[315] , "s_farm":  __A[316] , "s_thigh":  __A[317] , "s_shin":  __A[318] , "b_head":  __A[319] , "b_torso":  __A[320] , "b_hips":  __A[321] , "b_uarm":  __A[322] , "b_farm":  __A[323] , "b_thigh":  __A[324] , "b_shin":  __A[325] , "f_face0":  __A[305] , "f_face1":  __A[326] , "f_face2":  __A[327] , "f_face3":  __A[328] , "f_face4":  __A[329] , "f_face5":  __A[330] , "f_face6":  __A[331] , "f_face7":  __A[332] , "s_face0":  __A[312] , "s_face1":  __A[333] , "s_face2":  __A[334] , "s_face3":  __A[335] , "s_face4":  __A[336] , "s_face5":  __A[337] , "s_face6":  __A[338] , "s_face7":  __A[339] }};let IMG={},CUR=3;const SETS={3:IMG};for(const k in PARTSX)SETS[k]={};
-const rigReady=Promise.all([[3,PARTS],...Object.entries(PARTSX)].flatMap(([s,P0])=>Object.entries(P0).map(([k,v])=>new Promise(r=>{const i=new Image();i.onload=r;i.src=v;SETS[s][k]=i})))).then(()=>{for(const s in SETS)SETS[s].bag=SETS[3].bag});
+const PARTSX={"0": {"f_head":  __A[46] , "f_torso":  __A[47] , "f_hips":  __A[48] , "f_uarm":  __A[49] , "f_farm":  __A[50] , "f_thigh":  __A[51] , "f_shin":  __A[52] , "s_head":  __A[53] , "s_torso":  __A[54] , "s_hips":  __A[55] , "s_uarm":  __A[56] , "s_farm":  __A[57] , "s_thigh":  __A[58] , "s_shin":  __A[59] , "b_head":  __A[60] , "b_torso":  __A[61] , "b_hips":  __A[62] , "b_uarm":  __A[63] , "b_farm":  __A[64] , "b_thigh":  __A[65] , "b_shin":  __A[66] , "f_face0":  __A[67] , "f_face1":  __A[68] , "f_face2":  __A[69] , "f_face3":  __A[70] , "f_face4":  __A[71] , "f_face5":  __A[72] , "f_face6":  __A[73] , "f_face7":  __A[74] , "s_face0":  __A[75] , "s_face1":  __A[76] , "s_face2":  __A[77] , "s_face3":  __A[78] , "s_face4":  __A[79] , "s_face5":  __A[80] , "s_face6":  __A[81] , "s_face7":  __A[82] }, "1": {"f_head":  __A[83] , "f_torso":  __A[84] , "f_hips":  __A[85] , "f_uarm":  __A[86] , "f_farm":  __A[87] , "f_thigh":  __A[88] , "f_shin":  __A[89] , "s_head":  __A[90] , "s_torso":  __A[91] , "s_hips":  __A[92] , "s_uarm":  __A[93] , "s_farm":  __A[94] , "s_thigh":  __A[95] , "s_shin":  __A[96] , "b_head":  __A[97] , "b_torso":  __A[98] , "b_hips":  __A[99] , "b_uarm":  __A[100] , "b_farm":  __A[101] , "b_thigh":  __A[102] , "b_shin":  __A[103] , "f_face0":  __A[104] , "f_face1":  __A[105] , "f_face2":  __A[106] , "f_face3":  __A[107] , "f_face4":  __A[108] , "f_face5":  __A[109] , "f_face6":  __A[110] , "f_face7":  __A[111] , "s_face0":  __A[112] , "s_face1":  __A[113] , "s_face2":  __A[114] , "s_face3":  __A[115] , "s_face4":  __A[116] , "s_face5":  __A[117] , "s_face6":  __A[118] , "s_face7":  __A[119] }, "2": {"f_head":  __A[120] , "f_torso":  __A[121] , "f_hips":  __A[122] , "f_uarm":  __A[123] , "f_farm":  __A[124] , "f_thigh":  __A[125] , "f_shin":  __A[126] , "s_head":  __A[127] , "s_torso":  __A[128] , "s_hips":  __A[129] , "s_uarm":  __A[130] , "s_farm":  __A[131] , "s_thigh":  __A[132] , "s_shin":  __A[133] , "b_head":  __A[134] , "b_torso":  __A[135] , "b_hips":  __A[136] , "b_uarm":  __A[137] , "b_farm":  __A[138] , "b_thigh":  __A[139] , "b_shin":  __A[140] , "f_face0":  __A[141] , "f_face1":  __A[142] , "f_face2":  __A[143] , "f_face3":  __A[144] , "f_face4":  __A[145] , "f_face5":  __A[146] , "f_face6":  __A[147] , "f_face7":  __A[148] , "s_face0":  __A[149] , "s_face1":  __A[150] , "s_face2":  __A[151] , "s_face3":  __A[152] , "s_face4":  __A[153] , "s_face5":  __A[154] , "s_face6":  __A[155] , "s_face7":  __A[156] }, "4": {"f_head":  __A[157] , "f_torso":  __A[158] , "f_hips":  __A[159] , "f_uarm":  __A[160] , "f_farm":  __A[161] , "f_thigh":  __A[162] , "f_shin":  __A[163] , "s_head":  __A[164] , "s_torso":  __A[165] , "s_hips":  __A[166] , "s_uarm":  __A[167] , "s_farm":  __A[168] , "s_thigh":  __A[169] , "s_shin":  __A[170] , "b_head":  __A[171] , "b_torso":  __A[172] , "b_hips":  __A[173] , "b_uarm":  __A[174] , "b_farm":  __A[175] , "b_thigh":  __A[176] , "b_shin":  __A[177] , "f_face0":  __A[178] , "f_face1":  __A[179] , "f_face2":  __A[180] , "f_face3":  __A[181] , "f_face4":  __A[182] , "f_face5":  __A[183] , "f_face6":  __A[184] , "f_face7":  __A[185] , "s_face0":  __A[186] , "s_face1":  __A[187] , "s_face2":  __A[188] , "s_face3":  __A[189] , "s_face4":  __A[190] , "s_face5":  __A[191] , "s_face6":  __A[192] , "s_face7":  __A[193] }, "5": {"f_head":  __A[194] , "f_torso":  __A[195] , "f_hips":  __A[196] , "f_uarm":  __A[197] , "f_farm":  __A[198] , "f_thigh":  __A[199] , "f_shin":  __A[200] , "s_head":  __A[201] , "s_torso":  __A[202] , "s_hips":  __A[203] , "s_uarm":  __A[204] , "s_farm":  __A[205] , "s_thigh":  __A[206] , "s_shin":  __A[207] , "b_head":  __A[208] , "b_torso":  __A[209] , "b_hips":  __A[210] , "b_uarm":  __A[211] , "b_farm":  __A[212] , "b_thigh":  __A[213] , "b_shin":  __A[214] , "f_face0":  __A[215] , "f_face1":  __A[216] , "f_face2":  __A[217] , "f_face3":  __A[218] , "f_face4":  __A[219] , "f_face5":  __A[220] , "f_face6":  __A[221] , "f_face7":  __A[222] , "s_face0":  __A[223] , "s_face1":  __A[224] , "s_face2":  __A[225] , "s_face3":  __A[226] , "s_face4":  __A[227] , "s_face5":  __A[228] , "s_face6":  __A[229] , "s_face7":  __A[230] }, "6": {"f_head":  __A[231] , "f_torso":  __A[232] , "f_hips":  __A[233] , "f_uarm":  __A[234] , "f_farm":  __A[235] , "f_thigh":  __A[236] , "f_shin":  __A[237] , "s_head":  __A[238] , "s_torso":  __A[239] , "s_hips":  __A[240] , "s_uarm":  __A[241] , "s_farm":  __A[242] , "s_thigh":  __A[243] , "s_shin":  __A[244] , "b_head":  __A[245] , "b_torso":  __A[246] , "b_hips":  __A[247] , "b_uarm":  __A[248] , "b_farm":  __A[249] , "b_thigh":  __A[250] , "b_shin":  __A[251] , "f_face0":  __A[252] , "f_face1":  __A[253] , "f_face2":  __A[254] , "f_face3":  __A[255] , "f_face4":  __A[256] , "f_face5":  __A[257] , "f_face6":  __A[258] , "f_face7":  __A[259] , "s_face0":  __A[260] , "s_face1":  __A[261] , "s_face2":  __A[262] , "s_face3":  __A[263] , "s_face4":  __A[264] , "s_face5":  __A[265] , "s_face6":  __A[266] , "s_face7":  __A[267] }, "7": {"f_head":  __A[268] , "f_torso":  __A[269] , "f_hips":  __A[270] , "f_uarm":  __A[271] , "f_farm":  __A[272] , "f_thigh":  __A[273] , "f_shin":  __A[274] , "s_head":  __A[275] , "s_torso":  __A[276] , "s_hips":  __A[277] , "s_uarm":  __A[278] , "s_farm":  __A[279] , "s_thigh":  __A[280] , "s_shin":  __A[281] , "b_head":  __A[282] , "b_torso":  __A[283] , "b_hips":  __A[284] , "b_uarm":  __A[285] , "b_farm":  __A[286] , "b_thigh":  __A[287] , "b_shin":  __A[288] , "f_face0":  __A[289] , "f_face1":  __A[290] , "f_face2":  __A[291] , "f_face3":  __A[292] , "f_face4":  __A[293] , "f_face5":  __A[294] , "f_face6":  __A[295] , "f_face7":  __A[296] , "s_face0":  __A[297] , "s_face1":  __A[298] , "s_face2":  __A[299] , "s_face3":  __A[300] , "s_face4":  __A[301] , "s_face5":  __A[302] , "s_face6":  __A[303] , "s_face7":  __A[304] }, "8": {"f_head":  __A[305] , "f_torso":  __A[306] , "f_hips":  __A[307] , "f_uarm":  __A[308] , "f_farm":  __A[309] , "f_thigh":  __A[310] , "f_shin":  __A[311] , "s_head":  __A[312] , "s_torso":  __A[313] , "s_hips":  __A[314] , "s_uarm":  __A[315] , "s_farm":  __A[316] , "s_thigh":  __A[317] , "s_shin":  __A[318] , "b_head":  __A[319] , "b_torso":  __A[320] , "b_hips":  __A[321] , "b_uarm":  __A[322] , "b_farm":  __A[323] , "b_thigh":  __A[324] , "b_shin":  __A[325] , "f_face0":  __A[305] , "f_face1":  __A[326] , "f_face2":  __A[327] , "f_face3":  __A[328] , "f_face4":  __A[329] , "f_face5":  __A[330] , "f_face6":  __A[331] , "f_face7":  __A[332] , "s_face0":  __A[312] , "s_face1":  __A[333] , "s_face2":  __A[334] , "s_face3":  __A[335] , "s_face4":  __A[336] , "s_face5":  __A[337] , "s_face6":  __A[338] , "s_face7":  __A[339] }};let IMG={},CUR=3;const SETS={3:IMG,1:{},2:{},4:{},5:{},7:{}};
+const cast=[1,2,4,5,7,'pop'];
+const faces=['ปกติ','หลับตา','กลัว','กรีดร้อง','เจ็บ','ร้องไห้','โกรธ','สลบ'];
+const actions={stand:'ยืน',walk:'เดิน',run:'วิ่ง',limp:'กะเผลก',down:'คลาน',hit:'ถูกตี',faint:'สลบ',carried:'ถูกแบก',pole:'ถูกขัง',free1:'ช่วยออกจากวง',lift:'พยุง',heal:'รักษา',helped:'ถูกพยุง',rice:'ปาข้าวสาร',incense:'ไหว้',gate:'ผลักประตู',window:'ปีนหน้าต่าง',jar:'ลงโอ่ง',coffin:'ลงโลง',hayin:'มุดฟาง',hayout:'ออกจากฟาง',bell:'ตีระฆัง',dance1:'เต้น 1',dance2:'เต้น 2',dance3:'เต้น 3'};
+const parts=Object.keys(PARTS).filter(k=>k!=='bag');
+const loadPart=src=>new Promise(resolve=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>resolve(null);i.src=src});
+const rigReady=Promise.all([3,1,2,4,5,7].map(async id=>{
+ const source=id===3?PARTS:PARTSX[id];
+ await Promise.all(Object.entries(source).map(async([k,src])=>{SETS[id][k]=await loadPart(src)}))
+})).then(()=>{
+ for(const id of cast){const set=SETS[id]||{};set.bag=SETS[3].bag;
+  if(id!=='pop')for(const k of parts)if(!set[k])set[k]=SETS[3][k];
+  SETS[id]=set
+ }
+});
+// รับเฉพาะชุดครบทุกมุมและทุกสีหน้า ห้ามสลับชุดระหว่างโหลด
+const custom=new Set();
+async function wardrobe(files){
+ await rigReady;
+ const src=new Map(files.map(a=>[a.name,a.imgs?.[0]]));
+ for(const id of cast){
+  const names=parts.map(k=>'rig-'+id+'-'+k);
+  if(!names.every(n=>src.get(n)))continue;
+  const images=await Promise.all(names.map(n=>loadPart(src.get(n))));
+  if(images.some((i,j)=>!i||i.width!==SETS[3][parts[j]].width||i.height!==SETS[3][parts[j]].height))continue;
+  SETS[id]={bag:SETS[3].bag,...Object.fromEntries(parts.map((k,j)=>[k,images[j]]))};custom.add(id)
+ }
+}
 const use=s=>{CUR=SETS[s]?s:3;IMG=SETS[CUR]};
 //           sx    sy   จุดหมุน x,y
 const P={head:[.53,.53,.5,.93],torso:[.55,.55,.5,1],hips:[.47,.50,.5,0],uarm:[.37,.36,.5,.11],farm:[.37,.36,.5,.08],thigh:[.44,.42,.5,.16],shin:[.46,.40,.5,.1]};
 const S=Math.sin,C=Math.cos,PI=Math.PI,UA=92,TH=88,SH=135;
-function part(g,v,n,x,y,a,o={}){const i=IMG[v+'_'+(o.img||n)+(o.dim?'_d':'')],[sx,sy,px,py]=P[n],w=i.width/.6*sx,h=i.height/.6*sy*(o.ky||1);
- g.save();g.translate(x,y);g.rotate(-a);if(o.flip)g.scale(-1,1);g.drawImage(i,-w*(o.px??px),-h*py,w,h);g.restore()}
+// แยกข้อต่อจากเฟรมเดิมของปอบไว้ใช้ระหว่างรอภาพแยกชิ้น ภาพเดิมยังใช้ในฉากแบกและแปลงร่าง
+const popCut={
+ f:{head:[24,0,42,44],torso:[26,38,36,38],hips:[23,68,43,28],uarm:[15,39,15,25],farm:[4,61,16,35],thigh:[24,86,20,33],shin:[24,113,20,39]},
+ s:{head:[27,0,43,45],torso:[25,36,32,42],hips:[24,68,34,29],uarm:[15,41,15,25],farm:[2,63,15,36],thigh:[25,86,22,32],shin:[49,110,34,44]},
+ b:{head:[17,0,51,46],torso:[25,34,38,42],hips:[22,67,43,30],uarm:[14,39,17,27],farm:[4,62,16,35],thigh:[24,86,20,33],shin:[24,113,20,40]}
+};
+// เก็บเงาเฉพาะแขนขาด้านไกลที่ได้ใช้จริง
+const farParts=new WeakMap();
+function shaded(img){
+ let c=farParts.get(img);if(c)return c;
+ c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+ const ctx=c.getContext('2d');ctx.drawImage(img,0,0);ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(0,0,c.width,c.height);farParts.set(img,c);return c
+}
+function part(g,v,n,x,y,a,o={}){
+ const key=v+'_'+(o.img||n),i=IMG[key]||SETS[3][key],[sx,sy,px,py]=P[n];
+ const ref=SETS[3][key],w=ref.width/.6*sx,h=ref.height/.6*sy*(o.ky||1);
+ g.save();g.translate(x,y);g.rotate(-a);if(o.flip)g.scale(-1,1);
+ const dx=-w*(o.px??px),dy=-h*py;
+ if(CUR==='pop'&&!custom.has('pop')){
+  const [r,atlas]=at('k'+({f:0,b:1,s:2})[v]+'_0'),[u,t,b,l]=popCut[v][n];
+  let faceFrame;
+  if(n==='head'&&o.img){
+   const mood=Number(o.img.slice(-1));
+   if(mood===1||mood===7)g.rotate(.16);
+   // ใช้กรอบหน้าจากท่าเดินและท่าโจมตีเดิม แทนภาพอารมณ์ระหว่างรอชุดจริง
+   const row=v==='s'?2:0;
+   faceFrame=[null,[row,1,v==='s'?26:24],[row,2,v==='s'?30:27],[3,1,44],[3,3,44],[row,3,v==='s'?30:27],[3,0,40],[3,2,46]][mood]
+   if(mood>=2&&mood<=6)g.rotate([0,0,-.09,-.15,.16,.1,-.06][mood])
+  }
+  if(faceFrame){const [row,f,offset]=faceFrame,[frame,src]=at('k'+row+'_'+f);
+   g.drawImage(src,frame[0]+offset,frame[1],b,l,dx,dy,w,h)
+  }else g.drawImage(atlas,r[0]+u,r[1]+t,b,l,dx,dy,w,h)
+ }else g.drawImage(o.dim?shaded(i):i,dx,dy,w,h);
+ g.restore()
+}
 const end=(x,y,a,l)=>[x+S(a)*l,y+C(a)*l];
 // ท่าทาง: คืนมุมของแต่ละข้อ  t = 0..1 ของหนึ่งรอบ
 function pose(act,t){const f=t*2*PI;
@@ -787,7 +846,7 @@ function blood(g,x,y,t,w=1,lean=0,run=1,fall=125){if([0,6,8].includes(CUR))retur
  const u=(t*2)%1;if(fall)blob(4,12+86*run+u*u*fall,6,'rgba(140,8,8,'+(1-u*.4)+')');g.restore()}
 let HURT=false;const setHurt=v=>HURT=v;
 // เลือดที่มุมปาก ไหลลงคาง (วางตามตำแหน่งปากของหัว)
-function mouth(g,view,x,y,a,t){if(view==='b'||[0,6,8].includes(CUR))return;const i=IMG[view+'_head'],[sx,sy,px0,py]=P.head,px=view==='s'?.42:px0,w=i.width/.6*sx,h=i.height/.6*sy,
+function mouth(g,view,x,y,a,t){if(view==='b'||[0,6,8].includes(CUR))return;const i=SETS[3][view+'_head'],[sx,sy,px0,py]=P.head,px=view==='s'?.42:px0,w=i.width/.6*sx,h=i.height/.6*sy,
   mx=-w*px+w*(view==='s'?.85:.57),my=-h*py+h*(view==='s'?.685:.705);
  g.save();g.translate(x,y);g.rotate(-a);g.translate(mx,my);g.fillStyle='#8c0808';
  const dot=(dx,dy,r)=>{g.beginPath();g.arc(dx,dy,r,0,7);g.fill()};dot(0,0,4.5);dot(3,2,3);
@@ -851,7 +910,7 @@ function actPose(n,t){const f=t*2*PI,s=S(f),u=Math.max(0,s);let p,face=0,free=fa
  return{p,face,free}}
 // ถุงข้าวสาร: มือประคองใต้คอถุง
 function riceBag(g,x,y){const i=IMG.bag,h=108,w=h*i.width/i.height;g.drawImage(i,x-w*.45,y-h*.42,w,h)}
-function drawAct(g,n,t,x,y,scale){const{p,face,free}=actPose(n,t),[px,lift,lean,hd,a0,e0,a1,e1,h0,k0,h1,k1]=p,L=[[h0,k0],[h1,k1]],A=[[a0,e0],[a1,e1]],hy0=-(TH+SH);
+function drawAct(g,n,t,x,y,scale,expression){const{p,face:normal,free}=actPose(n,t),face=expression??normal,[px,lift,lean,hd,a0,e0,a1,e1,h0,k0,h1,k1]=p,L=[[h0,k0],[h1,k1]],A=[[a0,e0],[a1,e1]],hy0=-(TH+SH);
  const up=d=>[S(lean)*d,-C(lean)*d],sh=up(172),neck=up(196),joints=[[0,45],[sh[0],sh[1]+45],[neck[0]+S(hd)*90,neck[1]-C(hd)*90+75]];
  const LG=L.map(([h,k])=>{const kn=end(0,0,h,TH),ft=end(kn[0],kn[1],h-k,SH);joints.push([kn[0],kn[1]+28],[ft[0],ft[1]+4]);return kn}),
    AR=A.map(([a,e])=>{const m=end(sh[0]-6,sh[1],a,UA),h=end(m[0],m[1],a+e,95);joints.push([h[0],h[1]+8]);return m});
@@ -869,13 +928,39 @@ function drawAct(g,n,t,x,y,scale){const{p,face,free}=actPose(n,t),[px,lift,lean,
  arm(0,false);g.restore()}
 
 // --- ต่อโมเดลเข้าเกม ---
-let dimmed=false,ready=false;rigReady.then(()=>{for(const IMG of Object.values(SETS))for(const k of Object.keys(IMG)){const i=IMG[k],c=document.createElement('canvas');c.width=i.width;c.height=i.height;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(0,0,0,.28)';q.fillRect(0,0,c.width,c.height);IMG[k+'_d']=c}ready=true});
-const MAN=3,skinOf=p=>(G.S.find(o=>o.name==p.name)||G.S[0]).skin;
-const size=()=>{const[q,,qp]=at(at('f'+CUR+'_st')[0]?'f'+CUR+'_st':'s'+CUR+'_0_0');return q[3]*T/qp/600};
+let ready=false;rigReady.then(()=>{ready=true});
+const MAN=3,skinOf=p=>p.skin??(G.S.find(o=>o.name===p.name)||G.S[0]).skin;
+const size=()=>{const[q,,qp]=at(CUR==='pop'?'k0_0':at('f'+CUR+'_st')[0]?'f'+CUR+'_st':'s'+CUR+'_0_0');return q[3]*T/qp/600};
 const begin=(X,Y,flip)=>{g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.translate(X,Y);if(flip)g.scale(-1,1)};
 const act=(n,t,X,Y,flip,face)=>{begin(X,Y,flip);drawAct(g,n,t,0,0,size(),face);g.restore()};
 const near=p=>{const K=G.K;return K&&K!==p&&!K.dis?Math.hypot(K.x-p.x,K.y-p.y):99};
-function man(p){const r=man0(p);setHurt(false);if(r&&p.isDis)redEyes(p);return r}
+function model(p,id,n,t,expression,view='s'){
+ use(id);const X=p.x*T,Y=(p.y+.4)*T,flip=view==='s'&&Math.cos(p.face)<0;
+ setHurt(n==='limp'||n==='down');
+ if(['stand','walk','run','limp'].includes(n)){
+  begin(X,Y,flip);draw(g,n,view,t,0,0,size(),expression??(n==='limp'?4:0));g.restore()
+ }else act(n,t,X,Y,flip,expression);
+ setHurt(false);return true
+}
+function pop(p){
+ const t=performance.now()/1000;
+ if(p.kind||p.morph>0||G.carry||p.dis)return false;
+ if(p.stun>0)return model(p,'pop','hit',.29+.07*S(11*t),4);
+ if(p.check)return model(p,'pop','gate',1-p.check.t/1.5,6);
+ if(p.emo&&emo(p,t,false)){
+  const n=p.emo[0];if(!custom.has('pop')&&n.startsWith('dance'))return false;
+  return model(p,'pop',n==='door'?'gate':n,(t-p.emoAt)/EMO[n],6)
+ }
+ if(!custom.has('pop'))return false;
+ if(p.cd>1.4)return model(p,'pop','gate',(2-p.cd)/.6,6);
+ const d=Math.hypot(p.x-(p.lx??p.x),p.y-(p.ly??p.y));p.ph=(p.ph||0)+d*.65;
+ const view=Math.abs(Math.cos(p.face))>.707?'s':Math.sin(p.face)>0?'f':'b';
+ return model(p,'pop',d>.004?'walk':'stand',d>.004?p.ph%1:(t/3)%1,p.tg?6:t%4<.15?1:0,view)
+}
+function man(p){
+ if(ready&&p.rigPose){const {id,n,t,face,view}=p.rigPose;return model(p,id,n,t,face,view)}
+ if(ready&&p===G.K)return pop(p);
+ const r=man0(p);setHurt(false);if(r&&p.isDis)redEyes(p);return r}
 function redEyes(p){const c=Math.cos(p.face),s=Math.sin(p.face),side=Math.abs(c)>Math.abs(s);if(!side&&s<0)return;
  const t=performance.now()/1000,a=.6+Math.sin(t*2.3)*.15,k=p.act===0,X=p.x*T,Y=(p.y+.4)*T-T*(k?EYE.ph:EYE.h),pts=k?[(c<0?-1:1)*T*EYE.ps]:side?[(c<0?-1:1)*T*EYE.s]:[-T*EYE.f,T*EYE.f];
  g.save();g.globalCompositeOperation='lighter';for(const dx of pts){const r=T*.07,q=g.createRadialGradient(X+dx,Y,0,X+dx,Y,r);q.addColorStop(0,`rgba(255,45,30,${a})`);q.addColorStop(.45,`rgba(220,0,0,${a*.5})`);q.addColorStop(1,'rgba(200,0,0,0)');g.fillStyle=q;g.beginPath();g.arc(X+dx,Y,r,0,7);g.fill()}g.restore()}
@@ -933,7 +1018,7 @@ const isMan=p=>p&&p.role!='killer'&&p.name&&!!SETS[skinOf(p)],mate=p=>p.tgt||p.h
 // หนุ่มเสื้อเทาที่กำลังช่วย/ถูกช่วย อยู่หน้าคู่ของตัวเองเสมอ
 const order=p=>{const o=p.tgt?p.tgt.y+.01:p.y,m=mate(p);return isMan(p)&&m?Math.max(o,m.y)+.02:o};
 function front(list,me){for(const o of list){const p=o.p||(o.me&&me);if(!p||!isMan(p)||!mate(p))continue;const q=list.find(q=>q!==o&&(q.p===mate(p)||q.me&&me===mate(p)));if(q)o.key=Math.max(o.key,q.key)+.002}}
-return{hides,has:k=>!!SETS[k],dives,isMan,man,carry,trap,order,front,ready:()=>ready}})();
+return{cast,actions,faces,wardrobe,custom,hides,has:k=>!!SETS[k],dives,isMan,man,carry,trap,order,front,ready:()=>ready}})();
 function rigMan(p){return RIG.man(p)}
 function rigCarry(k,x,y,flip){return RIG.carry(k,x,y,flip)}
 function draw0(p){if(rigMan(p))return;const k=p.role=='killer',t=p.tgt,m0=t?helpDir(p,t):0,x=t?t.x-m0*.84:p.x,y=(t?t.y:p.y)+.4,now=performance.now()/1000;
@@ -1086,7 +1171,7 @@ function addDecor(I){const D={"z7_khrae": [112, 78, 1.9], "z7_tung": [72, 170, 0
 // ---- โหมดจัดฉาก (แบบเดอะซิมส์) ----
 let ED={on:false,draw:(it,w,h,k,fn)=>fn()};
 // ฉากที่บันทึกขึ้นเว็บ: โหลดตั้งแต่เปิดหน้า ทุกเครื่องได้ฉากเดียวกัน
-window.__UPL=[];{const done=a=>{if(!window.__UPLR){window.__UPL=Array.isArray(a)?a:[];window.__UPLR=1}};try{fetch('/assets.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(done,()=>done([]))}catch(e){done([])}setTimeout(()=>done([]),5000)}
+window.__UPL=[];{const done=a=>{if(!window.__UPLR){window.__UPL=Array.isArray(a)?a:[];window.__UPLR=1;RIG.wardrobe(window.__UPL)}};try{fetch('/assets.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(done,()=>done([]))}catch(e){done([])}setTimeout(()=>done([]),5000)}
 const WEBL=(()=>{try{return fetch('/layout.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)}catch(e){return Promise.resolve(null)}})();
 (function wait(){if(!M.edi||!M.edi.A()||!window.__UPLR)return setTimeout(wait,60);ED=(()=>{const I=M.edi,Z=I.Z,KEY='nee-layout-1';I.I2()[0]=M.uboExt;addChedi(I);addDecor(I);addTemple(I);addTurns(I);addCandle(I);for(const id of[24,25]){const Z=I.Z,[,,w,hh]=Z.rect[id],k=Z.solid.length,r=30,q=[[-100-r,-100],[-100,-114],[-100+r,-100],[-100,-91]];Z.solid.push(q.map(p=>[p[0],p[1]]));I.zbox.push([-130,-114,-70,-91]);Z.items.push([id,-4800-(w>>1),-4800-Math.round(hh*.85),-100,k,1,0])}
 const DS={};
@@ -1637,6 +1722,7 @@ function frame(now){if(now-last<10){requestAnimationFrame(frame);return}if(typeo
   const{me,K,S}=G,view=ED.on?ED.cam:me!==K&&['dead','out'].includes(me.st)?S.find(s=>up(s))||me:me;
   const z=(ED.on?cv.height:Math.max(cv.width,cv.height))/((view===K?22:14)*T)*(ED.on?ED.zoom:G.zoom||1),cullX=Math.max(18,cv.width/2/(z*T)+6),cullY=Math.max(24,cv.height/2/(z*T)+8);
   shake=ED.on?0:Math.max(0,shake-dt);g.setTransform(z,0,0,z,cv.width/2-view.x*T*z+(Math.random()-.5)*shake*40,cv.height/2-view.y*T*z+(Math.random()-.5)*shake*40);g.imageSmoothingEnabled=false;
+  if(G.gm&&me.rigPose&&M.previewRig){M.previewRig(me);requestAnimationFrame(frame);return}
   if(G.zone){G.zone();requestAnimationFrame(frame);return}
   const vis=new Set();{const gr=ground();if(gr){g.imageSmoothingEnabled=true;g.save();g.scale(T/32,T/32);g.fillStyle=gr.pat||(gr.pat=g.createPattern(gr,'repeat'));g.fillRect(0,0,M.N*32,M.N*32);g.restore();g.imageSmoothingEnabled=false}M.zground();ED.paintGround&&ED.paintGround();M.clutter&&M.clutter()}
   for(let y=Math.max(0,(view.y|0)-12);y<Math.min(N,(view.y|0)+13);y++)for(let x=Math.max(0,(view.x|0)-12);x<Math.min(N,(view.x|0)+13);x++)if(G.reveal||ED.on||sees(view,x,y))vis.add(y*N+x);
@@ -1654,10 +1740,10 @@ function frame(now){if(now-last<10){requestAnimationFrame(frame);return}if(typeo
   g.fillStyle='rgba(8,28,48,.28)';g.fillRect(0,0,N*T,N*T);
   const inZ=p=>p.in||M.zrect(p.x,p.y),look=p=>p===view||vis.has((p.y|0)*N+(p.x|0)),gone=p=>p.jar||p.jo||p.well||p.cof&&p.cof.dir!=0&&view.in=='crema'||['dead','out','carried'].includes(p.st);
   if(G.secret&&!ED.on&&look(G.secret))drawSecret(G.secret);
-  M.zdraw(view,[...G.npc.filter(look),...[...G.S,K].filter(p=>!gone(p)&&look(p))].filter(inZ).map(p=>p===K&&K.dis&&view!==K?Object.assign(K.ghost||(K.ghost={}),{x:K.x,y:K.y,face:K.face,role:'survivor',st:'ok',name:K.dis.name,in:K.in,isDis:1,act:K.dis.pray?0:null}):p));
+  M.zdraw(view,[...G.npc.filter(look),...[...G.S,K].filter(p=>!gone(p)&&look(p))].filter(inZ).map(p=>p===K&&K.dis&&view!==K?Object.assign(K.ghost||(K.ghost={}),{x:K.x,y:K.y,face:K.face,role:'survivor',st:'ok',name:K.dis.name,skin:K.dis.skin,in:K.in,isDis:1,act:K.dis.pray?0:null}):p));
   const seen=p=>p===view||vis.has((p.y|0)*N+(p.x|0));
   const act=[...G.npc.filter(n=>seen(n)&&!inZ(n))];
-  for(const p of[...S,K])if(!p.jar&&!p.jo&&!inZ(p)&&!['dead','out','carried'].includes(p.st)&&seen(p))act.push(p===K&&K.dis&&view!==K?Object.assign(K.ghost||(K.ghost={}),{x:K.x,y:K.y,face:K.face,role:'survivor',st:'ok',name:K.dis.name,isDis:1,act:K.dis.pray?0:null}):p);
+  for(const p of[...S,K])if(!p.jar&&!p.jo&&!inZ(p)&&!['dead','out','carried'].includes(p.st)&&seen(p))act.push(p===K&&K.dis&&view!==K?Object.assign(K.ghost||(K.ghost={}),{x:K.x,y:K.y,face:K.face,role:'survivor',st:'ok',name:K.dis.name,skin:K.dis.skin,isDis:1,act:K.dis.pray?0:null}):p);
   const guide=G.carry&&me===K;if(guide)drawRoute(K);
   act.sort((a,b)=>RIG.order(a)-RIG.order(b)).forEach(person);
   for(const p of S)if(p.helper&&p.st=='hurt'&&seen(p))healFx(p);
@@ -2928,6 +3014,26 @@ const SCENES={
 function setup(){newGame('survivor',skin);G.gm=true;const[a,b]=G.S,K=G.K;K.kind=kind;K.name=['ปอบ','แม่นาค'][kind];b.skin=[1,2,4,5,7].filter(k=>k!=skin)[0];return[a,b,K]}
 function run(id){cur=id;const[a,b,K]=setup();G.npc=[];G.dogs=[];G.S.forEach((s,i)=>{s.bot=false;if(i>1)put(s,2,2,'out');else put(s,2,2,'ok')});K.bot=false;put(K,2,2);b.st='out';
  if(/free1|lift|heal/.test(id))b.st='ok';T0=0;scene=SCENES[id][1](a,b,K);sv={g:null};show()}
+// พื้นทึบในหน้าตรวจท่าเพื่อไม่ให้ต้นไม้หรือหลังคาบังตัวละคร
+M.previewRig=p=>{
+ const w=cv.width,h=cv.height,r=panel.getBoundingClientRect(),a=cv.getBoundingClientRect();
+ const usable=!panel.hidden&&!document.body.classList.contains('devpc')?Math.min(h,Math.max(150,r.top-a.top)):h;
+ const k=Math.min(w/83,usable/90),{id,n,face}=p.rigPose;
+ g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle='#14191c';g.fillRect(0,0,w,h);
+ g.textAlign='center';g.font='16px PX,sans-serif';g.fillStyle='#f6d48f';
+ g.fillText([id==='pop'?'ปอบ':NAMES[id],RIG.actions[n],RIG.faces[face]||'ตามท่า'].join('  ·  '),w/2,usable*.18,w-20);
+ g.translate(w/2,usable*.66);g.scale(k,k);g.translate(-p.x*T,-(p.y+.4)*T);RIG.man(p);g.restore()
+};
+let rigActor=null,rigAction='stand',rigFace;
+function rigDemo(){
+ const id=rigActor??skin;where='game';cur='rig';G.zone=null;
+ const [a,b,k]=setup(),p=id==='pop'?k:a;
+ for(const o of [...G.S,k]){o.bot=false;if(o!==p)put(o,2,2,'out')}
+ G.me=p;G.npc=[];G.dogs=[];put(p,spot.x,spot.y,'ok',0);T0=0;
+ scene=t=>{const n=rigAction,view=['s','f','b','s'][Math.floor(t/1.8)%4];p.face=t%7.2>5.4?Math.PI:0;
+  p.rigPose={id,n,t:(t/1.8)%1,face:rigFace,view}};
+ scene(0);sv={g:null};show();draw()
+}
 const _step=step;
 step=function(dt,input){if(inMatch())return _step(dt,input);
  if(G.zone){dt*=spd;trail(dt);const m=G.me;m.slow-=dt;if(god&&m!==G.K&&m.st!='ok')m.st='ok';
@@ -3009,6 +3115,13 @@ const PAGES={
   head('ทดสอบ');r=grid();if(where=='game'){btn(r,frz==1?'หยุดผี: เปิด':'หยุดผี: ปิด',()=>{frz=frz==1?0:1;draw()},frz==1);btn(r,frz==2?'หยุดผีและเพื่อน: เปิด':'หยุดผีและเพื่อน: ปิด',()=>{frz=frz==2?0:2;draw()},frz==2)}btn(r,showPos?'แสดงพิกัด: เปิด':'แสดงพิกัด: ปิด',()=>{showPos=!showPos;draw()},showPos);
   head('โหมดผู้พัฒนา');r=grid();btn(r,'เริ่มฉากใหม่',world);btn(r,'ออกจากโหมด',quit)},
  pose(){let r=grid();btn(r,'กลับไปคุมตัวละคร',world,!scene);
+  head('ดูข้อต่อ · เลือกตัวละคร');r=grid();
+  for(const id of RIG.cast){const b=btn(r,id==='pop'?'ปอบ':NAMES[id],()=>{rigActor=id;if(id!=='pop')skin=id;rigDemo()},id===(rigActor??skin));b.dataset.actor=id}
+  head('สีหน้า');r=grid();
+  ['ตามท่า',...RIG.faces].forEach((s,i)=>{const f=i?i-1:undefined;const b=btn(r,s,()=>{rigFace=f;rigDemo()},rigFace===f);b.dataset.face=i-1});
+  head('ชุดท่าร่วม');r=grid();
+  for(const [n,label]of Object.entries(RIG.actions)){const b=btn(r,label,()=>{rigAction=n;rigDemo()},cur==='rig'&&rigAction===n);b.dataset.pose=n}
+
   for(const s of['survivor','killer']){head(s=='survivor'?'ท่าฝั่งคนหนี':'ท่าฝั่งผี');r=grid();POSES[s].forEach(([id,t])=>btn(r,t,()=>{where='game';G.zone=null;run(id);draw()},scene&&cur==id));
    // ท่าลงโลงมีเฉพาะในเมรุ จึงพาไปเล่นท่าจริงในโซน
    if(s=='survivor'){btn(r,'ลงโลง (เมรุ)',showcof);btn(r,'ลงโอ่ง (โซน 1)',showjar)}}}};
