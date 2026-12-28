@@ -357,11 +357,14 @@ $('b1').onpointerdown=()=>q=true;$('b2').onpointerdown=()=>r=true;
  const EMOTES=[{e:1,t:'เต้น 1'},{e:2,t:'เต้น 2'},{e:3,t:'เต้น 3'}],NOTE='M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0';
  const cap=document.createElement('span');cap.className='b3c';cap.textContent='ท่าทาง';b.appendChild(cap);
  let hold=null,wheel=null;const play=k=>{dnk=k;dn=k;b.classList.add('dn');setTimeout(()=>b.classList.remove('dn'),180)};
- function openW(){if(wheel)return;const st=b.parentElement||document.body,sr=st.getBoundingClientRect(),r=b.getBoundingClientRect(),cx=r.left+r.width/2-sr.left,cy=r.top+r.height/2-sr.top;
-  wheel=document.createElement('div');wheel.id='emw';st.appendChild(wheel);const n=EMOTES.length,base=Math.atan2(sr.height/2-cy,sr.width/2-cx),R=Math.max(54,r.width/2+32),span=Math.min(Math.PI*1.2,(n-1)*56/R);
+ // ระยะและขนาดวง ปรับได้ในหน้า "จัดปุ่มบนจอ" (เก็บเป็น hud.emw = [ระยะ/100px, 0, ขนาด])
+ const cfgW=()=>{let h=null;try{h=window.__emwCfg&&window.__emwCfg()}catch(_){}return{gap:Math.max(5,Math.min(100,(h?+h[0]:.46)*100)),sz:Math.max(.5,Math.min(2,h?+h[2]:1))}};
+ function openW(pv){if(wheel)return;const st=b.parentElement||document.body,sr=st.getBoundingClientRect(),r=b.getBoundingClientRect(),cx=r.left+r.width/2-sr.left,cy=r.top+r.height/2-sr.top,C=cfgW(),S=Math.round(52*C.sz);
+  wheel=document.createElement('div');wheel.id='emw';if(pv)wheel.className='pv';st.appendChild(wheel);const n=EMOTES.length,base=Math.atan2(sr.height/2-cy,sr.width/2-cx),R=r.width/2+C.gap,span=Math.min(Math.PI*1.2,(n-1)*(S+4)/R);
   EMOTES.forEach((m,i)=>{const a=base+(n>1?(i/(n-1)-.5)*span:0),el=document.createElement('div');el.className='ems';el.dataset.e=m.e;el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(m.ic||NOTE)+'"/></svg><i></i>';el.lastChild.textContent=m.t;
-   el.style.left=(cx+Math.cos(a)*R)+'px';el.style.top=(cy+Math.sin(a)*R)+'px';wheel.appendChild(el)})}
- const slotAt=(x,y)=>{if(!wheel)return null;let best=null,bd=50;for(const el of wheel.children){const q=el.getBoundingClientRect(),d=Math.hypot(q.left+q.width/2-x,q.top+q.height/2-y);if(d<bd){bd=d;best=el}}return best};
+   Object.assign(el.style,{left:(cx+Math.cos(a)*R)+'px',top:(cy+Math.sin(a)*R)+'px',width:S+'px',height:S+'px',margin:(-S/2)+'px 0 0 '+(-S/2)+'px'});el.firstChild.style.width=el.firstChild.style.height=Math.round(20*C.sz)+'px';el.lastChild.style.fontSize=Math.max(9,Math.round(11*C.sz))+'px';wheel.appendChild(el)})}
+ window.__emwPreview=on=>{if(hold)return;if(wheel){wheel.remove();wheel=null}if(on)openW(1)};
+ const slotAt=(x,y)=>{if(!wheel)return null;let best=null,bd=Math.max(50,52*cfgW().sz);for(const el of wheel.children){const q=el.getBoundingClientRect(),d=Math.hypot(q.left+q.width/2-x,q.top+q.height/2-y);if(d<bd){bd=d;best=el}}return best};
  b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}if(hold)clearTimeout(hold.t);hold={id:e.pointerId,x:e.clientX,y:e.clientY,t:setTimeout(openW,230)}};
  b.onpointermove=e=>{if(!hold||e.pointerId!==hold.id)return;if(!wheel&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>12){clearTimeout(hold.t);openW()}if(wheel){const sl=slotAt(e.clientX,e.clientY);for(const el of wheel.children)el.classList.toggle('on',el===sl)}};
  b.onpointerup=b.onpointercancel=e=>{if(!hold||e.pointerId!==hold.id)return;clearTimeout(hold.t);if(wheel){const sl=e.type==='pointerup'&&slotAt(e.clientX,e.clientY);if(sl)play(+sl.dataset.e);wheel.remove();wheel=null}else if(e.type==='pointerup')play(dnk%3+1);hold=null};
@@ -1552,15 +1555,22 @@ const st=document.createElement('style');st.textContent='body.hudedit #act,body.
  '#hudbar{position:fixed;z-index:96;display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px;background:#18191cf2;border:1px solid #3a3d44;border-radius:6px;box-shadow:0 6px 18px #0009}'+
  '#hudbar,#hudbar *{font:12px "Segoe UI","Noto Sans Thai",Tahoma,sans-serif!important;color:#d9dbe0}#hudbar p{flex:1 1 100%;margin:0 2px 2px;color:#8d929b}'+
  '#hudbar button{min-height:30px;padding:3px 9px;background:#2a2c31;border:1px solid #3a3d44;border-radius:4px;cursor:pointer}#hudbar button:hover{background:#33363c}#hudbar button.pr{background:#21385e;border-color:#4a8cff;color:#fff}'+
- '#hudbar input{min-width:0;flex:1 1 120px;padding:5px 8px;background:#121316;border:1px solid #3a3d44;border-radius:4px}#hudbar input[hidden]{display:none}';document.head.appendChild(st);
+ '#hudbar input{min-width:0;flex:1 1 120px;padding:5px 8px;background:#121316;border:1px solid #3a3d44;border-radius:4px}#hudbar input[hidden]{display:none}'+
+ '#hudbar .emr{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:4px 2px;border-top:1px solid #3a3d44;border-bottom:1px solid #3a3d44}#hudbar .emr[hidden]{display:none}#hudbar .emr label{flex:1 1 200px;display:flex;align-items:center;gap:6px}'+
+ '#hudbar .emr input[type=range]{flex:1 1 90px;padding:0;accent-color:#4a8cff;background:none;border:0}#hudbar .emr b{min-width:44px;text-align:right;font-weight:600!important;color:#fff}#emw.pv{z-index:94}';document.head.appendChild(st);
 const vis=()=>IDS.map(([id,t])=>{const el=$(id);if(!el)return null;const r=el.getBoundingClientRect();return r.width&&r.height&&getComputedStyle(el).display!=='none'?{id,t,el,r}:null}).filter(Boolean);
 const msg=t=>{info.textContent=t};
-function hint(){const v=sel&&IDS.find(x=>x[0]===sel);msg((v?'เลือก: '+v[1]+'  ขนาด x'+(cur[sel]?cur[sel][2]:1).toFixed(2):'แตะปุ่มเพื่อเลือก ลากเพื่อย้าย')+'  ·  ลากมุมสีฟ้าหรือหมุนล้อเมาส์เพื่อย่อขยาย  ·  ตำแหน่งของ'+devN())}
+function hint(){const v=sel&&IDS.find(x=>x[0]===sel);if(emRow){emRow.hidden=sel!=='b3';const e=emw();emG.value=Math.round(e[0]*100);emS.value=Math.round(e[2]*100);emGv.textContent=Math.round(e[0]*100)+' px';emSv.textContent='x'+e[2].toFixed(2)}
+ msg((v?'เลือก: '+v[1]+'  ขนาด x'+(cur[sel]?cur[sel][2]:1).toFixed(2)+(sel==='b3'?'  ·  ลากปุ่มย่อยเข้าออกเพื่อปรับระยะวง':''):'แตะปุ่มเพื่อเลือก ลากเพื่อย้าย')+'  ·  ลากมุมสีฟ้าหรือหมุนล้อเมาส์เพื่อย่อขยาย  ·  ตำแหน่งของ'+devN())}
 function B(t,fn,pr){const b=document.createElement('button');b.type='button';b.textContent=t;if(pr)b.className='pr';b.onclick=e=>{e.stopPropagation();fn()};bar.appendChild(b);return b}
 function rec(id){return cur[id]||(cur[id]=[0,0,1])}
+const EMD=[.46,0,1],emw=()=>{const a=cur.emw;return Array.isArray(a)&&a.length===3?a:EMD.slice()},emSet=(g,z)=>{const a=emw().slice();if(g!=null)a[0]=Math.max(.05,Math.min(1,g));if(z!=null)a[2]=Math.max(.5,Math.min(2,z));cur.emw=a;pvK='';hint()};
+let emRow=null,emG,emS,emGv,emSv,pvK='';window.__emwCfg=()=>on?emw():(Array.isArray(saved().emw)?saved().emw:null);
+function emCtl(){emRow=document.createElement('div');emRow.className='emr';emRow.hidden=true;const mk=(t,mn,mx,f)=>{const l=document.createElement('label'),sp=document.createElement('span'),v=document.createElement('b'),r=document.createElement('input');sp.textContent=t;r.type='range';r.min=mn;r.max=mx;r.step=1;r.oninput=()=>f(+r.value);r.onpointerdown=e=>e.stopPropagation();r.onkeydown=e=>e.stopPropagation();l.append(sp,r,v);emRow.appendChild(l);return[r,v]};
+ [emG,emGv]=mk('ระยะวงท่าทาง',5,100,v=>emSet(v/100,null));[emS,emSv]=mk('ขนาดปุ่มย่อย',50,200,v=>emSet(null,v/100));const z=document.createElement('button');z.type='button';z.textContent='คืนค่าวง';z.onclick=e=>{e.stopPropagation();delete cur.emw;pvK='';hint()};emRow.appendChild(z);bar.appendChild(emRow)}
 function scale(k){if(!sel)return msg('เลือกปุ่มก่อน');const a=rec(sel);a[2]=Math.max(.4,Math.min(3,+(a[2]*k).toFixed(3)));applyAll(cur);hint()}
 function put(){const all=cp(ED.hudL());all[dev()]=cp(cur);ED.hudSet(all)}
-function stop(save){if(save){try{put()}catch(e){}}on=false;document.body.classList.remove('hudedit');ov&&ov.remove();bar&&bar.remove();ov=bar=null;applyAll(saved())}
+function stop(save){if(save){try{put()}catch(e){}}on=false;try{window.__emwPreview&&window.__emwPreview(false)}catch(e){}pvK='';document.body.classList.remove('hudedit');ov&&ov.remove();bar&&bar.remove();ov=bar=null;applyAll(saved())}
 async function web(){const pw=(pwIn.value.trim()||(()=>{try{return localStorage.getItem('nee-edpw')||''}catch(e){return''}})());if(!pw){pwIn.hidden=false;pwIn.focus();return msg('ใส่รหัสบันทึกขึ้นเว็บ แล้วกดอีกครั้ง')}
  try{put()}catch(e){return msg('ยังบันทึกไม่ได้ ลองใหม่อีกครั้ง')}const t=Date.now();let r,d={};msg('กำลังบันทึกขึ้นเว็บ...');
  try{r=await fetch('/layout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pw,t,layout:JSON.parse(ED.packed().replace(/^NEE1:/,''))})});d=await r.json().catch(()=>({}))}catch(e){return msg('ต่อเว็บไม่ได้ ลองใหม่อีกครั้ง')}
@@ -1570,13 +1580,14 @@ function pick(x,y){let best=null;for(const v of vis()){const r=v.r;if(x>=r.left-
 function handleAt(x,y){if(!sel)return false;const el=$(sel);if(!el)return false;const r=el.getBoundingClientRect();return Math.abs(x-r.right)<14&&Math.abs(y-r.bottom)<14}
 function start(){if(on)return;if(typeof ED==='undefined'||!ED.hudSet)return;on=true;cur=cp(saved());sel=null;document.body.classList.add('hudedit');
  ov=document.createElement('div');ov.id='hudx';document.body.appendChild(ov);bar=document.createElement('div');bar.id='hudbar';document.body.appendChild(bar);
- info=document.createElement('p');bar.appendChild(info);B('เล็กลง',()=>scale(1/1.1));B('ใหญ่ขึ้น',()=>scale(1.1));B('คืนค่าปุ่มนี้',()=>{if(sel){delete cur[sel];applyAll(cur);hint()}});B('คืนค่าทั้งหมด',()=>{cur={};applyAll(cur);hint()});
+ info=document.createElement('p');bar.appendChild(info);emCtl();B('เล็กลง',()=>scale(1/1.1));B('ใหญ่ขึ้น',()=>scale(1.1));B('คืนค่าปุ่มนี้',()=>{if(sel){delete cur[sel];if(sel==='b3')delete cur.emw;pvK='';applyAll(cur);hint()}});B('คืนค่าทั้งหมด',()=>{cur={};pvK='';applyAll(cur);hint()});
  pwIn=document.createElement('input');pwIn.type='password';pwIn.placeholder='รหัสบันทึกขึ้นเว็บ';pwIn.hidden=true;pwIn.onkeydown=e=>e.stopPropagation();bar.appendChild(pwIn);
  B('ยกเลิก',()=>stop(false));B('บันทึกขึ้นเว็บ',web);B('เสร็จ',()=>stop(true),true);
  ov.onpointerdown=e=>{e.preventDefault();e.stopPropagation();ov.setPointerCapture&&ov.setPointerCapture(e.pointerId);
   if(handleAt(e.clientX,e.clientY)){const el=$(sel),r=el.getBoundingClientRect(),cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2;drag={rs:1,cx,cy,d0:Math.max(8,Math.hypot(e.clientX-cx,e.clientY-cy)),s0:rec(sel)[2]};return}
+  if(sel==='b3'){const w=document.getElementById('emw');if(w)for(const q of w.children){const k=q.getBoundingClientRect();if(e.clientX>=k.left-4&&e.clientX<=k.right+4&&e.clientY>=k.top-4&&e.clientY<=k.bottom+4){const r=$('b3').getBoundingClientRect();drag={em:1,cx:(r.left+r.right)/2,cy:(r.top+r.bottom)/2,hr:r.width/2};return}}}
   const v=pick(e.clientX,e.clientY);sel=v?v.id:null;hint();if(v){const a=rec(v.id);drag={x:e.clientX,y:e.clientY,a0:a.slice()}}};
- ov.onpointermove=e=>{if(!drag)return;const a=rec(sel),r=sr();if(drag.rs){a[2]=Math.max(.4,Math.min(3,+(drag.s0*Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)/drag.d0).toFixed(3)))}
+ ov.onpointermove=e=>{if(!drag)return;if(drag.em){emSet((Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)-drag.hr)/100,null);return}const a=rec(sel),r=sr();if(drag.rs){a[2]=Math.max(.4,Math.min(3,+(drag.s0*Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)/drag.d0).toFixed(3)))}
   else{a[0]=Math.max(-1,Math.min(1,drag.a0[0]+(e.clientX-drag.x)/r.width));a[1]=Math.max(-1,Math.min(1,drag.a0[1]+(e.clientY-drag.y)/r.height))}applyAll(cur);hint()};
  ov.onpointerup=ov.onpointercancel=()=>{drag=null};
  ov.addEventListener('wheel',e=>{e.preventDefault();if(!sel){const v=pick(e.clientX,e.clientY);if(v)sel=v.id}if(sel)scale(Math.exp(-Math.max(-200,Math.min(200,e.deltaY))*.0015))},{passive:false});
@@ -1584,6 +1595,7 @@ function start(){if(on)return;if(typeof ED==='undefined'||!ED.hudSet)return;on=t
   const seen=new Set();for(const v of vis()){seen.add(v.id);let b=boxes[v.id];if(!b||!b.isConnected){b=boxes[v.id]=document.createElement('div');b.className='bx';const i=document.createElement('i');i.textContent=v.t;b.appendChild(i);ov.appendChild(b)}
    Object.assign(b.style,{left:v.r.left-3+'px',top:v.r.top-3+'px',width:v.r.width+6+'px',height:v.r.height+6+'px',display:''});b.classList.toggle('on',v.id===sel)}
   for(const id in boxes)if(!seen.has(id)&&boxes[id])boxes[id].style.display='none';
+  {const q=sel==='b3'&&$('b3'),k=q?(()=>{const r=q.getBoundingClientRect();return r.left.toFixed(0)+','+r.top.toFixed(0)+','+r.width.toFixed(0)+','+emw().join(',')})():'';if(k!==pvK){pvK=k;try{window.__emwPreview&&window.__emwPreview(!!k)}catch(e){}}}
   let h=ov.querySelector('.hd');if(sel&&$(sel)){if(!h){h=document.createElement('div');h.className='hd';ov.appendChild(h)}const q=$(sel).getBoundingClientRect();h.style.display='';h.style.left=q.right-8+'px';h.style.top=q.bottom-8+'px'}else if(h)h.style.display='none'})()}
 addEventListener('keydown',e=>{if(!on)return;const t=e.target;if(t&&/INPUT|TEXTAREA/.test(t.tagName))return;let ok=true;const k=e.code,a=sel&&rec(sel),r=sr(),st=(e.shiftKey?10:1)/r.width,sv=(e.shiftKey?10:1)/r.height;
  if(k==='Escape')stop(false);else if(k==='Enter')stop(true);else if(a&&k==='ArrowLeft')a[0]-=st;else if(a&&k==='ArrowRight')a[0]+=st;else if(a&&k==='ArrowUp')a[1]-=sv;else if(a&&k==='ArrowDown')a[1]+=sv;else if(k==='BracketLeft')scale(1/1.1);else if(k==='BracketRight')scale(1.1);else ok=false;
