@@ -255,6 +255,7 @@ function killerAct(){const K=G.K;if(K.cd>0||K.stun>0||K.dis)return;
  if(!v&&nearJar(K))return check(nearJar(K));
  if(v){v.prog=0;if(v.st=='ok'){v.st='hurt';v.boost=2}else{v.st='down';v.t=90}K.cd=2}else K.cd=1}
 const nearJar=p=>p.in?null:G.jars.find(j=>D(p,j)<(j.r||1.3)),taken=j=>G.S.some(o=>o.jar==j);
+const WELL_SECONDS=10,hideSeconds=name=>name==='บ่อน้ำ'?WELL_SECONDS:20;
 function hide(s,j){const K=G.K;if(j.cd>0||taken(j)||!up(s)||s.in||s.jo)return;s.ex=s.x;s.ey=s.y;if(D(K,j)<10&&sees(K,j.x|0,j.y|0))K.know=j;s.jar=j;s.jt=0;s.x=j.x;s.y=j.y}
 function leave(s,forced){const j=s.jar;j.cd=8;s.jar=null;if(j.hay)s.emo=[['ตู้ไม้','ส้วมเก่า'].includes(j.name)?'door':'hayout',Math.random()];
  const[x,y]=j.hay?[s.ex??j.x,s.ey??j.y+2]:M.free(j.x+.73,j.y-.85)?[j.x+.73,j.y-.85]:[s.ex??j.x,s.ey??j.y+1];s.x=x;s.y=y;s.pray=null;
@@ -355,7 +356,7 @@ function step(dt,input){if(G.over)return;const{S,K,me}=G;trail(dt);G.done=()=>G.
  for(const n of G.npc){if(!K.dis&&D(n,K)<6){const gx=n.x+(n.x-K.x)|0,gy=n.y+(n.y-K.y)|0;if(M.map[gy]?.[gx]&&!'#Chwx'.includes(M.map[gy][gx])){go(n,{x:gx+.5,y:gy+.5},dt*.85);continue}}
   if(!n.goal||D(n,n.goal)<.6||(n.t-=dt)<0){n.goal={x:n.x+(Math.random()*12-6)|0,y:n.y+(Math.random()*12-6)|0};n.t=6;if(!M.map[n.goal.y]?.[n.goal.x]||'#Chwx'.includes(M.map[n.goal.y][n.goal.x]))n.goal=null}if(n.goal)go(n,{x:n.goal.x+.5,y:n.goal.y+.5},dt*.35)}
  for(const j of G.jars){j.cd-=dt;j.chk-=dt}
- for(const s of S)if(s.jar){s.jt+=dt;if(s.jt>20&&(s.jar.hay||s.bot)||!up(s))leave(s,!up(s))}
+ for(const s of S)if(s.jar){s.jt+=dt;if(s.jt+1e-8>=hideSeconds(s.jar.name)&&(s.jar.hay||s.bot)||!up(s))leave(s,!up(s))}
  if(K.check){if(K.stun>0)K.check=null;else if((K.check.t-=dt)<=0){const s=S.find(o=>o.jar==K.check.j);K.check=null;K.cd=2;
   if(s){leave(s,1);if(s.st=='ok'){s.st='hurt';s.boost=2}else{s.st='down';s.t=90}}}}
  control(me,input,dt);if(G.humans)for(const h of G.humans){h.p.working=null;control(h.p,h.input,dt);h.input.q=h.input.r=h.input.z=false;h.input.e=0}
@@ -1527,8 +1528,8 @@ function frame(now){if(now-last<10){requestAnimationFrame(frame);return}if(typeo
   if(j)info=j[0]+(j[0]=='จุดธูป'?` ${j[1].p*100|0}%`:j[0]=='เปิดประตู'?` ${j[1].p*100|0}%`:j[0]!='หนีออก'?` ${me.prog/j[2]*100|0}%`:'');
   if(me===K)info=G.carry?'พาไปเสาอาคม แล้วกดปุ่ม':'กดปุ่มเพื่อตี หรือแบกคนที่ล้ม';
   const hideJ=me!==K&&up(me)&&!j&&nearJar(me);
-  const jq=me.jar||hideJ||{},jn=jq.hay?jq.name||'กองฟาง':'โอ่ง';if(me.jar)info=me.jar.hay?`กลั้นหายใจได้อีก ${20-me.jt|0} วินาที`:'ซ่อนอยู่ในโอ่ง กดปุ่มออกเมื่อพร้อม';else if(hideJ)info=hideJ.cd>0?jn+'ยังใช้ไม่ได้':'กดปุ่มเพื่อซ่อนใน'+jn;
-  if(me.cof&&me.cof.hold>0)info=`ซ่อนในโลง กลั้นหายใจได้อีก ${Math.ceil(20-me.cof.hold)} วินาที`;if(me.well)info=`เกาะขอบบ่ออยู่ในน้ำได้อีก ${Math.ceil(10-me.well.t)} วินาที`;const zm=M.zmsg();if(zm)info+=(info?'  ':'')+zm;
+  const jq=me.jar||hideJ||{},jn=jq.hay?jq.name||'กองฟาง':'โอ่ง';if(me.jar)info=me.jar.hay?`กลั้นหายใจได้อีก ${Math.max(0,Math.ceil(hideSeconds(me.jar.name)-me.jt))} วินาที`:'ซ่อนอยู่ในโอ่ง กดปุ่มออกเมื่อพร้อม';else if(hideJ)info=hideJ.cd>0?jn+'ยังใช้ไม่ได้':'กดปุ่มเพื่อซ่อนใน'+jn;
+  if(me.cof&&me.cof.hold>0)info=`ซ่อนในโลง กลั้นหายใจได้อีก ${Math.ceil(20-me.cof.hold)} วินาที`;if(me.well)info=`เกาะขอบบ่ออยู่ในน้ำได้อีก ${Math.ceil(WELL_SECONDS-me.well.t)} วินาที`;const zm=M.zmsg();if(zm)info+=(info?'  ':'')+zm;
   const cd=(n,t)=>n>0?''+Math.ceil(n):t;
   const nk=me===K&&K.kind;skin('act',nk?(G.carry?'n3':'n0'):me!==K?(me.jar||hideJ?'hide':'use'):G.carry?'p4':S.some(s=>s.st=='down'&&D(K,s)<1.3)?'p3':'p0',me!==K?(me.jar?'ออก':hideJ?(hideJ.cd>0?'ซ่อน '+Math.ceil(hideJ.cd):'ซ่อน'):'ทำ'):!G.carry&&nearJar(K)&&!S.some(s=>!s.jar&&s.st!='dead'&&s.st!='out'&&D(K,s)<1.3)?'เปิดโอ่ง':G.carry?'ขังเสา':S.some(s=>s.st=='down'&&D(K,s)<1.3)?'แบก':'ตี');skin('b1',nk?'n1':me===K?'p1':8,me===K?(nk?cd(K.skill,'ยื่นแขน'):K.dis?'คืนร่าง':cd(K.skill,'สิงร่าง')):cd(me.rice,'ข้าวสาร'));$('b2').hidden=me!==K;skin('b2',nk?'n2':'p2',cd(K.sc,'ดมกลิ่น'));
   $('hud').textContent=`ศาล ${G.done()}/${M.need()}  เวลา ${Math.ceil(G.gate>=1?Math.min(G.end,G.time):G.time)} วินาที\n${info}${bark?'  หมาเห่า!':''}`}
@@ -2044,14 +2045,14 @@ function zpass(p,dx,dy,l){for(const n in ZS){const s=ZS[n],dot=(dx*s.u[0]+dy*s.u
 // ปุ่มประตู
 const WELF=new Image();WELF.src= __A[487] ;
 // ---- บ่อน้ำ ----
-const WEL={at:[25.55,13.9],in:[25.55,13.6],max:10,cd:8000,until:0,who:null,splash:0};
+const WEL={at:[25.55,13.9],in:[25.55,13.6],max:WELL_SECONDS,cd:8000,until:0,who:null,splash:0};
 const welOcc=()=>[G.K,...G.S].find(p=>p&&p.well);
 function welEnter(m){m.well={t:0,x:m.x,y:m.y};[m.x,m.y]=WEL.in;m.lx=m.x;m.ly=m.y;m.pray=null;hiss(700,.35,.4)}
 function welLeave(m){const w=m.well;if(!w)return;m.x=w.x;m.y=w.y;m.lx=m.x;m.ly=m.y;m.tx=m.ty=null;m.well=null;WEL.until=performance.now()+WEL.cd;hiss(500,.4,.45)}
 // หาแถวบนสุดที่มีผมจริง (ภาพมีขอบว่างด้านบน)
 const WELTOP={};function welTop(n,q,img){if(WELTOP[n]!=null)return WELTOP[n];const c=document.createElement('canvas');c.width=q[2];c.height=q[3];const x=c.getContext('2d');x.drawImage(img,q[0],q[1],q[2],q[3],0,0,q[2],q[3]);const d=x.getImageData(0,0,c.width,c.height).data;let y=0;
  for(;y<c.height;y++){let k=0;for(let i=0;i<c.width;i++)if(d[(y*c.width+i)*4+3]>128)k++;if(k>2)break}return WELTOP[n]=y<c.height?y:0}
-function welStep(m,dt){if((m.well.t+=dt)>=WEL.max||!['ok','hurt'].includes(m.st))welLeave(m)}
+function welStep(m,dt){if((m.well.t+=dt)+1e-8>=WEL.max||!['ok','hurt'].includes(m.st))welLeave(m)}
 // วาดทับภาพบ่อ พิกัดเป็นพิกเซลของภาพบ่อ
 // นับถอยหลังบนหัว เห็นเฉพาะคนที่ซ่อนเอง (ผีไม่เห็น)
 function welCount(o){if(o!==G.me||!o.well)return;const n=Math.max(1,Math.ceil(WEL.max-o.well.t)),s='จะขึ้นจากน้ำในอีก '+n;g.font='10px PX,sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(s,49,76);g.fillStyle=n<=3?'#ff5a4a':'#ffe08a';g.fillText(s,49,76)}
@@ -2385,7 +2386,7 @@ function zbody(me,others,main){const k=T/48;g.imageSmoothingEnabled=true;
  g.imageSmoothingEnabled=false}
 M.zdraw=(me,list)=>{zbody(me,list,true);M.shrGlow();M.shrArt();RIG.dives();RIG.hides([G.K,...G.S])};
 function zhud(me){const inB=zcut(me)&&ZD[me.in];g.setTransform(1,0,0,1,0,0);
- $('hud').textContent=M.zname(me)+(inB?({monk:'  ในกุฏิ',ubosot:'  ในอุโบสถ',crema:'  ในเมรุ'})[me.in]:'')+(me.slow>0?`  ผีชะงัก ${Math.ceil(me.slow)}`:'')+(ZMSG.t>0?'  '+ZMSG.s:'')+(zjob(me)&&me.prog>0?`  ${zjob(me).label} ${me.prog/zjob(me).need*100|0}%`:'')+(ZSH.p>0&&!ZSH.lit?`  ธูปศาล ${ZSH.p*100|0}%`:'')+(me!==G.K&&me.st=='down'?'  ล้ม':'')+(cofHidden(me)?`  ซ่อนในโลง กลั้นหายใจได้อีก ${Math.ceil(20-me.cof.hold)} วินาที`:'')+(me.well?`  อยู่ในน้ำได้อีก ${Math.ceil(WEL.max-me.well.t)} วินาที`:'')+(me.hid?`  ซ่อนใน${jname(me.hid.j)} กลั้นหายใจได้อีก ${Math.ceil(20-me.hid.t)} วินาที`:'')+(me.pray!=null?`  ไหว้พระ${me.st=='hurt'?'รักษาตัว':''} ${me.pray/PRAY_T*100|0}%`:me.st=='hurt'&&me!==G.K?'  บาดเจ็บ':'');}
+ $('hud').textContent=M.zname(me)+(inB?({monk:'  ในกุฏิ',ubosot:'  ในอุโบสถ',crema:'  ในเมรุ'})[me.in]:'')+(me.slow>0?`  ผีชะงัก ${Math.ceil(me.slow)}`:'')+(ZMSG.t>0?'  '+ZMSG.s:'')+(zjob(me)&&me.prog>0?`  ${zjob(me).label} ${me.prog/zjob(me).need*100|0}%`:'')+(ZSH.p>0&&!ZSH.lit?`  ธูปศาล ${ZSH.p*100|0}%`:'')+(me!==G.K&&me.st=='down'?'  ล้ม':'')+(cofHidden(me)?`  ซ่อนในโลง กลั้นหายใจได้อีก ${Math.ceil(20-me.cof.hold)} วินาที`:'')+(me.well?`  อยู่ในน้ำได้อีก ${Math.ceil(WEL.max-me.well.t)} วินาที`:'')+(me.hid?`  ซ่อนใน${jname(me.hid.j)} กลั้นหายใจได้อีก ${Math.ceil(hideSeconds(jname(me.hid.j))-me.hid.t)} วินาที`:'')+(me.pray!=null?`  ไหว้พระ${me.st=='hurt'?'รักษาตัว':''} ${me.pray/PRAY_T*100|0}%`:me.st=='hurt'&&me!==G.K?'  บาดเจ็บ':'');}
 // ไหว้พระรักษาตัวเอง: จุดธูปเทียน กราบ 3 ครั้ง แล้วพนมมือไว้ (พิกัดจากภาพต้นแบบกว้าง 1932)
 const PRAY_T=16; // เพื่อนรักษา 12 วินาที ไหว้พระเอง 16 วินาที
 const ZPRAY=(()=>{const P=p=>p.map((v,i)=>v*45/1932+(i?ZY:ZX)),A=(spot,face,candle,incense)=>({spot:P(spot),face:P(face),candle:candle.map(P),incense:incense.map(P),lit:0});
@@ -2681,7 +2682,7 @@ step=function(dt,input){if(!G.gm)return _step(dt,input);
   zworld(m,dt);
   if(m.well){welStep(m,dt);return}
   if(m.cof){cofStep(m,dt);return}
-  if(m.hid){const h=m.hid;if(h.a!=null)h.a+=dt;if(h.out!=null){if((h.out+=dt)>=JOUT)zunhide(m)}else if((h.t+=dt)>20)jleave(m);return}
+  if(m.hid){const h=m.hid;if(h.a!=null)h.a+=dt;if(h.out!=null){if((h.out+=dt)>=JOUT)zunhide(m)}else if((h.t+=dt)+1e-8>=hideSeconds(jname(h.j)))jleave(m);return}
   if(zhelp(m,dt,input.dx||input.dy)){m.pray=null;return}if(zpray(m,dt,input.dx||input.dy))return;if(input.dx||input.dy){m.face=Math.atan2(input.dy,input.dx);zmove(m,input.dx,input.dy,dt)}return}
  if(!scene){_step(dt*spd,input);G.time=600;const m=G.me;if(m!==G.K&&(m.st=='out'||m.st=='dead'||god&&m.st!='ok'))m.st='ok';if(god&&m===G.K)m.stun=0;return}
  G.done=()=>G.shr.filter(h=>h.p>=1).length;trail(dt);T0+=dt;const K=G.K;
