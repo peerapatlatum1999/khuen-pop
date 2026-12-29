@@ -4325,3 +4325,11 @@ html.ms-snd #opt #ovolbtn:active,html.ms-snd #pause #sndbtn:active,html.ms-cfg #
   for(const[name,k]of want){const a=(window.__UPL||[]).filter(a=>a.name===name&&a.imgs?.length).sort((a,b)=>b.t-a.t)[0];if(!a)continue;
    const im=new Image();im.onload=()=>{const r=document.documentElement;r.style.setProperty('--ms-'+k,'url("'+im.src+'")');r.style.setProperty('--ms-'+k+'-ar',im.naturalWidth+'/'+im.naturalHeight);r.classList.add('ms-'+k)};im.src=a.imgs[0]}})()})();
 </script>
+<style>/* กากบาทไม้เปื้อนเลือดแทนปุ่มปิดของหน้าตั้งค่า (ใช้ทั้งหน้าหลักและหัวข้อย่อย) */
+html.mx #opt #oclose{top:calc(10px + env(safe-area-inset-top,0px))!important;right:10px!important;width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;font-size:0!important;color:transparent!important;background:var(--mx) center/contain no-repeat!important;filter:drop-shadow(0 3px 4px #000) drop-shadow(0 0 6px #000c)!important}
+html.mx #opt #oclose:active{transform:scale(.88) rotate(8deg);filter:drop-shadow(0 0 8px #ff3b2b)!important}
+</style><script>// กากบาทปิดจากคลังภาพ: ใช้ภาพล่าสุดชื่อ ไอคอนปิด ถ้ายังโหลดไม่เสร็จใช้กากบาทเดิมไปก่อน
+(()=>{(function wait(){if(!window.__UPLR)return setTimeout(wait,80);
+ const a=(window.__UPL||[]).filter(a=>a.name==='ไอคอนปิด'&&a.imgs?.length).sort((a,b)=>b.t-a.t)[0];if(!a)return;
+ const im=new Image();im.onload=()=>{const r=document.documentElement;r.style.setProperty('--mx','url("'+im.src+'")');r.classList.add('mx')};im.src=a.imgs[0]})()})();
+</script>
