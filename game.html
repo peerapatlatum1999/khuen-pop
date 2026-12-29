@@ -4337,6 +4337,7 @@ html.mx #opt #oclose:active{transform:scale(.88) rotate(8deg);filter:drop-shadow
 html.sv #opt:has(#ovol.cur){background:var(--sv-menubg,#050b0c) center top/cover no-repeat #05080c!important}
 html.sv :is(#opt,#pause) .volbox{width:min(350px,92vw)!important;box-sizing:border-box;padding:44px 34px 38px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--sv-panel) center/100% 100% no-repeat!important;display:flex!important;flex-direction:column;align-items:center;gap:6px;color:#f3dfb8;filter:drop-shadow(0 8px 14px #000)}
 html.sv :is(#opt,#pause) .volbox[hidden]{display:none!important}
+html.sv :is(#opt,#pause) .volbox{height:auto!important;max-height:none!important;overflow:visible!important}html.sv :is(#opt,#pause) .volbox>*{flex:none!important}
 html.sv :is(#opt,#pause) .volbox button.mt{width:min(190px,52vw)!important;max-width:none!important;height:calc(min(190px,52vw)*.552)!important;margin:0 auto 2px!important;padding:0!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;font-size:0!important;color:transparent!important;text-shadow:none!important;background:var(--sv-on) center/contain no-repeat!important}
 html.sv :is(#opt,#pause) .volbox button.mt.off{background-image:var(--sv-off)!important}
 html.sv :is(#opt,#pause) .volbox button.mt:active{transform:scale(.95)}
