@@ -4300,3 +4300,15 @@ new MutationObserver(()=>{if(!due){due=true;queueMicrotask(run)}}).observe(docum
 .resultRow b{font-size:13px;color:#ff977e;text-align:right}.resultRow.safe b{color:#a6d798}
 .resultBack{margin-top:14px;font-size:13px}
 </style>
+<style>/* ไอคอนหน้าแรก: ตั้งค่า (เฟืองไม้หน้ายักษ์) และวิธีเล่น (นาคขดเป็นเครื่องหมายคำถาม) จากคลังภาพ หมวดของใช้ */
+html.hig body:has(#menu:not([hidden])[data-s=home]) #gear,html.hih body:has(#menu:not([hidden])[data-s=home]) #quickGuide{width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;font-size:0!important;color:transparent!important;filter:drop-shadow(0 3px 4px #000) drop-shadow(0 0 6px #000c)!important}
+html.hig body:has(#menu:not([hidden])[data-s=home]) #gear{background:var(--hig) center/contain no-repeat!important}
+html.hig body:has(#menu:not([hidden])[data-s=home]) #gear>*{display:none!important}
+html.hih body:has(#menu:not([hidden])[data-s=home]) #quickGuide{background:var(--hih) center/contain no-repeat!important;top:calc(8px + env(safe-area-inset-top,0px))!important;right:58px!important}
+html.hih body:has(#menu:not([hidden])[data-s=home]) #quickGuide:active{transform:scale(.9)}
+</style><script>// ไอคอนหน้าแรกจากคลังภาพ: ใช้ภาพล่าสุดที่ชื่อตรงกัน ถ้ายังโหลดไม่เสร็จใช้ปุ่มเดิมไปก่อน
+(()=>{const want=[['ไอคอนตั้งค่า หน้าแรก','hig'],['ไอคอนวิธีเล่น หน้าแรก','hih']];
+ (function wait(){if(!window.__UPLR)return setTimeout(wait,80);
+  for(const[name,cls]of want){const a=(window.__UPL||[]).filter(a=>a.name===name&&a.imgs?.length).sort((a,b)=>b.t-a.t)[0];if(!a)continue;
+   const im=new Image();im.onload=()=>{const r=document.documentElement;r.style.setProperty('--'+cls,'url("'+im.src+'")');r.classList.add(cls)};im.src=a.imgs[0]}})()})();
+</script>
