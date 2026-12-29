@@ -1,23 +1,7 @@
 // เซิร์ฟเวอร์ "หนีอย่างไทย": ส่งตัวเกมให้ผู้เล่น และส่งต่อข้อมูลระหว่างคนในห้อง
 const http=require('http'),fs=require('fs'),zlib=require('zlib'),crypto=require('crypto'),{Server}=require('socket.io');
 const {playerSource}=require('./player-build');
-// Reuse the original recordings without downloading the retired image sheets.
-// Publish every immutable response at its own content hash, on both routes.
-const files=new Map();
-function bundle(name,b){files.set('/'+name,{b,gz:zlib.gzipSync(b,{level:6})})}
-const sound=[];
-for(const file of ['a-415a84ad.js','a-344555eb.js','a-1ec60d1e.js']){
- const code=fs.readFileSync(__dirname+'/'+file,'utf8');
- for(const [line] of code.matchAll(/__A\[(?:34[89]|35[0-6]|59[01])\]="[A-Za-z0-9+/=]+";/g))sound.push(line)
-}
-if(sound.length!==11)throw Error('Missing audio');
-const audioBytes=Buffer.from('window.__A=window.__A||[];\n'+sound.join('\n'));
-const soundName='a-'+crypto.createHash('sha256').update(audioBytes).digest('hex').slice(0,12)+'.js';
-bundle(soundName,audioBytes);
-const source=fs.readFileSync(__dirname+'/game.html','utf8').replace('<!-- sound -->','<script src="'+soundName+'"></script>');
-for(const [,file] of source.matchAll(/<script src="(a-[a-f0-9]+\.js)"/g)){
- if(!files.has('/'+file))bundle(file,fs.readFileSync(__dirname+'/art/'+file))
-}
+const source=fs.readFileSync(__dirname+'/game.html','utf8');
 function makePage(body){
  const page=Buffer.from('<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><script src="/socket.io/socket.io.js"></script><style>html,body{margin:0;background:#000}</style></head><body>'+body+'</body></html>');
 const gz=zlib.gzipSync(page,{level:9}),tag='"'+crypto.createHash('sha1').update(page).digest('hex')+'"';
@@ -25,6 +9,8 @@ const gz=zlib.gzipSync(page,{level:9}),tag='"'+crypto.createHash('sha1').update(
 }
 const owner=makePage(source);
 const player=makePage(playerSource(source));
+// ไฟล์รูป/เสียงที่แยกออกมา (a-xxxx.js) ชื่อเปลี่ยนตามเนื้อหา จึงให้เบราว์เซอร์จำไว้ได้ยาว
+const files=new Map(fs.readdirSync(__dirname).filter(f=>/^a-\w+\.js$/.test(f)).map(f=>{const b=fs.readFileSync(__dirname+'/'+f);return['/'+f,{b,gz:zlib.gzipSync(b,{level:9})}]}));
 // ---- ฉากจากโหมดจัดฉาก: เก็บเป็น layout.json ใน GitHub (ดิสก์ Render ฟรีหายทุกครั้งที่รีสตาร์ต) ----
 // ตั้งใน Render > Environment: EDIT_PASSWORD (รหัสบันทึก) และ GITHUB_TOKEN (สิทธิ์ Contents อ่านเขียน เฉพาะ repo นี้)
 const REPO=process.env.GITHUB_REPO||'peerapatlatum1999/khuen-pop',BRANCH=process.env.GITHUB_BRANCH||'main',LFILE='layout.json';
