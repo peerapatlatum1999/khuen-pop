@@ -4312,3 +4312,16 @@ html.hih body:has(#menu:not([hidden])[data-s=home]) #quickGuide:active{transform
   for(const[name,cls]of want){const a=(window.__UPL||[]).filter(a=>a.name===name&&a.imgs?.length).sort((a,b)=>b.t-a.t)[0];if(!a)continue;
    const im=new Image();im.onload=()=>{const r=document.documentElement;r.style.setProperty('--'+cls,'url("'+im.src+'")');r.classList.add(cls)};im.src=a.imgs[0]}})()})();
 </script>
+<style>/* ป้ายไม้เปื้อนเลือดแทนปุ่มในหน้าตั้งค่าและหยุดพัก (ตัวหนังสืออยู่ในภาพแล้ว) */
+html.ms-snd #opt #ovolbtn,html.ms-snd #pause #sndbtn,html.ms-cfg #opt #oconfigbtn,html.ms-cfg #pause #pconfigbtn,html.ms-how #opt #ohow/*@owner*/,html.ms-dev #opt #devbtn/*@end-owner*/{width:min(280px,76vw,38vh)!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0 auto!important;padding:0!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;font-size:0!important;line-height:0!important;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 4px 6px #000)!important;flex:none!important}
+html.ms-snd #opt #ovolbtn,html.ms-snd #pause #sndbtn{aspect-ratio:var(--ms-snd-ar)!important;background:var(--ms-snd) center/contain no-repeat!important}
+html.ms-cfg #opt #oconfigbtn,html.ms-cfg #pause #pconfigbtn{aspect-ratio:var(--ms-cfg-ar)!important;background:var(--ms-cfg) center/contain no-repeat!important}
+html.ms-how #opt #ohow{aspect-ratio:var(--ms-how-ar)!important;background:var(--ms-how) center/contain no-repeat!important}
+/*@owner*/html.ms-dev #opt #devbtn{aspect-ratio:var(--ms-dev-ar)!important;background:var(--ms-dev) center/contain no-repeat!important}/*@end-owner*/
+html.ms-snd #opt #ovolbtn:active,html.ms-snd #pause #sndbtn:active,html.ms-cfg #opt #oconfigbtn:active,html.ms-cfg #pause #pconfigbtn:active,html.ms-how #opt #ohow:active/*@owner*/,html.ms-dev #opt #devbtn:active/*@end-owner*/{transform:scale(.95);filter:drop-shadow(0 2px 3px #000) brightness(1.15)!important}
+</style><script>// ป้ายเมนูจากคลังภาพ: ใช้ภาพล่าสุดที่ชื่อตรงกัน ถ้ายังโหลดไม่เสร็จใช้ปุ่มเดิมไปก่อน
+(()=>{const want=[['ป้ายเมนู เสียง','snd'],['ป้ายเมนู จอและปุ่ม','cfg'],['ป้ายเมนู วิธีเล่น','how']/*@owner*/,['ป้ายเมนู โหมดผู้พัฒนา','dev']/*@end-owner*/];
+ (function wait(){if(!window.__UPLR)return setTimeout(wait,80);
+  for(const[name,k]of want){const a=(window.__UPL||[]).filter(a=>a.name===name&&a.imgs?.length).sort((a,b)=>b.t-a.t)[0];if(!a)continue;
+   const im=new Image();im.onload=()=>{const r=document.documentElement;r.style.setProperty('--ms-'+k,'url("'+im.src+'")');r.style.setProperty('--ms-'+k+'-ar',im.naturalWidth+'/'+im.naturalHeight);r.classList.add('ms-'+k)};im.src=a.imgs[0]}})()})();
+</script>
