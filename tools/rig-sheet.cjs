@@ -10,37 +10,33 @@ const rows=views.map(v=>parts.map(p=>v+'_'+p)).concat(views.slice(0,2).map(v=>Ar
 const parse=s=>JSON.parse(s.replace(/__A\[(\d+)\]/g,'$1'));
 function source(){
   const html=read('game.html'), files=fs.readdirSync(repo).filter(f=>/^a-\w+\.js$/.test(f));
-  const sets=parse(html.match(/const PARTSX=({.*?});/)[1]);
-  sets.template=parse(html.match(/const PARTS=({.*?});/)[1]);
-  const wanted=new Set([2,...['template',...ids.slice(0,-1)].flatMap(id=>Object.values(sets[id]))]);
+  // Only the template defines the import contract. Export the live wardrobe
+  // directly, including Pop, independent of the packed drawing coordinates.
+  const template=parse(html.match(/const PARTS=({.*?});/)[1]);
+  const wanted=new Set(Object.values(template));
   const images=new Map();
   for(const file of files){
     for(const [,i,b] of read(file).matchAll(/__A\[(\d+)\]\s*=\s*"data:image\/\w+;base64,([A-Za-z0-9+/=]+)"/g)){
       if(wanted.has(+i))images.set(+i,Buffer.from(b,'base64'));
     }
   }
-  const atlas=JSON.parse(html.match(/const R4=({.*?}),IMG4/)[1]);
-  // Match the live fallback crops, including the different attack frames used for faces.
-  const cuts=JSON.parse(html.match(/const popCut=({[\s\S]*?});/)[1].replace(/(\w+):/g,'"$1":'));
+  const wardrobe=new Map();
+  for(const file of fs.readdirSync(path.join(repo,'assets')).filter(n=>n.endsWith('.json'))){
+    const a=JSON.parse(read('assets/'+file));
+    const id=/^rig-(1|2|4|5|7|pop)-sheet$/.exec(a.name)?.[1];
+    if(id&&a.imgs?.length===37&&(!wardrobe.has(id)||a.t>wardrobe.get(id).t))wardrobe.set(id,a);
+  }
   const pivots=Object.fromEntries([...html.match(/const P=\{head:.*?\};/)[0].matchAll(/(\w+):\[([^\]]+)\]/g)]
     .map(([,key,val])=>[key,val.split(',').map(Number).slice(2)]));
-  function crop(key){
-    const [v,p]=key.split('_'),side=v==='s',row=side?2:0;
-    const [a,b,w,h]=cuts[v][p.startsWith('face')?'head':p];
-    const face=p.startsWith('face')&&[null,[row,1,side?26:24],[row,2,side?30:27],[3,1,44],[3,3,44],[row,3,side?30:27],[3,0,40],[3,2,46]][+p.at(-1)];
-    const [r,i,x]=face||[views.indexOf(v)===1?2:v==='b'?1:0,0,a];
-    const [left,top]=atlas['k'+r+'_'+i];
-    return {left:left+x,top:top+b,width:w,height:h};
-  }
-  return {sets,images,crop,pivots};
+  return {template,images,wardrobe,pivots};
 }
 async function refs(dir){
-  const {sets,images,crop,pivots}=source();
+  const {template,images,wardrobe,pivots}=source();
   const target={};
   for(const key of rows.flat()){
     const [v,p]=key.split('_'),kind=p.startsWith('face')?'head':p;
     const [px,py]=pivots[kind];
-    const {data,info:{width:w,height:h}}=await sharp(images.get(sets.template[key])).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    const {data,info:{width:w,height:h}}=await sharp(images.get(template[key])).ensureAlpha().raw().toBuffer({resolveWithObject:true});
     let l=w,r=0,t=h,b=0;
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
       if(data[4*(y*w+x)+3]<40)continue;
@@ -61,15 +57,12 @@ async function refs(dir){
   const core=require('./rig-sheet.js');
   if(JSON.stringify(core.target)!==JSON.stringify(target))throw Error('Template changed. Review pivots and rebuild with refs <folder> --refresh');
   fs.mkdirSync(dir,{recursive:true});
-  const atlas=await sharp(images.get(2)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+  const keys=Object.keys(target).sort();
   for(const id of ids){
-    const layers=[];
+    const layers=[],sheet=wardrobe.get(id);
+    if(!sheet)throw Error('Missing rig '+id);
     for(const [j,row] of rows.entries())for(const [i,key] of row.entries()){
-      let src;
-      if(id==='pop'){
-        const {width,height,channels}=atlas.info;
-        src=sharp(atlas.data,{raw:{width,height,channels}}).extract(crop(key)).resize(target[key][0],target[key][1],{fit:'fill',kernel:'nearest'});
-      }else src=sharp(images.get(sets[id][key]));
+      const src=sharp(Buffer.from(sheet.imgs[keys.indexOf(key)].split(',')[1],'base64'));
       const {data:input,info}=await src.png().toBuffer({resolveWithObject:true});
       layers.push({input,left:Math.round(256*(i+.5)-info.width/2),top:Math.round(1536*(j+.5)/5-info.height/2)});
     }
