@@ -4335,12 +4335,12 @@ html.mx #opt #oclose:active{transform:scale(.88) rotate(8deg);filter:drop-shadow
 </script>
 <style>/* หน้าเสียงแบบใหม่: กรอบไม้ ป้ายเปิด/ปิด แถบกระดูกเติมเลือด หัวกะโหลกเลื่อน ช่องติ๊กกระดูก (ใช้ทั้งในตั้งค่าและหยุดพัก) */
 html.sv #opt:has(#ovol.cur){background:var(--sv-menubg,#050b0c) center top/cover no-repeat #05080c!important}
-html.sv :is(#opt,#pause) .volbox{width:min(340px,92vw)!important;box-sizing:border-box;padding:46px 34px 40px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--sv-panel) center/100% 100% no-repeat!important;display:flex!important;flex-direction:column;align-items:center;gap:6px;color:#f3dfb8;filter:drop-shadow(0 8px 14px #000)}
+html.sv :is(#opt,#pause) .volbox{width:min(350px,92vw)!important;box-sizing:border-box;padding:44px 34px 38px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--sv-panel) center/100% 100% no-repeat!important;display:flex!important;flex-direction:column;align-items:center;gap:6px;color:#f3dfb8;filter:drop-shadow(0 8px 14px #000)}
 html.sv :is(#opt,#pause) .volbox[hidden]{display:none!important}
-html.sv :is(#opt,#pause) .volbox button.mt{width:62%!important;max-width:none!important;height:auto!important;aspect-ratio:420/232;margin:0 auto 2px!important;padding:0!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;font-size:0!important;color:transparent!important;text-shadow:none!important;background:var(--sv-on) center/contain no-repeat!important}
+html.sv :is(#opt,#pause) .volbox button.mt{width:min(190px,52vw)!important;max-width:none!important;height:calc(min(190px,52vw)*.552)!important;margin:0 auto 2px!important;padding:0!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;font-size:0!important;color:transparent!important;text-shadow:none!important;background:var(--sv-on) center/contain no-repeat!important}
 html.sv :is(#opt,#pause) .volbox button.mt.off{background-image:var(--sv-off)!important}
 html.sv :is(#opt,#pause) .volbox button.mt:active{transform:scale(.95)}
-html.sv :is(#opt,#pause) .volbox>span{font-size:21px;font-weight:700;color:#f3dfb8;text-shadow:0 2px 0 #3a0905,0 0 8px #000}
+html.sv :is(#opt,#pause) .volbox>span{font-size:24px;font-weight:700;color:#f3dfb8;text-shadow:0 2px 0 #3a0905,0 0 8px #000}
 html.sv :is(#opt,#pause) .volbox>span b{font-weight:700;color:inherit}
 html.sv .volbox .bone{position:relative;width:100%;aspect-ratio:640/106;background:var(--sv-track) center/100% 100% no-repeat;margin:2px 0 4px;--tw:28px}
 html.sv .volbox .bone .fill{position:absolute;left:7.5%;width:90%;top:32%;height:36%;background:var(--sv-blood) center/100% 100% no-repeat;clip-path:inset(0 calc(100% - var(--fp,80%)) 0 0);pointer-events:none}
@@ -4350,7 +4350,7 @@ html.sv .volbox .bone input::-webkit-slider-thumb{-webkit-appearance:none;width:
 html.sv .volbox .bone input::-moz-range-track{height:72px;background:none!important;border:0!important}
 html.sv .volbox .bone input::-moz-range-progress{background:none!important;height:0}
 html.sv .volbox .bone input::-moz-range-thumb{width:var(--tw);height:72px;border:0!important;border-radius:0!important;background:var(--sv-skull) center 20px/100% auto no-repeat!important}
-html.sv :is(#opt,#pause) .volbox .soundPref{width:100%;margin:4px 0 0!important;font-size:21px!important;font-weight:700;color:#f3dfb8!important;text-shadow:0 2px 0 #3a0905,0 0 8px #000;cursor:pointer}
+html.sv :is(#opt,#pause) .volbox .soundPref{width:100%;margin:4px 0 0!important;font-size:24px!important;font-weight:700;color:#f3dfb8!important;text-shadow:0 2px 0 #3a0905,0 0 8px #000;cursor:pointer}
 html.sv :is(#opt,#pause) .volbox .soundPref input{-webkit-appearance:none!important;appearance:none!important;width:44px!important;height:50px!important;margin:0!important;cursor:pointer;background:var(--sv-cbe) center/contain no-repeat!important}
 html.sv :is(#opt,#pause) .volbox .soundPref input:checked{background-image:var(--sv-cbc)!important}
 html.sv #opt:has(#ovol.cur) h2,html.sv #pause:has(#snd.cur) h2{width:150px;height:106px;margin:0 auto 4px!important;font-size:0!important;color:transparent!important;background:var(--sv-title) center/contain no-repeat;filter:drop-shadow(0 3px 6px #000)}
