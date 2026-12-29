@@ -89,7 +89,7 @@ body.editing #stage{top:0;height:100vh;height:100dvh;transform:translateX(-50%)}
 <div id="friend" class="mode"><p>โหมดเล่นกับเพื่อนยังไม่เสร็จ<br>ตอนนี้มีเพียงห้องทดลองที่สร้างห้อง เข้าห้อง และเดินได้</p><a href="https://khuen-pop.onrender.com" target="_blank" rel="noopener">เปิดห้องทดลองออนไลน์</a><p><small>ครั้งแรกอาจรอประมาณ 1 นาทีให้เซิร์ฟเวอร์ตื่น</small></p></div>
 <p id="res">เลือกตัวละครเพื่อเริ่มเล่น<br><small>ลากบนจอเพื่อเดิน กดปุ่มวงกลมค้างเพื่อทำสิ่งต่างๆ<br>คอม: WASD เดิน, E ทำ, Q และ R ใช้ความสามารถ</small></p><div id="pick"><button id="p1">พรานเฒ่า</button><button id="p2">ป้าสมศรี</button><button id="p4">ปลัด</button><button id="p5">หมอผี</button><button id="p7">พี่แจ้ซิ่ง</button></div><button id="start" hidden></button><button id="back">ย้อนกลับ</button></div></div>
 <div id="rot"><p>กรุณาหมุนมือถือเป็นแนวตั้ง<br>เกมนี้เล่นได้เฉพาะแนวตั้ง</p></div>
-<!-- sound --><script src="a-95be2f5ce3b5.js"></script><script src="a-f4b349a353fb.js"></script><script src="a-c6793928dc70.js"></script><script src="a-ac208f456403.js"></script><script src="a-d2d1ae0161e8.js"></script><script src="a-c78bf001b007.js"></script><script src="a-47d598233e83.js"></script><script src="a-573a0f481163.js"></script><script src="a-30e7c15694e3.js"></script><script src="a-a31e068ab273.js"></script><script src="a-5a0b70bd40e5.js"></script><script src="a-e7195bac36be.js"></script><script>
+<!-- sound --><script src="a-fe11cad8524a.js"></script><script src="a-7d65ea33afe3.js"></script><script src="a-298bd7870d12.js"></script><script src="a-2d4e30dbf8d2.js"></script><script src="a-361bdfc3c8e6.js"></script><script src="a-014d6672022e.js"></script><script src="a-f6787d8214cd.js"></script><script src="a-78a521ba2f64.js"></script><script src="a-cf06f59dedf0.js"></script><script src="a-998c113d107b.js"></script><script src="a-46631b80d366.js"></script><script src="a-88458773a99d.js"></script><script>
 (function(G){
 // แมปหมู่บ้านโนนผวา: พิกัดอิงจากภาพผังของผู้ใช้ (1152x864 พิกเซล, 14.4 พิกเซล = 1 ช่อง)
 const U=14.4;
@@ -569,7 +569,7 @@ const spr2=(n,x,y,w,flip)=>{const r=R2[n];if(!r)return;const W=w*T,H=W*r[3]/r[2]
 const hsh=(x,y)=>(x*73+y*151)%97;
 const R5={"meru":[0,0,253,329],"yaksha":[255,0,150,300],"ubosot":[407,0,268,297],"banyanx":[677,0,200,279],"palm2":[879,0,200,275],"kuti":[1081,0,240,268],"bhouse":[1323,0,240,267],"waterh":[1565,0,240,266],"ruin":[0,331,252,258],"bambooc":[254,331,200,256],"naga2":[456,331,150,256],"banana2":[608,331,200,254],"bodhi":[810,331,200,253],"tama2":[1012,331,200,252],"tree":[1214,331,200,244],"sala":[1416,331,240,242],"belltw":[1658,331,150,240],"tin2":[0,591,240,230],"frangi2":[242,591,200,225],"sema":[444,591,150,225],"buddha2":[596,591,150,217],"bchedi":[748,591,150,215],"drum":[900,591,150,210],"niche":[1052,591,150,191],"stall2":[1204,591,216,177],"police":[1422,591,216,174],"garage":[0,823,216,174],"school":[218,823,268,173],"stall":[488,823,216,171],"grocery":[706,823,216,169],"health":[924,823,216,156],"headman":[1142,823,216,156],"wchedi":[1360,823,130,150],"flag":[1492,823,120,147],"wshop":[1614,823,216,146],"speaker":[0,999,130,142],"spirit":[132,999,100,142],"board":[234,999,120,141],"lamp":[356,999,130,136],"spirit2":[488,999,100,135],"laundry":[590,999,130,129],"stump":[722,999,130,125],"mailbox":[854,999,130,124],"pump2":[986,999,130,118],"haypile":[1118,999,120,118],"swing":[1240,999,120,115],"slide":[1362,999,120,111],"tyres":[1484,999,130,104],"woodshed":[1616,999,120,102],"crop":[0,1143,120,101],"boat":[122,1143,130,93],"stable":[254,1143,130,90],"seesaw":[386,1143,120,88]},IMG5=new Image(),TEX=new Image();IMG5.src= __A[5] ;TEX.src= __A[6] ;
 // วาดพื้นเมืองครั้งเดียวเก็บไว้ (32 พิกเซลต่อช่อง)
-const spr5=(n,x,y,w)=>{const r=R5[n],W=w*T,H=W*r[3]/r[2];g.imageSmoothingEnabled=true;g.drawImage(IMG5,r[0],r[1],r[2],r[3],x*T-W/2,y*T-H,W,H)};
+const spr5=(n,x,y,w)=>{const r=R5[n],W=w*T,H=W*r[3]/r[2];g.imageSmoothingEnabled=true;if(n==='bambooc'&&M.edgeBamboo(x,y,W,H))return;g.drawImage(IMG5,r[0],r[1],r[2],r[3],x*T-W/2,y*T-H,W,H)};
 let GROUND=null;
 function ground(){if(GROUND)return GROUND;if(!TEX.complete||!TEX.width)return null;
  const{map,N,TOWN,U,OY}=M,P=32,k=P/U,c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d');
@@ -807,6 +807,37 @@ const rigReady=Promise.all([3,1,2,4,5,7].map(async id=>{
  }
 });
 // รับเฉพาะชุดครบทุกมุมและทุกสีหน้า ห้ามสลับชุดระหว่างโหลด
+// ภาพเต็มตัว 5 มุมต่อคน สะท้อนด้านซ้ายเป็น 8 ทิศ ผูกกับชุดภาพที่ใช้สร้างเท่านั้น
+const stills=new Image();stills.src=__A[614];
+const originalWardrobe=new Set();
+function rest(p,view,phase,X,Y,sc){
+ if(!originalWardrobe.has(CUR)||!stills.naturalWidth||p.rigPose||disguiseEyes||HURT)return false;
+ const c=C(p.face),s=S(p.face),side=Math.abs(c);
+ const dir=side<.383?(s>0?0:4):side>.924?2:s>0?1:3;
+ const x=dir*154+2,y=cast.indexOf(CUR)*312+2;
+ const cycle=phase*PI*2+cast.indexOf(CUR)*1.21;
+ const height=506*sc,width=height*150/308;
+ const breath=S(cycle)*.006+S(2*cycle)*.0013;
+ begin(X,Y,c<0&&dir!==0&&dir!==4);
+ // ลงน้ำหนักสลับซ้ายขวาจากข้อเท้า ยกหัวไหล่เบา ๆ ตามลมหายใจ
+ g.rotate((CUR==='pop'?.013:.005)*S(cycle+.7));
+ const rise=height*(1+breath);
+ g.drawImage(stills,x,y,150,308,-width/2,-rise,width,rise);
+ g.restore();return true
+}
+const footShade=document.createElement('canvas');
+{
+ footShade.width=96;footShade.height=48;
+ const q=footShade.getContext('2d');q.scale(1,.5);
+ const grad=q.createRadialGradient(48,48,0,48,48,48);
+ grad.addColorStop(0,'rgba(0,5,10,.96)');grad.addColorStop(.45,'rgba(0,3,9,.58)');grad.addColorStop(1,'rgba(0,4,10,0)');
+ q.fillStyle=grad;q.fillRect(0,0,96,96)
+}
+function footprint(x,y){
+ g.drawImage(footShade,x-T*.62,y-T*.16,1.26*T,.35*T);
+ g.save();g.translate(x,y);g.rotate(.38);g.globalAlpha*=.52;
+ g.drawImage(footShade,-T*.3,-T*.22,1.31*T,.48*T);g.restore()
+}
 const custom=new Set(),previewed=new Set(),orderedParts=[...parts].sort();
 async function wardrobe(files,preview=false){
  await rigReady;
@@ -824,6 +855,8 @@ async function wardrobe(files,preview=false){
   const images=await Promise.all(names.map(n=>loadPart(src.get(n))));
   if(images.some((i,j)=>!i||i.width!==SETS[3][parts[j]].width||i.height!==SETS[3][parts[j]].height))continue;
   if(!preview&&previewed.has(id))continue;
+  const photographed=!preview&&src.get('rig-'+id+'-s_torso')===(id==='pop'?__A[615]:PARTSX[id]?.s_torso);
+  if(photographed)originalWardrobe.add(id);else originalWardrobe.delete(id);
   registerJoints(images);
   SETS[id]={bag:SETS[3].bag,...Object.fromEntries(parts.map((k,j)=>[k,images[j]]))};custom.add(id);
   if(preview){
@@ -836,8 +869,8 @@ async function wardrobe(files,preview=false){
 }
 const use=s=>{CUR=SETS[s]?s:3;IMG=SETS[CUR]};
 //           sx    sy   จุดหมุน x,y
-const P={head:[.39,.326,.5,.93],torso:[.55,.55,.5,1],hips:[.47,.50,.5,0],uarm:[.37,.36,.5,.11],farm:[.37,.36,.5,.08],thigh:[.44,.42,.5,.16],shin:[.46,.40,.5,.1]};
-const S=Math.sin,C=Math.cos,PI=Math.PI,UA=92,TH=88,SH=135;
+const P={head:[.325,.272,.5,.89],torso:[.522,.496,.5,1],hips:[.507,.464,.5,0],uarm:[.356,.33,.5,.11],farm:[.375,.349,.5,.10],thigh:[.50,.435,.5,.14],shin:[.477,.378,.5,.1]};
+const S=Math.sin,C=Math.cos,PI=Math.PI,UA=87,TH=96,SH=127;
 // แยกข้อต่อจากเฟรมเดิมของปอบไว้ใช้ระหว่างรอภาพแยกชิ้น ภาพเดิมยังใช้ขณะแปลงร่างและเป็นชุดสำรอง
 const popCut={
  f:{head:[24,0,42,44],torso:[26,38,36,38],hips:[23,68,43,28],uarm:[15,39,15,25],farm:[4,61,16,35],thigh:[24,86,20,33],shin:[24,113,20,39]},
@@ -879,7 +912,8 @@ function registerJoints(images){
 const stature={1:1.84,2:1.76,4:1.88,5:1.80,7:1.84,pop:1.94};
 function part(g,v,n,x,y,a,o={}){
  const key=v+'_'+(o.img||n),i=IMG[key]||SETS[3][key],[sx,sy,px,py]=P[n];
- const ref=SETS[3][key],w=ref.width/.6*sx,h=ref.height/.6*sy*(o.ky||1);
+ const skirt=CUR===2&&n==='hips'&&originalWardrobe.has(CUR);
+ const ref=SETS[3][key],w=ref.width/.6*sx*(skirt?1.02:1),h=ref.height/.6*sy*(o.ky||1)*(skirt?1.42:1);
  g.save();g.translate(x,y);g.rotate(-a);if(o.flip)g.scale(-1,1);
  const dx=-w*(sockets.get(i)??o.px??px),dy=-h*py;
  if(CUR==='pop'&&!custom.has('pop')){
@@ -903,10 +937,14 @@ function part(g,v,n,x,y,a,o={}){
 const end=(x,y,a,l)=>[x+S(a)*l,y+C(a)*l];
 // ท่าทาง: คืนมุมของแต่ละข้อ  t = 0..1 ของหนึ่งรอบ
 function pose(act,t){const f=t*2*PI;
- const leg=(ph,A,K)=>({h:A*S(ph),k:.06+K*Math.max(0,C(ph))**1.5,lift:Math.max(0,C(ph))});
+ const leg=(ph,A,K)=>{const swing=Math.max(0,C(ph));
+  // งอเข่าก่อนส่งเท้าไปข้างหน้า แล้วเหยียดรองรับน้ำหนัก
+  return {h:A*S(ph)+K*.22*swing,k:.08+K*Math.max(0,C(ph+.23))**1.65,lift:swing}
+ };
  if(act==='stand')return{L:[{h:0,k:0,lift:0},{h:0,k:0,lift:0}],A:[[.04,.12],[-.04,.1]],lean:0,br:S(f)*3,bob:0,head:S(f)*.015};
- if(act==='walk')return{L:[leg(f,.48,.95),leg(f+PI,.48,.95)],A:[[-.38*S(f),.25+.18*Math.max(0,-S(f))],[.38*S(f),.25+.18*Math.max(0,S(f))]],lean:0,br:0,bob:-Math.abs(C(f))*5,head:S(f*2)*.02};
- if(act==='run'){const g=f*2;return{L:[leg(g,.85,1.9),leg(g+PI,.85,1.9)],A:[[-.95*S(g),1.45],[.95*S(g),1.45]],lean:.24,br:0,bob:-Math.abs(S(g))*16,head:-.1}}
+ if(act==='walk'&&CUR==='pop')return{L:[leg(f,.39,.62),leg(f+PI,.39,.62)],A:[[-.26*S(f)-.27,.61],[.32*S(f)+.11,.59]],lean:.38,br:0,bob:-Math.abs(C(f))*6,head:-.12};
+ if(act==='walk')return{L:[leg(f,.41,.81),leg(f+PI,.41,.81)],A:[[-.38*S(f),.25+.18*Math.max(0,-S(f))],[.38*S(f),.25+.18*Math.max(0,S(f))]],lean:0,br:0,bob:-Math.abs(C(f))*5,head:S(f*2)*.02};
+ if(act==='run'){const g=f*2;return{L:[leg(g,.83,1.47),leg(g+PI,.83,1.47)],A:[[-.95*S(g),1.45],[.95*S(g),1.45]],lean:.24,br:0,bob:-Math.abs(S(g))*16,head:-.1}}
  // กระเผลก: ขาข้างหน้าเจ็บ ก้าวสั้น เข่าแข็ง ตัวทรุดตอนลงน้ำหนัก มือกุมท้อง
  const d=Math.max(0,C(f+PI));return{L:[{h:.2*S(f)+.06,k:.3+.12*Math.max(0,C(f)),lift:.25*Math.max(0,C(f))},leg(f+PI,.42,.8)],A:[[-.55+.04*S(f),1.8],[-.45,1.7]],lean:.22+.13*d,br:0,bob:d*14,head:.1+.1*d}}
 // face: 0ปกติ 1หลับตา 2กลัว 3กรีดร้อง 4เจ็บ 5ร้องไห้ 6โกรธ 7สลบ
@@ -949,13 +987,13 @@ function draw(g,act,view,t,x,y,scale,face=0,rider=null){const hurt=HURT||act==='
   }
   arm(0,false);
  }else{const hy=-(TH+SH)+q.bob+(act==='limp'?0:0),front=view==='f',tilt=act==='limp'?.07*(front?1:-1):0;
-  for(const i of[0,1]){const l=q.L[i],sd=i?-1:1,x0=sd*30,up=l.lift*(act==='run'?48:20),ky=1-.16*l.lift*(act==='run'?2:1);
-   part(g,view,'shin',x0,hy+TH-up,0,{flip:i>0,ky});part(g,view,'thigh',x0,hy-up*.3,0,{flip:i>0,ky:1-.12*l.lift})}
+  for(const i of[0,1]){const l=q.L[i],sd=i?-1:1,x0=sd*31,up=l.lift*(act==='run'?24:13)-l.h*(front?19:-19),ky=1-.08*l.lift*(act==='run'?2:1);
+   part(g,view,'shin',x0,hy+TH-up,0,{flip:i>0,ky});part(g,view,'thigh',x0,hy-up*.18,0,{flip:i>0,ky:1-.006*up})}
   part(g,view,'hips',0,hy-waist(),0);const by=hy+(act==='run'?8:0)+q.br;
   g.save();g.translate(0,by);g.rotate(tilt);
-  const hold=act==='limp',arms=()=>{for(const i of[0,1]){const sd=i?-1:1,[a,e]=q.A[i],sw=Math.min(1,Math.abs(a)),x0=sd*64,y0=-163,
-    o=hold?sd*.02:sd*(.09+(act==='run'?.14:0)),ky=hold?1:1-.18*sw,m=end(x0,y0,o,UA*ky);
-   part(g,view,'farm',m[0],m[1],hold?-sd*(1.2-i*.1):o-sd*.06,{flip:front?i>0:i===0,ky:hold?.82:1-.16*sw-(act==='run'?.2:0)});part(g,view,'uarm',x0,y0,o,{flip:i>0,ky})}};
+  const hold=act==='limp',arms=()=>{for(const i of[0,1]){const sd=i?-1:1,[a,e]=q.A[i],sw=Math.min(1,Math.abs(a)),x0=sd*63,y0=-163,
+    o=hold?sd*.02:sd*(.075+.07*a+(act==='run'?.13:0)),ky=hold?1:1-.18*sw-.12*a*(front?1:-1),m=end(x0,y0,o,UA*ky);
+   part(g,view,'farm',m[0],m[1],hold?-sd*(1.2-i*.1):o-sd*(.09+.33*a),{flip:front?i>0:i===0,ky:hold?.82:1-.15*sw-(act==='run'?.18:0)});part(g,view,'uarm',x0,y0,o,{flip:i>0,ky})}};
   const head=()=>{part(g,view,'head',0,-186,-q.head*.6,{img:fc});if(hurt)mouth(g,view,0,-186,-q.head*.6,t)};
   if(front||CUR!=='pop')head();
   if(hold&&!front&&![0,6,8].includes(CUR)){const u=(t*2)%1;g.fillStyle='rgba(140,8,8,'+(1-u*.4)+')';g.beginPath();g.arc(6,10+u*u*170,6,0,7);g.fill()}
@@ -1023,14 +1061,16 @@ function drawAct(g,n,t,x,y,scale,expression){const{p,face:normal,free}=actPose(n
 let ready=false;rigReady.then(()=>{ready=true});
 const MAN=3,skinOf=p=>p.skin??(G.S.find(o=>o.name===p.name)||G.S[0]).skin;
 // The new pop torso already contains the sash. Overlap the matching hip band.
-const waist=()=>34;
-const size=()=>{if(custom.has(CUR))return stature[CUR]*T/512;const[q,,qp]=at(CUR==='pop'?'k0_0':at('f'+CUR+'_st')[0]?'f'+CUR+'_st':'s'+CUR+'_0_0');return q[3]*T/qp/600};
+const waist=()=>CUR===2&&originalWardrobe.has(CUR)?15:34;
+const size=()=>{if(custom.has(CUR))return stature[CUR]*T/499;const[q,,qp]=at(CUR==='pop'?'k0_0':at('f'+CUR+'_st')[0]?'f'+CUR+'_st':'s'+CUR+'_0_0');return q[3]*T/qp/600};
 const begin=(X,Y,flip)=>{g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.translate(X,Y);if(flip)g.scale(-1,1)};
 const act=(n,t,X,Y,flip,face)=>{begin(X,Y,flip);drawAct(g,n,t,0,0,size(),face);g.restore()};
 const near=p=>{const K=G.K;return K&&K!==p&&!K.dis?Math.hypot(K.x-p.x,K.y-p.y):99};
 function model(p,id,n,t,expression,view='s'){
  use(id);const X=p.x*T,Y=(p.y+.4)*T,flip=view==='s'&&Math.cos(p.face)<0;
  setHurt(n==='limp'||n==='down');
+ if(!p.rigPose&&!p.jump&&n!=='carried')footprint(X,Y);
+ if(n==='stand'&&rest(p,view,t,X,Y,size()))return true;
  if(['stand','walk','run','limp'].includes(n)){
   begin(X,Y,flip);draw(g,n,view,t,0,0,size(),expression??(n==='limp'?4:0));g.restore()
  }else act(n,t,X,Y,flip,expression);
@@ -1097,7 +1137,7 @@ function man0(p){if(!ready||p.role=='killer'||!p.name||p.st=='pole'||!SETS[skinO
  p.ph=(p.ph||0)+Math.min(dist,.3)*(hurt?5.5:4.5);p.am=(p.am||0)+((moved?1:0)-(p.am||0))*.2;
  const c=Math.cos(p.face),s=Math.sin(p.face),side=Math.abs(c)>Math.abs(s),view=side?'s':s>0?'f':'b',d=near(p),
   blink=(now+1.3)%3.7<.13;
- if(!p.jump){g.fillStyle='#00000070';g.beginPath();g.ellipse(X,Y-1,T*.42,T*.13,0,0,7);g.fill()}
+ if(!p.jump)footprint(X,Y)
  const sticks=()=>{const k=size(),m=c<0?-1:1;incense(x,y,100*k*m,-229*k,122*k*m,-325*k)};
  const rf=G.K&&G.K.riceFx;
  const J=p.jump;
@@ -1128,7 +1168,10 @@ function man0(p){if(!ready||p.role=='killer'||!p.name||p.st=='pole'||!SETS[skinO
  else if((p.act!=null||p.working)&&!moved&&up(p)){p.am=0;if(p.act==3)act('gate',(now*.9)%1,X,Y,c<0);else if(p.act==1)act('lift',(now*.7)%1,X,Y,c<0);else{act('incense',.15,X,Y,c<0);sticks()}}
  else{const mv=p.am>.3,run=mv&&p.boost>0,gait=run?'run':hurt?'limp':mv?'walk':'stand';
   const face=d<3.5&&mv?3:d<5?2:hurt?(d<8?5:4):blink?1:0;
-  begin(X,Y,side&&c<0);draw(g,gait,view,mv?(p.ph/(run?12.5664:6.2832))%1:hurt?0:(now/2.8)%1,0,0,size(),face);g.restore()}
+  const phase=mv?(p.ph/(run?12.5664:6.2832))%1:hurt?0:(now/2.8)%1;
+  if(mv||!rest(p,view,phase,X,Y,size())){
+   begin(X,Y,side&&c<0);draw(g,gait,view,phase,0,0,size(),face);g.restore()
+  }}
  g.fillStyle='#e8dcc0';g.font='6px PX,sans-serif';g.textAlign='center';// Keep both labels legible when the helper kneels against the patient.
  const sideLabel=t?-m0:p.helper?helpDir(p.helper,p):0;
  const labelX=X+sideLabel*g.measureText(p.name).width*.5;
@@ -2274,7 +2317,7 @@ function frame(now){if(now-last<10){requestAnimationFrame(frame);return}if(typeo
   for(const h of G.shr)if(!h.z&&!h.art)obj.push([h.p>=1?'shrine1':'shrine0',h.x,h.y+.6,1.7]);
   for(const p of poles)obj.push(['o2',p.x,p.y-.1]);
   for(const j of G.jars)if(!M.zrect(j.x,j.y))obj.push(['@jar',j.x,j.y+.35,j]);
-  obj.sort((a,b)=>a[2]-b[2]).forEach(o=>!G.zoom&&(Math.abs(o[1]-view.x)>cullX||Math.abs(o[2]-view.y)>cullY)?0:o[0]=='@jar'?M.jar(o[3].x,o[3].y+.35):o[4]?spr5(o[0],o[1],o[2],o[3]):o[3]?spr2(o[0],o[1],o[2],o[3]):spr(o[0],o[1],o[2]));
+  obj.sort((a,b)=>a[2]-b[2]).forEach(o=>(o[0]==='bambooc'||!G.zoom)&&(Math.abs(o[1]-view.x)>cullX||Math.abs(o[2]-view.y)>cullY)?0:o[0]=='@jar'?M.jar(o[3].x,o[3].y+.35):o[4]?spr5(o[0],o[1],o[2],o[3]):o[3]?spr2(o[0],o[1],o[2],o[3]):spr(o[0],o[1],o[2]));
   g.fillStyle='rgba(2,19,38,.13)';g.fillRect(0,0,N*T,N*T);
   const inZ=p=>p.in||M.zrect(p.x,p.y),look=p=>p===view||vis.has((p.y|0)*N+(p.x|0)),gone=p=>p.jar||p.jo||p.well||p.cof&&p.cof.dir!=0&&view.in=='crema'||['dead','out','carried'].includes(p.st);
   if(G.secret&&!ED.on&&look(G.secret))drawSecret(G.secret);
@@ -3038,26 +3081,93 @@ const ROADI=new Image();ROADI.src= __A[499] ;
 const ROADL=[[[24.1,27.5],[24.7,27.5],[25.5,27.5],[26.5,27.5],[27.5,27.5],[28.5,27.5],[29.5,27.5],[30.5,27.5],[31.5,27.5],[32.5,27.5],[33.5,27.3],[34.5,27.1],[35.5,26.7],[36.5,26.1],[37.5,25.6],[38.5,25.2],[39.5,24.7],[40.5,24.3],[41.5,23.9],[42.5,23.3],[43.5,22.9],[44.5,22.7],[45.5,22.6],[46.5,22.6],[47.5,22.8],[48.5,23.3],[49.5,24.1],[50.5,24.8],[51.5,25.4],[52.5,25.8],[53.5,26.0],[54.5,26.0],[55.5,26.0],[56.5,26.0],[57.5,26.0],[58.5,26.0],[59.5,26.0],[60.5,26.0],[61.5,26.0],[62.5,26.0],[63.5,25.9],[64.5,25.8],[65.4,25.4],[66.2,24.9],[66.7,24.5]],[[24.1,27.8],[24.7,28.2],[25.4,28.8],[26.2,29.6],[26.7,30.5],[26.9,31.5],[26.8,32.5],[26.6,33.5],[26.3,34.5],[25.8,35.5],[25.2,36.5],[24.4,37.5],[23.6,38.5],[22.8,39.5],[22.3,40.5],[22.1,41.5],[22.0,42.5],[22.0,43.5],[22.1,44.5],[22.2,45.5],[22.3,46.5],[22.3,47.5],[22.1,48.5],[21.9,49.5],[21.8,50.5],[22.0,51.5],[22.3,52.5],[22.7,53.5],[22.9,54.5],[23.0,55.5],[23.2,56.5],[23.5,57.5],[23.8,58.5],[24.2,59.5],[24.3,60.5],[24.1,61.5],[23.7,62.5],[23.2,63.5],[22.7,64.4],[22.3,65.2]],[[67.0,24.6],[67.0,25.2],[67.0,26.0],[67.0,27.0],[67.1,28.0],[67.2,29.0],[67.3,30.0],[67.4,31.0],[67.5,32.0],[67.5,33.0],[67.5,34.0],[67.5,35.0],[67.5,36.0],[67.5,37.0],[67.5,38.0],[67.5,39.0],[67.5,40.0],[67.5,41.0],[67.5,42.0],[67.5,43.0],[67.6,44.0],[67.8,45.0],[68.3,46.0],[69.1,46.9],[70.0,47.7],[71.0,48.3],[72.0,48.8],[72.9,49.4],[73.6,50.1],[74.1,51.0],[74.4,52.0],[74.4,53.0],[74.3,54.0],[73.9,55.0],[73.3,56.0],[72.4,57.0],[71.5,58.0],[70.6,59.0],[69.8,60.0],[69.2,61.0],[68.6,62.0],[68.1,63.0],[67.7,63.9],[67.3,64.7]],[[22.6,66.1],[23.2,66.3],[24.0,66.8],[25.0,67.4],[26.0,68.1],[27.0,68.6],[28.0,68.9],[29.0,69.0],[30.0,69.0],[31.0,69.0],[32.0,69.0],[33.0,69.0],[34.0,69.0],[35.0,69.1],[36.0,69.3],[37.0,69.8],[38.0,70.2],[39.0,70.7],[40.0,70.9],[41.0,70.7],[42.0,70.2],[43.0,69.6],[43.9,68.8],[44.8,68.2],[45.7,67.8],[46.6,67.6],[47.5,67.4],[48.5,67.2],[49.5,66.7],[50.5,66.0],[51.5,65.3],[52.5,64.8],[53.5,64.6],[54.5,64.5],[55.5,64.5],[56.5,64.5],[57.5,64.5],[58.5,64.5],[59.5,64.5],[60.5,64.5],[61.5,64.5],[62.5,64.5],[63.5,64.5],[64.5,64.6],[65.4,64.8],[66.2,65.0]],[[22.0,66.6],[22.0,67.2],[22.1,68.0],[22.2,69.0],[22.3,70.0],[22.6,71.0],[22.9,72.0],[23.3,73.0],[23.7,74.0],[24.1,75.0],[24.3,76.0],[24.3,77.0],[23.9,78.0],[23.3,79.0],[22.6,80.0],[21.7,81.0],[21.1,82.0],[20.7,83.0],[20.6,84.0],[20.8,85.0],[21.1,86.0],[21.6,87.0],[22.0,88.0],[22.3,89.0],[22.4,90.0],[22.5,91.0],[22.5,92.0],[22.5,93.0],[22.5,94.0],[22.5,95.0],[22.6,96.0],[22.8,97.0],[23.3,98.0],[24.1,99.0],[24.9,100.0],[25.6,101.0],[26.1,102.0],[26.4,103.0],[26.5,104.0],[26.5,105.0],[26.5,106.0],[26.5,107.0],[26.5,108.0],[26.4,109.0],[26.3,110.0],[25.9,110.9],[25.3,111.7],[24.5,112.2],[23.8,112.4]],[[67.4,65.8],[67.6,66.3],[67.8,67.1],[68.0,68.0],[68.0,69.0],[68.0,70.0],[68.0,71.0],[68.0,72.0],[68.0,73.0],[68.0,74.0],[68.0,75.0],[67.9,76.0],[67.7,77.0],[67.2,78.0],[66.8,79.0],[66.3,80.0],[65.9,81.0],[65.7,82.0],[65.4,83.0],[65.3,84.0],[65.3,85.0],[65.6,86.0],[66.0,87.0],[66.5,88.0],[66.9,89.0],[67.2,90.0],[67.4,91.0],[67.5,92.0],[67.5,93.0],[67.4,94.0],[67.2,95.0],[66.7,96.0],[66.3,97.0],[65.8,98.0],[65.6,99.0],[65.5,100.0],[65.5,101.0],[65.5,102.0],[65.6,103.0],[65.7,104.0],[65.8,105.0],[65.9,106.0],[66.0,107.0],[66.0,107.9],[66.0,108.7]],[[23.6,112.5],[24.2,112.5],[25.0,112.5],[26.0,112.5],[27.0,112.5],[28.0,112.5],[29.0,112.3],[30.0,111.9],[31.0,111.5],[32.0,111.1],[33.0,110.7],[34.0,110.5],[35.0,110.5],[36.0,110.5],[37.0,110.5],[38.0,110.5],[39.0,110.5],[40.0,110.6],[41.0,110.8],[42.0,111.2],[43.0,111.6],[44.0,112.0],[45.0,112.3],[46.0,112.4],[47.0,112.5],[48.0,112.3],[49.0,111.9],[50.0,111.3],[51.0,110.7],[52.0,110.1],[53.0,109.7],[54.0,109.5],[55.0,109.5],[56.0,109.5],[57.0,109.5],[58.0,109.5],[59.0,109.5],[60.0,109.5],[61.0,109.5],[62.0,109.5],[63.0,109.5],[64.0,109.5],[64.8,109.5],[65.4,109.5]],[[24.1,27.5],[24.7,27.3],[25.3,26.9],[25.9,26.3],[26.2,25.5],[25.9,24.5],[25.3,23.5],[24.5,22.5],[23.5,21.5],[22.5,20.5],[21.5,19.5],[20.5,18.5],[19.5,17.5],[18.5,16.5],[17.6,15.5],[16.8,14.5],[16.3,13.5],[16.1,12.5],[16.3,11.5],[16.8,10.5],[17.6,9.5],[18.1,8.5],[18.5,7.5],[18.7,6.5],[18.6,5.5],[18.5,4.5],[18.3,3.5],[17.9,2.6],[17.3,1.9],[16.5,1.4],[15.5,1.1],[14.5,1.0],[13.5,1.0],[12.5,1.0],[11.5,1.0],[10.5,1.0],[9.5,1.0],[8.5,1.0],[7.5,1.0],[6.5,1.1],[5.7,1.3],[5.1,1.5]],[[22.4,112.7],[21.8,112.8],[21.0,112.9],[20.0,113.0],[19.0,113.0],[18.0,113.0],[17.0,113.0],[16.0,113.0],[15.0,113.0],[14.0,113.0],[13.0,113.0],[12.0,113.0],[11.0,113.0],[10.0,113.0],[9.0,113.0],[8.0,112.9],[7.0,112.8],[6.0,112.5],[5.0,112.1],[4.1,111.6],[3.3,111.3]],[[24.1,27.8],[24.7,28.2],[25.4,28.8],[26.2,29.6],[26.7,30.5],[26.9,31.5],[26.8,32.5],[26.6,33.5],[26.3,34.5],[25.8,35.3],[25.2,35.8],[24.6,35.9],[24.1,35.9]],[[67.6,23.9],[68.2,23.7],[69.0,23.4],[70.0,23.1],[71.0,22.8],[72.0,22.7],[73.0,22.8],[74.0,22.9],[75.0,23.0],[76.0,23.0],[77.0,23.0],[78.0,23.0],[79.0,23.0],[80.0,23.0],[81.0,23.0],[82.0,23.0],[82.9,23.2],[83.7,23.6],[84.2,24.2],[84.5,25.0],[84.8,26.0],[85.0,27.0],[85.2,28.0],[85.4,29.0],[85.3,30.0],[85.1,31.0],[84.8,32.0],[84.4,33.0],[84.2,34.0],[84.1,35.0],[84.0,36.0],[84.2,37.0],[84.6,37.8],[85.1,38.4],[85.7,38.8]],[[67.4,65.8],[67.6,66.3],[67.8,67.1],[68.0,68.0],[68.0,69.0],[68.0,70.0],[68.0,71.0],[68.0,72.0],[68.0,73.0],[68.0,74.0],[68.0,75.0],[67.9,76.0],[67.7,77.0],[67.2,78.0],[66.8,79.0],[66.3,80.0],[65.9,81.0],[65.7,82.0],[65.4,83.0],[65.3,84.0],[65.3,85.0],[65.6,86.0],[66.1,86.9],[66.8,87.6],[67.4,88.0],[67.9,88.2]],[[22.0,66.6],[22.0,67.2],[22.0,68.0],[22.0,69.0],[21.9,70.0],[21.8,71.0],[21.4,72.0],[20.8,72.8],[19.9,73.5],[19.0,73.9],[18.2,73.9],[17.6,73.7],[17.2,73.5]],[[23.6,112.9],[24.2,113.2],[25.0,113.6],[26.0,113.8],[27.0,114.0],[28.0,114.0],[29.0,114.1],[30.0,114.4],[31.0,114.9],[32.0,115.6],[33.0,116.4],[33.9,117.3],[34.8,118.2],[35.4,119.1],[35.8,120.0],[35.9,121.0],[36.0,122.0],[36.0,123.0],[36.0,124.0],[36.1,125.0],[36.4,126.0],[36.8,127.0],[37.3,128.0],[37.7,128.8],[37.9,129.4]],[[66.6,109.3],[67.2,109.2],[68.0,109.1],[69.0,109.1],[70.0,109.4],[71.0,109.9],[72.0,110.6],[72.8,111.5],[73.4,112.5],[73.9,113.5],[74.4,114.5],[74.9,115.4],[75.6,116.1],[76.5,116.6],[77.5,116.9],[78.5,117.0],[79.5,117.0],[80.5,117.0],[81.5,117.0],[82.5,116.8],[83.3,116.6],[83.9,116.4]]];
 const ONRD=new Map(),onRoad=(x,y)=>{const k=x+','+y;let v=ONRD.get(k);if(v===undefined)ONRD.set(k,v=ROADL.some(l=>l.some(q=>Math.hypot(q[0]+9-x,q[1]+5-y)<1.6)));return v};
 // ---- พืชไหวลม ----
-const FOLC=new Map();
-function folKind(s){if(/^(3[3-8])$/.test(s))return{a:.02,n:10,own:1,clump:1};if(s=='5'||s=='z3_tamarind'||s=='z4_mango'||s=='z6_takhian')return{a:.016,n:10,own:1};
- if(s=='banana'||s=='z4_banana'||s=='z5_palms')return{a:.03,n:8,own:1};if(s=='z6_bamboo'||s=='zb')return{a:.03,n:8};if(/^(39|4\d|50)$/.test(s)||/^z6_bush/.test(s))return{a:.022,n:4};if(/^z5_rice/.test(s))return{a:.075,n:3};return null}
+// ลมเดินทางข้ามแผนที่ กิ่งแต่ละข้างหมุนรอบข้อของตัวเอง โคนอยู่กับที่
 const folRnd=(i,j)=>{const v=Math.sin(i*127.1+j*311.7)*43758.5453;return v-Math.floor(v)};
-function folSrc(s){if(Z2I[s])return Z2I[s].complete&&Z2I[s].width?{im:Z2I[s],r:[0,0,Z2I[s].width,Z2I[s].height]}:null;return Z1A.complete&&Z1A.width?{im:Z1A,r:ZONE1.rect[s]}:null}
-function folMake(i,s,K){const src=folSrc(s);if(!src)return null;const[ax,ay,w,h]=src.r,id=K.own?i:i%5,key=K.own?s+':'+i:s+'~'+id;let c=FOLC.get(key);if(c)return c;
- c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d'),R=j=>folRnd(id+1,j+s.length);
- q.save();if(R(1)<.5){q.translate(w,0);q.scale(-1,1)}q.drawImage(src.im,ax,ay,w,h,0,0,w,h);q.restore();
- if(K.clump)for(let j=0,n=2+(R(2)*3|0);j<n;j++){const b=ZONE1.rect[String(39+(R(10+j)*12|0))],W=w*(.34+R(20+j)*.18),H=W*b[3]/b[2],x=w*.04+R(30+j)*(w*.92-W),y=h*.02+R(40+j)*h*.3;q.drawImage(Z1A,b[0],b[1],b[2],b[3],x,y,W,H)}
- const T2=['rgba(150,120,20,','rgba(10,40,30,','rgba(90,140,40,','rgba(120,60,20,','rgba(20,30,60,'][K.own?R(3)*5|0:id];q.globalCompositeOperation='source-atop';q.fillStyle=T2+(.08+R(4)*.14)+')';q.fillRect(0,0,w,h*(K.clump?.72:1));
- FOLC.set(key,c);return c}
-function folDraw(o,s,X,Y,w,h,k){s=String(s);const K=folKind(s);if(!K)return false;
- if(/^z5_rice/.test(s)&&onRoad((X+w/2)/48,(Y+h)/48-.2))return true;
- const m=g.getTransform(),x0=m.a*X*k+m.e,x1=m.a*(X+w)*k+m.e,y0=m.d*Y*k+m.f,y1=m.d*(Y+h)*k+m.f;
- if(Math.max(x0,x1)<-60||Math.min(x0,x1)>g.canvas.width+60||Math.max(y0,y1)<-60||Math.min(y0,y1)>g.canvas.height+60)return true;
- const c=folMake(o.i,s,K);if(!c)return false;const i=o.i,t=performance.now()/1000,ph=(X+Y*.4)/48;
- const gust=Math.max(0,Math.sin(t*.45-ph*.18))**3,wind=Math.sin(t*1.5-ph*.7+folRnd(i,7)*2)*(.45+gust)+gust*.8;
- const rc=/^z5_rice/.test(s),pa=rc?Math.sin(X/170+Math.sin(Y/230)*2)*Math.sin(Y/150+X/390):0,J=rc?36:s=='zb'?6:0,sw=rc?.74+folRnd(i,5)*.3+pa*.14:.87+folRnd(i,5)*.13,sh=rc?.7+folRnd(i,6)*.38+pa*.2:.87+folRnd(i,6)*.13,dw=w*sw*k,dh=h*sh*k,dx=(X+w*(1-sw)/2+(folRnd(i,8)-.5)*J*2)*k,dy=(Y+h*(1-sh)+(folRnd(i,9)-.5)*J)*k,amp=K.a*dh*wind,n=K.n,solid=g.globalAlpha>.99;
- for(let j=0;j<n;j++){const a=c.height*j/n|0,b=c.height*(j+1)/n|0,u=1-(j+.5)/n,e=solid&&j<n-1?1:0;g.drawImage(c,0,a,c.width,Math.min(c.height,b+e)-a,dx+amp*u*u,dy+dh*a/c.height,dw,dh*(Math.min(c.height,b+e)-a)/c.height)}
- return true}
+const canopyJoints={
+ // ความสูงข้อจากยอด, แรงไหว, ความถี่, จุดยึดแนวนอน
+ banyan:[.69,.038,1.53,.5],wood:[.66,.054,1.74,.5],flower:[.64,.066,1.78,.5],
+ banana:[.73,.096,2.08,.48],palm:[.45,.109,1.81,.52],bamboo:[.86,.086,2.27,.5],
+ bush:[.92,.075,2.24,.5],rice:[.98,.151,2.68,.51],bare:[.57,.021,1.69,.5]
+};
+function folKind(s){
+ if(s==='5'||s==='z6_takhian')return 'banyan';
+ if(s==='37')return 'flower';
+ if(/^3[3-68]$/.test(s)||s==='z3_tamarind'||s==='z4_mango')return 'wood';
+ if(s==='z5_palms')return 'palm';
+ if(s==='banana'||s==='z4_banana')return 'banana';
+ if(s==='zb'||s==='z6_bamboo')return 'bamboo';
+ if(/^(39|4\d|50|z6_bush[123])$/.test(s))return 'bush';
+ if(/^z5_rice/.test(s))return 'rice';
+ if(s==='202')return 'bare';
+}
+// เลเยอร์ร่วมกันตามชนิดภาพ ไม่สร้างแคนวาสต่อกอหรือต่อเฟรม
+const foliageLayers=new Map();
+function splitFoliage(s,kind){
+ const src=Z2I[s]||Z1A;
+ if(!src.naturalWidth)return;
+ const key=s==='zb'?'z6_bamboo':s,old=foliageLayers.get(key);
+ if(old&&old.src===src)return old;
+ const [ax,ay,w,h]=src===Z1A?ZONE1.rect[s]:[0,0,src.naturalWidth,src.naturalHeight];
+ const [v,,,u]=canopyJoints[kind],small=kind==='rice'||kind==='bush';
+ const layer=(l,t,r,b,clip)=>{
+  const c=document.createElement('canvas'),x=Math.floor(w*l),y=Math.floor(h*t);
+  c.width=Math.ceil(w*r)-x;c.height=Math.ceil(h*b)-y;
+  const ctx=c.getContext('2d');
+  ctx.save();ctx.translate(-x,-y);ctx.scale(w,h);ctx.beginPath();clip(ctx);ctx.clip();
+  ctx.setTransform(1,0,0,1,-x,-y);ctx.drawImage(src,ax,ay,w,h,0,0,w,h);ctx.restore();
+  return {c,x,y}
+ };
+ // รอยต่อเหลื่อมกันเฉพาะใกล้กิ่ง ให้ปลายใบทุกใบเป็นส่วนของภาพเต็ม ไม่มีรอยผ่าแนวนอน
+ const fork=(ctx,d)=>{
+  ctx.moveTo(0,1);ctx.lineTo(0,v+.19+d);
+  ctx.bezierCurveTo(.29,v+.2+d,.32,v-.09+d,u,v-.06+d);
+  ctx.bezierCurveTo(.75,v-.11+d,.77,v+.2+d,1,v+.19+d);ctx.lineTo(1,1)
+ };
+ const root=layer(0,v-.18,1,1,c=>fork(c,-.045));
+ const top=Math.min(1,v+.24);
+ function branch(a,b){
+  return layer(Math.min(a,u-.106),0,Math.max(b,u+.106),top,c=>{
+   c.moveTo(a,0);c.lineTo(b,0);c.lineTo(b===1?1:u+.104,v+.25);
+   c.lineTo(a===0?0:u-.104,v+.25);c.closePath();c.clip();c.beginPath();
+   fork(c,.036);c.lineTo(1,0);c.lineTo(0,0)
+  })
+ }
+ const branches=small?[branch(0,.61),branch(.39,1)]:[branch(0,.39),branch(.59,1),branch(.24,.76)];
+ const result={src,w,h,root,branches};foliageLayers.set(key,result);return result
+}
+function windPlant(s,kind,i,x,y,w,h,wx,wy){
+ const set=splitFoliage(s,kind);if(!set)return false;
+ const [v,strength,freq,u]=canopyJoints[kind],{root,branches}=set;
+ const t=performance.now()*.001,delay=wx*.19+wy*.08,seed=folRnd(i,7);
+ const gust=.5+.5*Math.sin(.94*t-delay);
+ const a=t*freq-delay+seed*1.27,wind=strength*(.77*Math.sin(a)+.24*Math.sin(a*1.91+seed)+gust*gust*.63);
+ const mirror=folRnd(i,2)<.5;
+ g.save();g.translate(mirror?x+w:x,y);g.scale((mirror?-w:w)/set.w,h/set.h);
+ g.drawImage(root.c,root.x,root.y);
+ // กิ่งรับแรงจากยอดก่อน ปลายกิ่งไหวตามช้ากว่าและมีความถี่เฉพาะ
+ const fx=u*set.w,fy=(v-.062)*set.h;
+ g.translate(fx,fy);g.rotate(mirror?-wind:wind);
+ for(let j=0;j<branches.length;j++){
+  const part=branches[j],side=j===2?0:j?1:-1;
+  const bx=side*set.w*.083,by=-set.h*.085;
+  const flutter=.34*strength*Math.sin(a*(1.91+j*.19)+j*2.63+seed)*(1+gust*.42);
+  g.save();g.translate(bx,by);g.rotate(flutter);
+  g.drawImage(part.c,part.x-fx-bx,part.y-fy-by);g.restore()
+ }
+ g.restore();return true
+}
+function folDraw(o,s,X,Y,w,h,k){
+ s=String(s);const kind=folKind(s);if(!kind)return false;
+ const rice=kind==='rice',i=o.i;
+ if(rice&&onRoad((X+w/2)/48,(Y+h)/48-.2))return true;
+ const patch=rice?Math.sin(X/170+Math.sin(Y/230)*2)*Math.sin(Y/150+X/390):0;
+ const jitter=rice?36:s==='zb'?6:0;
+ const sw=rice?.74+folRnd(i,5)*.3+patch*.14:.90+folRnd(i,5)*.10;
+ const sh=rice?.70+folRnd(i,6)*.38+patch*.2:.9+folRnd(i,6)*.10;
+ const dx=X+w*(1-sw)/2+(folRnd(i,8)-.5)*jitter*2,dy=Y+h*(1-sh)+(folRnd(i,9)-.5)*jitter;
+ return windPlant(s,kind,i,dx*k,dy*k,w*sw*k,h*sh*k,X/48,Y/48)
+}
+M.edgeBamboo=(x,y,w,h)=>windPlant('z6_bamboo','bamboo',x*157+y,x*T-w/2,y*T-h,w,h,x,y);
 function jname(j){return j[2]?j[4]||'กองฟาง':'โอ่ง'}
 function zunhide(m){const h=m.hid;if(!h)return;if(h.j[2])m.emo=[['ตู้ไม้','ส้วมเก่า'].includes(h.j[4])?'door':'hayout',Math.random()];m.x=h.x;m.y=h.y;m.hid=null;if(!h.j[2]){const x=h.j[0]+JSPOT[0],y=h.j[1]+JSPOT[1];if(zcan(m,x,y)){m.x=x;m.y=y}m.lx=m.x;m.ly=m.y}h.j.until=performance.now()+8000}
 // โลงในเมรุ: เฟรมท่าทางจาก Gemini (ภาพ 0 = โลงปิด, 1-8 = เปิด ปีนเข้า นอน ปิด) ออกจากโลงเล่นย้อนกลับ
@@ -3211,9 +3321,9 @@ function nightShadows(list,k){
  beam(sheen,G.me.x*T,(G.me.y+.1)*T,5.9*T,3.5*T);g.restore()
 }
 const lanternAnchors={
- shop:[[.23,.64],[.78,.47]],z3_school:[[.38,.6],[.81,.47]],
- z4_stilt:[[.514,.536],[.855,.384]],z4_house:[[.47,.62],[.81,.48]],
- z4_kitchen:[[.72,.61]],z5_granary:[[.62,.55]],z5_hut:[[.62,.56]],z6_sala:[[.83,.44]],
+ shop:[[.91,.42]],z3_school:[[.786,.491]],
+ z4_stilt:[[.49,.56],[.81,.493]],z4_house:[[.746,.626]],
+ z4_kitchen:[[.82,.56]],z5_granary:[[.59,.56]],z5_hut:[[.742,.645]],z6_sala:[[.858,.48]],
  32:[[.73,.62]],z7_lamp:[[.5,.35]],z7_lantern:[[.55,.67]],shrine:[[.52,.4]],
  z3_shrine:[[.5,.41]],z4_shrine:[[.5,.41]],z5_shrine:[[.5,.41]],z6_gshrine:[[.5,.45]]
 };
@@ -3555,46 +3665,48 @@ function gdraw(e){if(e.prop)return propDraw(e);if(e.lan)return lanDraw(e);if(!GI
   // พิกัดบนภาพคู่หลังคา/ภายใน (ก่อนย่อ) จุดกดอยู่ที่ตีนบันไดและด้านในหน้าต่าง
   // door, shutter = กลางขอบล่าง กว้าง สูง และความชันของผนัง, swing = สัดส่วนช่องในภาพบานเปิด
   const data=[
-   {n:'shop',label:'ห้องแถวตลาด',size:[471,392],eaves:[[0,166],[137,230],[183,267],[224,242],[224,228],[249,217],[258,235],[321,206],[310,196],[345,180],[354,185],[471,130]],gate:[340,333],win:[118,298],land:[76,366],
-    door:[303,267,38,57,-.50],shutter:[119,300,30,42,.47],swing:.57,
+   {n:'shop',label:'ห้องแถวตลาด',size:[471,392],gate:[340,333],win:[118,298],land:[76,366],
+    openings:[[257,270,34,66,-0.49],[94,302,38,50,0.48],[288,264,37,74,-0.53],[108,310,32,48,0.52]],
     floor:[[48,291],[311,157],[448,223],[342,279],[365,306],[320,324],[298,303],[191,356]],
     solid:[[42,308],[42,265],[302,140],[456,215],[456,242],[363,289],[370,309],[316,321],[297,312],[190,370]],
     obstacles:[[170,236,22,12],[227,208,22,11],[264,266,11,9],[304,158,12,10],[395,203,12,10]]},
-   {n:'z3_school',label:'อาคารเรียน',size:[684,571],eaves:[[0,226],[203,340],[274,396],[312,367],[306,346],[357,328],[373,341],[459,299],[451,287],[502,260],[511,271],[684,191]],gate:[489,479],win:[167,436],land:[116,515],
-    door:[434,389,55,83,-.49],shutter:[168,430,45,61,.46],swing:.69,
+   {n:'z3_school',label:'อาคารเรียน',size:[684,571],gate:[489,479],win:[167,436],land:[116,515],
+    openings:[[291,252,35,62,-0.48],[99,295,33,49,0.5],[288,256,35,70,-0.5],[103,296,34,48,0.48]],
     floor:[[66,421],[460,222],[648,329],[505,404],[531,443],[465,467],[433,442],[277,521]],
     solid:[[59,431],[59,392],[448,202],[660,316],[660,345],[514,416],[538,448],[455,466],[432,447],[274,542]],
     obstacles:[[204,293,21,11],[255,307,17,11],[367,253,26,13],[449,359,13,10],[317,418,13,10],[565,303,16,12]]},
-   {n:'z4_stilt',label:'เรือนไทยใต้ถุนสูง',size:[432,429],eaves:[[0,194],[142,262],[232,221],[281,249],[432,179]],gate:[215,420],win:[185,278],land:[126,384],
-    door:[256,269,36,53,-.49],shutter:[184,290,31,39,-.50],swing:.56,
+   {n:'z4_stilt',label:'เรือนไทยใต้ถุนสูง',size:[432,429],gate:[215,420],win:[185,278],land:[126,384],
+    openings:[[231,261,37,55,-0.46],[166,273,28,37,-0.5],[238,262,39,69,-0.51],[176,276,26,37,-0.5]],
     floor:[[35,266],[240,163],[401,240],[282,312],[262,303],[229,358],[244,391],[190,404],[162,378],[183,356],[224,289],[143,329]],
     solid:[[31,306],[31,237],[229,142],[408,225],[408,277],[284,336],[257,336],[242,361],[250,390],[187,405],[143,393],[143,360]],
     obstacles:[[244,181,22,12],[113,245,6,20],[140,229,19,5]]},
-   {n:'z4_house',label:'เรือนไม้',size:[390,402],eaves:[[0,211],[112,256],[133,240],[195,284],[390,198]],gate:[292,376],win:[98,287],land:[61,357],
-    door:[168,311,35,56,-.48],shutter:[102,295,31,43,.45],swing:.95,
+   {n:'z4_house',label:'เรือนไม้',size:[390,402],gate:[292,376],win:[98,287],land:[61,357],
+    openings:[[276,294,35,62,-0.46],[97,276,35,45,0.44],[275,297,46,73,-0.49],[109,278,35,46,0.42]],
     floor:[[23,279],[192,192],[353,275],[293,308],[320,349],[268,364],[244,330],[192,355]],
     solid:[[17,300],[17,261],[189,174],[365,260],[365,297],[309,324],[327,353],[263,363],[247,345],[190,373]],
     obstacles:[[162,264,6,13],[199,240,18,6]]},
-   {n:'z4_kitchen',label:'เรือนครัว',size:[336,321],eaves:[[0,117],[142,192],[336,98]],gate:[264,289],win:[121,219],land:[71,307],
-    door:[238,235,46,68,-.45],shutter:[101,211,35,45,.46],swing:.94,reverse:true,
+   {n:'z4_kitchen',label:'เรือนครัว',size:[336,321],gate:[264,289],win:[121,219],land:[71,307],
+    openings:[[282,277,46,85,-0.43],[109,280,44,60,0.4],[283,278,46,84,-0.44],[107,282,43,62,0.46]],
     floor:[[34,219],[181,149],[283,208],[258,223],[289,262],[245,274],[219,238],[144,275]],
     solid:[[27,238],[27,201],[178,135],[294,192],[294,226],[277,239],[297,266],[243,276],[216,252],[145,288]],
     obstacles:[[87,218,11,8],[166,162,27,11],[231,195,15,9],[251,210,10,8]]},
-   {n:'z5_granary',label:'ยุ้งข้าว',size:[375,376],eaves:[[0,140],[145,215],[169,201],[192,220],[226,202],[225,191],[231,189],[252,193],[375,133]],gate:[292,356],win:[132,239],land:[79,315],
-    door:[255,263,45,78,-.46],shutter:[140,254,33,46,.46],swing:.95,
+   {n:'z5_granary',label:'ยุ้งข้าว',size:[375,376],gate:[292,356],win:[132,239],land:[79,315],
+    openings:[[264,269,40,78,-0.4],[124,268,37,52,0.4],[279,286,43,82,-0.45],[132,270,37,58,0.4]],
     floor:[[58,235],[202,165],[323,223],[281,249],[320,328],[264,343],[228,271],[179,296]],
     solid:[[49,257],[49,210],[202,148],[331,203],[331,247],[297,265],[325,330],[262,344],[222,291],[175,318]],
     obstacles:[[117,184,26,13],[188,159,23,14],[250,177,24,13]]},
-   {n:'z5_hut',label:'กระท่อมปลายนา',size:[216,214],eaves:[[0,88],[106,133],[119,125],[143,131],[216,98]],gate:[155,204],win:[70,143],land:[22,201],
-    door:[148,164,32,49,-.46],shutter:[65,158,30,39,.46],swing:.58,
+   {n:'z5_hut',label:'กระท่อมปลายนา',size:[216,214],gate:[155,204],win:[70,143],land:[22,201],
+    openings:[[252,269,43,66,-0.4],[117,268,40,55,0.42],[275,290,50,76,-0.47],[114,272,44,61,0.44]],
     floor:[[29,139],[110,101],[184,142],[162,155],[183,183],[139,191],[126,169],[105,179]],
     solid:[[22,156],[22,122],[110,88],[193,129],[193,153],[173,166],[186,184],[137,191],[123,177],[104,192]]},
-   {n:'z6_sala',label:'ศาลาป่าตะเคียน',size:[426,385],eaves:[[0,165],[47,184],[95,217],[155,252],[203,248],[234,236],[221,221],[267,204],[426,126]],gate:[222,333],win:[102,285],land:[65,355],
-    door:[217,312,53,81,-.46],shutter:[109,311,42,57,.46],swing:.94,
+   {n:'z6_sala',label:'ศาลาป่าตะเคียน',size:[426,385],gate:[222,333],win:[102,285],land:[65,355],
+    openings:[[223,277,42,76,-0.51],[111,282,38,67,0.45],[223,309,48,77,-0.51],[104,288,41,58,0.46]],
     floor:[[51,277],[225,190],[345,249],[243,302],[245,316],[202,322],[191,319],[166,333]],
     solid:[[39,295],[39,251],[220,172],[354,234],[354,278],[249,321],[190,321],[161,349]],
     obstacles:[[135,279,13,6],[193,293,13,6]]}
   ];
+  // วัดกึ่งกลางธรณี ขนาดช่อง และความลาดบนภาพ 400 × 400 แยกผนังนอกและผนังใน
+  // แปลงจากภาพเข้าพิกัดเดิมโดยไม่ย้ายประตูหรือจุดลงพื้นของผู้เล่น
   for(const spec of data){
    const {n,label,size,gate,win,land,floor,solid,obstacles=[]}=spec;
    const item=Z.items.findIndex(it=>it[0]===n),it=Z.items[item],plan=plans.find(q=>q.i===item);
@@ -3605,8 +3717,12 @@ function gdraw(e){if(e.prop)return propDraw(e);if(e.lan)return lanDraw(e);if(!GI
    const [x,y]=point(gate),a=point(win),offset=(p,q)=>[(p[0]-q[0])*sx,(p[1]-q[1])*sy,p[2]*sx,p[3]*sy,p[4]*sy/sx];
    const outline=solid.map(point),xs=outline.map(q=>q[0]),ys=outline.map(q=>q[1]);
    Z.solid[it[4]]=outline;zbox[it[4]]=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+   const [outsideDoor,outsideWindow,door,shutter]=spec.openings.map(([x,y,w,h,slope],i)=>{
+    const [sw,sh]=size.map(n=>n/400);
+    return offset([x*sw,y*sh,w*sw,h*sh,slope*sh/sw],i%2?win:gate)
+   });
    const B=ZD[n]={item,label,at:[it[1]/48,it[2]/48],wh,I:plan?.d.I,
-    frame:{W,H,eaves:spec.eaves.map(([u,v])=>[u*sx,v*sy]),door:offset(spec.door,gate),window:offset(spec.shutter,win),reverse:spec.reverse,swing:spec.swing},
+    frame:{W,H,door,window:shutter,outsideDoor,outsideWindow},
     floors:[floor.map(point)],block:obstacles.map(([u,v,r,t])=>rect(u,v+t,r,2*t).map(point)),
     door:[x,y],doorway:rect(x,y+.78,.69,1.78),out:[x,y],in:[x,y],exit:[x,y+.65],spawn:[x,y-1],
     window:{at:a,out:point(land)}};
@@ -3624,29 +3740,28 @@ function gdraw(e){if(e.prop)return propDraw(e);if(e.lan)return lanDraw(e);if(!GI
  };
  // ชิ้นบานแต่ละสถานะมีขอบโปร่งใสและบานพับไม่เท่ากัน จัดแนวจากวงกบ ไม่ยืดตามความกว้างทั้งภาพ
  function roomPiece(B,key,pin,isWindow,k,inside){
-  const f=B.frame,[dx,dy,width,height,slope]=isWindow?f.window:f.door;
+  const f=B.frame,[dx,dy,width,height,slope]=inside?(isWindow?f.window:f.door):(isWindow?f.outsideWindow:f.outsideDoor);
   const get=name=>Z2I['u_'+roomArt.get(B.label+' '+name)],im=get(key);
   if(!im?.naturalWidth)return;
-  const flip=slope>0?-1:1,closed=get(isWindow?'หน้าต่างปิด':'ประตูปิด');
+  const flip=slope>0?-1:1;
   const open=key.endsWith('เปิด'),broken=key==='ประตูพัง';
-  const ratio=closed?.naturalWidth?closed.naturalWidth/closed.naturalHeight:.5;
-  const span=open?(isWindow?.54:f.swing):broken?Math.min(1,ratio*im.naturalHeight/im.naturalWidth):1;
-  const w=width/span,h=height/(1-.5*ratio),x=isWindow?(width-w)/2:0;
-  const skew=.5*ratio*h/width-Math.abs(slope);
+  const w=width*(open?(isWindow?1.81:1.15):broken?1.05:1),x=isWindow?(width-w)/2:0;
+  const h=height/(isWindow?.72:.78);
+  const skew=(isWindow?.28:.22)*h/width-Math.abs(slope);
   g.save();g.translate(pin[0]*T+dx*k,pin[1]*T+dy*k);g.scale(k*flip,k);
   // จุดหมุนอยู่ขอบล่างซ้ายเมื่อมองผนังด้านขวา พลิกแกนเมื่อเป็นผนังอีกฝั่ง
   g.translate(-width/2,width*Math.abs(slope)/2);
-  if((open||broken)&&(isWindow||B.label==='เรือนไม้'&&!inside)){
-   // ใช้ช่องมืดจากหน้าต่างจริงบังลายบานเดิมที่ติดมากับฉาก
-   const recess=Z2I['u_'+roomArt.get('ห้องแถวตลาด หลังคาปกติ')];
-   if(recess?.naturalWidth){
-    g.save();g.transform(1,-Math.abs(slope),0,1,0,0);
-    g.drawImage(recess,113,263,8,20,1,-height+4,width-2,height-5);g.restore()
-   }
+  g.save();g.transform(1,-Math.abs(slope),0,1,0,0);
+  // เงาวงกบและความมืดด้านหลังเมื่อเปิดหรือทำลาย ไม่ขยายตัวอย่างจากรูปหลังอื่น
+  g.fillStyle='rgba(5,6,8,.47)';g.fillRect(-1.5,-height-1.5,width+4,height+3);
+  if(open||broken){
+   const well=g.createLinearGradient(0,-height,0,0);
+   well.addColorStop(0,'#050912');well.addColorStop(.73,'#100f10');well.addColorStop(1,'#382518');
+   g.fillStyle=well;g.fillRect(1,-height+1,width-2,height-2)
   }
+  g.restore();
   g.transform(1,skew,0,1,0,0);
-  if(f.reverse){g.translate(2*x+w,0);g.scale(-1,1)}
-  g.drawImage(im,x,-h-(isWindow&&open?x*ratio*h*.5/width:0),w,h);g.restore()
+  g.drawImage(im,x,-h-(isWindow&&open?x*.28*h/width:0),w,h);g.restore()
  }
  function roomState(n,inside,k,X,Y,w,h,fallback){
   const B=ZD[n],f=B.frame,key=inside?'ภายใน':'หลังคาปกติ',im=Z2I['u_'+roomArt.get(B.label+' '+key)];
@@ -3655,14 +3770,7 @@ function gdraw(e){if(e.prop)return propDraw(e);if(e.lan)return lanDraw(e);if(!GI
    const src=inside&&B.I?.naturalWidth?B.I:fallback;
    if(src?.naturalWidth)g.drawImage(src,X*k,Y*k,w*k,h*k)
   }
-  // คลิปตามชายคาด้านหน้าเฉพาะเมื่อวาดหลังคา เพื่อให้ส่วนบนของวงกบอยู่หลังชายคา
   g.save();
-  if(!inside&&im?.naturalWidth){
-   const x=X+(w-f.W)/2,y=Y+h-f.H;
-   g.beginPath();g.moveTo(x*k,(y+f.H)*k);
-   for(const [u,v] of f.eaves)g.lineTo((x+u)*k,(y+v)*k);
-   g.lineTo((x+f.W)*k,(y+f.H)*k);g.closePath();g.clip()
-  }
   roomPiece(B,['ประตูปิด','ประตูเปิด','ประตูพัง'][zdoor[n]],B.door,false,k,inside);
   roomPiece(B,zdoor['w_'+n]?'หน้าต่างเปิด':'หน้าต่างปิด',B.window.at,true,k,inside);g.restore()
  }
