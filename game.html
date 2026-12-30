@@ -4376,3 +4376,32 @@ html.sv #opt:has(#ovol.cur) #obk:active,html.sv #pause:has(#snd.cur) #pbk:active
     try{const bg=getComputedStyle($('menu')).backgroundImage;if(bg&&bg!=='none')r.style.setProperty('--sv-menubg',bg)}catch(e){}
     wire();r.classList.add('sv')};im.src=a.imgs[0]}})()})();
 </script>
+<style>/* ปุ่มหินแดง (ชุดไอคอนจาก Gemini) แทนปุ่มที่ความหมายตรงกัน ภาพมาจากคลัง หมวดของใช้ ชื่อขึ้นต้น ปุ่มหินแดง */
+html.rs-gear body:has(#menu:not([hidden])[data-s=home]) #gear#gear,html.rs-help body:has(#menu:not([hidden])[data-s=home]) #quickGuide#quickGuide,html.rs-x #opt #oclose#oclose{width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-image:none!important;border-radius:50%!important;box-shadow:none!important;font-size:0!important;color:transparent!important;filter:drop-shadow(0 3px 4px #000)!important}
+html.rs-gear body:has(#menu:not([hidden])[data-s=home]) #gear#gear{background:var(--rs-gear) center/contain no-repeat!important}
+html.rs-help body:has(#menu:not([hidden])[data-s=home]) #quickGuide#quickGuide{background:var(--rs-help) center/contain no-repeat!important}
+html.rs-x #opt #oclose#oclose{background:var(--rs-x) center/contain no-repeat!important}
+html.rs-gear body:has(#menu:not([hidden])[data-s=home]) #gear#gear:active,html.rs-help body:has(#menu:not([hidden])[data-s=home]) #quickGuide#quickGuide:active,html.rs-x #opt #oclose#oclose:active{transform:scale(.88)!important;filter:drop-shadow(0 0 8px #ff3b2b)!important}
+/* ในเกม: ปุ่มเปิดหน้าหยุดพัก (Esc) ใช้ไอคอนหยุดพัก ขนาดและตำแหน่งยังตามที่ตั้งในจอและปุ่ม */
+html.rs-pause #stage[data-pad]>button#gear#gear.command{background:var(--rs-pause) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;opacity:.95!important;filter:drop-shadow(0 2px 4px #000)!important}
+html.rs-pause #stage[data-pad]>button#gear#gear.command .symbol{display:none!important}
+html.rs-pause #stage[data-pad]>button#gear#gear.command:active,html.rs-pause #stage[data-pad]>button#gear#gear.command.dn{filter:drop-shadow(0 0 8px #ff3b2b) brightness(1.15)!important}
+/* หน้าหยุดพัก: เล่นต่อ */
+html.rs-play #pause #go#go{width:64px!important;height:64px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:2px auto!important;border:0!important;border-image:none!important;border-radius:50%!important;box-shadow:none!important;font-size:0!important;color:transparent!important;background:var(--rs-play) center/contain no-repeat!important;filter:drop-shadow(0 3px 4px #000)!important}
+/* วิธีเล่น: ก่อนหน้า ถัดไป */
+html.rs-arrows #help .lessonNav{gap:28px}
+html.rs-arrows #help .lessonNav #prevTip#prevTip,html.rs-arrows #help .lessonNav #nextTip#nextTip{flex:none;width:52px!important;height:52px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-image:none!important;border-radius:50%!important;box-shadow:none!important;font-size:0!important;color:transparent!important;filter:drop-shadow(0 3px 4px #000)!important}
+html.rs-arrows #help .lessonNav #prevTip#prevTip{background:var(--rs-left) center/contain no-repeat!important}
+html.rs-arrows #help .lessonNav #nextTip#nextTip{background:var(--rs-right) center/contain no-repeat!important}
+html.rs-arrows #help .lessonNav #prevTip#prevTip:disabled{opacity:.35;filter:grayscale(.6)!important}
+/* หน้าเลือกฝ่ายและเลือกตัวละคร: ย้อนกลับ */
+html.rs-arrows #menu #back#back{width:56px!important;height:56px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-image:none!important;border-radius:50%!important;box-shadow:none!important;font-size:0!important;color:transparent!important;background:var(--rs-left) center/contain no-repeat!important;filter:drop-shadow(0 3px 4px #000)!important}
+html.rs-play #pause #go#go:active,html.rs-arrows #help .lessonNav button:not(:disabled):active,html.rs-arrows #menu #back#back:active{transform:scale(.88)!important;filter:drop-shadow(0 0 8px #ff3b2b)!important}
+</style><script>// ปุ่มหินแดงจากคลังภาพ: ใช้ภาพล่าสุดที่ชื่อตรงกัน ถ้ายังโหลดไม่เสร็จใช้ปุ่มเดิมไปก่อน
+(()=>{const icons=[['gear','ปุ่มหินแดง เฟือง ตั้งค่า'],['help','ปุ่มหินแดง คำถาม วิธีเล่น'],['x','ปุ่มหินแดง กากบาท ปิด'],['pause','ปุ่มหินแดง หยุดพัก'],['play','ปุ่มหินแดง เล่น'],['left','ปุ่มหินแดง ลูกศรซ้าย ย้อนกลับ'],['right','ปุ่มหินแดง ลูกศรขวา ถัดไป']];
+ const need={arrows:['left','right']},got={},r=document.documentElement;
+ (function wait(){if(!window.__UPLR)return setTimeout(wait,80);
+  for(const[k,name]of icons){const a=(window.__UPL||[]).filter(a=>a.name===name&&a.imgs?.length).sort((a,b)=>b.t-a.t)[0];if(!a)continue;
+   const im=new Image();im.onload=()=>{r.style.setProperty('--rs-'+k,'url("'+im.src+'")');got[k]=1;
+    if(!need.arrows.includes(k))r.classList.add('rs-'+k);else if(need.arrows.every(n=>got[n]))r.classList.add('rs-arrows')};im.src=a.imgs[0]}})()})();
+</script>
