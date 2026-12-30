@@ -4397,8 +4397,8 @@ html.rs-arrows #help .lessonNav #prevTip#prevTip:disabled{opacity:.35;filter:gra
 /* หน้าเลือกฝ่ายและเลือกตัวละคร: ย้อนกลับ */
 html.rs-arrows #menu #back#back{width:56px!important;height:56px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-image:none!important;border-radius:50%!important;box-shadow:none!important;font-size:0!important;color:transparent!important;background:var(--rs-left) center/contain no-repeat!important;filter:drop-shadow(0 3px 4px #000)!important}
 html.rs-play #pause #go#go:active,html.rs-arrows #help .lessonNav button:not(:disabled):active,html.rs-arrows #menu #back#back:active{transform:scale(.88)!important;filter:drop-shadow(0 0 8px #ff3b2b)!important}
-</style><script>// ปุ่มหินแดงจากคลังภาพ: ใช้ภาพล่าสุดที่ชื่อตรงกัน ถ้ายังโหลดไม่เสร็จใช้ปุ่มเดิมไปก่อน
-(()=>{const icons=[['gear','ปุ่มหินแดง เฟือง ตั้งค่า'],['help','ปุ่มหินแดง คำถาม วิธีเล่น'],['x','ปุ่มหินแดง กากบาท ปิด'],['pause','ปุ่มหินแดง หยุดพัก'],['play','ปุ่มหินแดง เล่น'],['left','ปุ่มหินแดง ลูกศรซ้าย ย้อนกลับ'],['right','ปุ่มหินแดง ลูกศรขวา ถัดไป']];
+</style><script>// ปุ่มหินแดง (ชุดสีเข้ม ส่วนชุดสว่างยังอยู่ในคลัง) จากคลังภาพ: ใช้ภาพล่าสุดที่ชื่อตรงกัน ถ้ายังโหลดไม่เสร็จใช้ปุ่มเดิมไปก่อน
+(()=>{const icons=[['gear','ปุ่มหินแดงเข้ม เฟือง ตั้งค่า'],['help','ปุ่มหินแดงเข้ม คำถาม วิธีเล่น'],['x','ปุ่มหินแดงเข้ม กากบาท ปิด'],['pause','ปุ่มหินแดงเข้ม หยุดพัก'],['play','ปุ่มหินแดงเข้ม เล่น'],['left','ปุ่มหินแดงเข้ม ลูกศรซ้าย ย้อนกลับ'],['right','ปุ่มหินแดงเข้ม ลูกศรขวา ถัดไป']];
  const need={arrows:['left','right']},got={},r=document.documentElement;
  (function wait(){if(!window.__UPLR)return setTimeout(wait,80);
   for(const[k,name]of icons){const a=(window.__UPL||[]).filter(a=>a.name===name&&a.imgs?.length).sort((a,b)=>b.t-a.t)[0];if(!a)continue;
