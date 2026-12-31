@@ -451,7 +451,7 @@ const STEPS10=10*Math.PI/5.5;
 function bloodBurst(p){
  const K=G.K,a=Math.atan2(p.y-K.y,p.x-K.x),w=K.grab&&K.grab.hit&&K.grab.t>.3?.2:0;
  for(let i=0;i<46;i++){const d=a+(Math.random()-.5)*(i<34?1.5:6.28),v=1+Math.random()*(i<34?4:2),t=.3+Math.random()*.5;
-  fx.push({x:p.x+(Math.random()-.5)*.3,y:p.y-.7+(Math.random()-.5)*.4,vx:Math.cos(d)*v,vy:Math.sin(d)*v*.6-1-Math.random()*1.8,t,w,z:.07+Math.random()*(i%7?.09:.17),c:['#c4121b','#8a0710','#e8282e'][i%3]})}}
+  fx.push({x:p.x+(Math.random()-.5)*.3,y:p.y-.7+(Math.random()-.5)*.4,vx:Math.cos(d)*v,vy:Math.sin(d)*v*.6-1-Math.random()*1.8,t,w,z:.055+Math.random()*(i%7?.065:.12),c:['#8f0912','#540409','#b8141e'][i%3]})}}
 function trail(dt){const L=G.bl||(G.bl=[]);
  for(const p of G.S){p.poleT=p.st=='pole'?(p.poleT||0)+dt:0;const rank={ok:0,hurt:1,down:2}[p.st]??3;if(p.rank!=null&&rank>p.rank&&rank<3)bloodBurst(p);p.rank=rank}
  for(const p of G.S){const held=!!(G.carry&&G.carry.name===p.name),o=held?G.K:p,bleeding=held||(p.st=='hurt'||p.st=='down')&&!p.jar,d=p.bx==null?0:Math.min(1,Math.hypot(o.x-p.bx,o.y-p.by));p.bx=o.x;p.by=o.y;p.walked=(p.walked||0)+d;
@@ -711,11 +711,12 @@ function drawRoute(K){const R0=poleRoute(K);if(!R0.pole)return;const pts=[[K.x,K
   for(;d<acc+L;d+=.8){const u=(d-acc)/L;chevron((ax+(bx-ax)*u)*T,(ay+(by-ay)*u+.3)*T,Math.atan2(by-ay,bx-ax),.8,Math.min(1,(d-.4)*1.5))}acc+=L}}
 function drawGoal(K){const R0=G.route;if(!R0||!R0.pole)return;const h=R0.pole,bob=Math.sin(performance.now()/180)*2;
  chevron(h.x*T,(h.y-2.5)*T+bob,Math.PI/2,1.8,1);g.fillStyle='#dcaaff';g.strokeStyle='#240540';g.lineWidth=2;g.font='7px PX,sans-serif';g.textAlign='center';
- const t=D(K,h)<1.5?'กดปุ่มเพื่อขัง':'เสาว่าง '+Math.round(D(K,h))+' ก้าว';g.strokeText(t,h.x*T,(h.y-3.2)*T);g.fillText(t,h.x*T,(h.y-3.2)*T)}
+ const t=D(K,h)<1.5?'กดปุ่มเพื่อขัง':'วงอาคมว่าง '+Math.round(D(K,h))+' ก้าว';g.strokeText(t,h.x*T,(h.y-3.2)*T);g.fillText(t,h.x*T,(h.y-3.2)*T)}
 // เลือดไหลนองพื้นตอนถูกขัง (เฉพาะตัวละครผู้ใหญ่): แอ่งค่อยๆ กว้างขึ้น มีสายเลือดไหลออกไม่หยุด
 function bloodPool(p,X,Y){const now=performance.now()/1000,m=Math.min(1,.2+(p.poleT||0)/7),R=T*1.15*m;
  const blob=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()};
  g.save();g.globalAlpha=.93;
+ {const pg=g.createRadialGradient(X,Y-3,R*.15,X,Y-3,R*1.28);pg.addColorStop(0,'rgba(110,10,18,.88)');pg.addColorStop(.68,'rgba(64,4,9,.68)');pg.addColorStop(1,'rgba(0,0,0,0)');g.save();g.translate(X,Y-3);g.scale(1,.46);g.fillStyle=pg;g.beginPath();g.arc(0,0,R*1.28,0,7);g.fill();g.restore()}
  blob(X,Y-3,R,R*.46,'#4a0307');for(let i=0;i<9;i++){const a=i*.7+.3,d=R*(.72+(i%3)*.12);blob(X+Math.cos(a)*d,Y-3+Math.sin(a)*d*.46,R*(.2+(i%4)*.05),R*(.11+(i%2)*.04),'#4a0307')}
  blob(X-R*.08,Y-3,R*.7,R*.3,'#7a0810');
  for(let i=0;i<7;i++){const a=i*.9+.2,u=(now*.45+i*.37)%1,L=R*(1.15+(i%3)*.18);g.strokeStyle='#5e050b';g.lineCap='round';g.lineWidth=1.6;g.beginPath();g.moveTo(X,Y-3);
@@ -2300,7 +2301,7 @@ function frame(now){if(now-last<10){requestAnimationFrame(frame);return}if(typeo
   let bark=false;for(const o of G.dogs){const b=D(o,K)<4;if(b&&D(o,me)<15)bark=true;
    if(b||seen(o)){const hop=b?Math.abs(Math.sin(now/90))*.25:0;if(b)o.left=K.x<o.x;else if(Math.random()<dt*.15)o.left=!o.left;
     spr('d'+(b?1:0)+'_'+((now/(b?120:600)|0)%4),o.x-(b?(o.left?-1:1)*Math.sin(now/90)*.1:0),o.y+.4-hop,o.left);if(b){mark(o.x,o.y-1.7);puff(o.x+(o.left?-.5:.5),o.y-.4,'#ffffff',Math.random()<dt*6?3:0,1.5)}}}
-  fx=fx.filter(q=>q.w>0||(q.t-=dt)>0);for(const q of fx){if(q.w>0){q.w-=dt;continue}if(!q.g){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=6*dt}if(vis.has((q.y|0)*N+(q.x|0)))box(q.x,q.y,q.z||(q.g?.14:.1),q.z||.1,q.c)}
+  fx=fx.filter(q=>q.w>0||(q.t-=dt)>0);{g.save();for(const q of fx){if(q.w>0){q.w-=dt;continue}if(!q.g){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=6*dt}if(vis.has((q.y|0)*N+(q.x|0))){const rr=Math.max(1.2,(q.z||(q.g?.09:.06))*T*.58),al=Math.min(1,q.t/.22);g.globalAlpha=al;g.fillStyle=q.c;g.beginPath();if(q.g)g.ellipse(q.x*T,q.y*T,rr*1.35,rr*.62,0,0,7);else{const ang=Math.atan2(q.vy,q.vx),sp=Math.min(2.1,1+Math.hypot(q.vx,q.vy)*.14);g.ellipse(q.x*T,q.y*T,rr*sp,rr*.78,ang,0,7)}g.fill()}}g.restore()}
   if(view===K&&K.smell>0)for(const s of S)if((s.st=='hurt'||s.st=='down')&&D(s,K)<20)box(s.x-.2,s.y-1.8,.4,.4,'#ff3b30');
   g.setTransform(1,0,0,1,0,0);const top=64,edw=ED.on&&document.body.classList.contains('edwide');
   /* iter11Vignette: soft moonlit night border + dynamic crimson killer-proximity heartbeat pulse */
