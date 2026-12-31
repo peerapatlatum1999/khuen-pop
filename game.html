@@ -2947,10 +2947,11 @@ function shrDraw(){const t=performance.now()/1000,lit=shrLit(),hp=window.HP_CAT3
  {const sg=g.createRadialGradient(SHR.c[0]*T+w*.14,SHR.c[1]*T+hh*.02,w*.06,SHR.c[0]*T+w*.14,SHR.c[1]*T+hh*.02,w*.52);sg.addColorStop(0,'rgba(4,4,8,.46)');sg.addColorStop(.6,'rgba(4,4,8,.18)');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.beginPath();g.ellipse(SHR.c[0]*T+w*.14,SHR.c[1]*T+hh*.02,w*.52,w*.2,-.1,0,7);g.fill()}
  if(lit){const cx=SHR.c[0]*T,cy=y+hh*.45,gr=g.createRadialGradient(cx,cy,0,cx,cy,w*.95);gr.addColorStop(0,'rgba(255,190,110,.20)');gr.addColorStop(1,'rgba(255,190,110,0)');g.fillStyle=gr;g.fillRect(cx-w,cy-w,w*2,w*2)}
  g.drawImage(I,x,y,w,hh);
- if(lit&&isHP){const at=([a,b])=>[x+a*w,y+b*hh],r=T*.048;
-  [[.46,.36],[.54,.36],[.63,.40],[.37,.41]].forEach((q,i)=>{const[fx,fy]=at(q),k=1+Math.sin(t*12+i*2.1)*.11,sw=Math.sin(t*7+i*1.6)*r*.4;
-   for(const[s,c]of[[1,'rgba(255,120,20,.9)'],[.64,'#ffc43a'],[.34,'#fff6d0']]){const H=r*3*s*k,W=r*.9*s;g.fillStyle=c;g.beginPath();g.ellipse(fx+sw*s,fy-H*.5,W*.55,H*.55,0,0,7);g.fill()}});
-  [[.49,.43],[.52,.42],[.55,.43]].forEach((q,i)=>{const[ix,iy]=at(q);let px=ix,py=iy;for(let j=1;j<=16;j++){const u=j/16,nx=ix+Math.sin(u*6.5-t*1.8+i*1.9)*T*.15*u+u*u*T*.14,ny=iy-u*T*1.15;g.strokeStyle='rgba(225,225,232,'+(.32*(1-u))+')';g.lineWidth=T*(.018+u*.05);g.lineCap='round';g.beginPath();g.moveTo(px,py);g.lineTo(nx,ny);g.stroke();px=nx;py=ny}})}
+ if(lit&&isHP){const at=([a,b])=>[x+a*w,y+b*hh],r=T*.042;
+  {const[gx,gy]=at([.62,.36]);g.save();g.globalCompositeOperation='lighter';const f=1+Math.sin(t*3.1)*.06,sg=g.createRadialGradient(gx,gy,0,gx,gy,w*.34*f);sg.addColorStop(0,'rgba(255,212,128,.38)');sg.addColorStop(.55,'rgba(255,148,55,.16)');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.fillRect(gx-w*.4,gy-w*.4,w*.8,w*.8);g.restore()}
+  [[.59,.42],[.66,.43]].forEach((q,i)=>{const[fx,fy]=at(q),k=1+Math.sin(t*12+i*2.1)*.11,sw=Math.sin(t*7+i*1.6)*r*.35;
+   for(const[s,c]of[[1,'rgba(255,120,20,.9)'],[.64,'#ffc43a'],[.34,'#fff6d0']]){const H=r*2.8*s*k,W=r*.82*s;g.fillStyle=c;g.beginPath();g.ellipse(fx+sw*s,fy-H*.5,W*.55,H*.55,0,0,7);g.fill()}});
+  [[.73,.42],[.76,.41],[.79,.42]].forEach((q,i)=>{const[ix,iy]=at(q),ea=.7+Math.sin(t*3.5+i*2.1)*.3;g.fillStyle=`rgba(255,80,25,${ea})`;g.beginPath();g.arc(ix,iy,r*.32,0,7);g.fill();let px=ix,py=iy;for(let j=1;j<=16;j++){const u=j/16,nx=ix+Math.sin(u*6.5-t*1.8+i*1.9)*T*.14*u+u*u*T*.13,ny=iy-u*T*1.12;g.strokeStyle='rgba(225,225,232,'+(.32*(1-u))+')';g.lineWidth=T*(.016+u*.045);g.lineCap='round';g.beginPath();g.moveTo(px,py);g.lineTo(nx,ny);g.stroke();px=nx;py=ny}})}
  else if(lit){const at=([a,b])=>[x+a*w,y+b*hh],r=T*.05;
   // เปลวเทียน: หยดน้ำพลิ้ว ขอบส้ม ไส้ขาว ฐานน้ำเงิน
   [[.1541,.4177],[.2726,.3922],[.7885,.3899],[.9083,.417],[.4344,.5011],[.6229,.5011]].forEach((q,i)=>{const[fx,fy]=at(q),k=1+Math.sin(t*13+i*2.1)*.09+Math.sin(t*23+i)*.06,sw=Math.sin(t*7+i*1.7)*r*.45;
@@ -2997,10 +2998,22 @@ M.shrSlot=shrSlot;M.shrGlow=shrGlow;
 function shrArt(){if(!G||!G.shr)return;const t=performance.now()/1000,k=T/48;
  for(const q of G.shr){if(!q.art||q.p<1)continue;let it=null,bd=6;
   for(const o of ZONE1.items){if(!/^(shrine|z\d_g?shrine)$/.test(o[0]))continue;const[,,w,hh]=ZONE1.rect[o[0]],d=Math.hypot((o[1]+w/2)/48-q.x,(o[2]+hh*.85)/48-q.y);if(d<bd){bd=d;it=o}}
-  if(!it)continue;const[,,w,hh]=ZONE1.rect[it[0]],X=it[1]*k,Y=it[2]*k,W=w*k,H=hh*k,P=(a,b)=>[X+a*W,Y+b*H],gh=it[0]=='z6_gshrine',f=1+Math.sin(t*2.6+it[1])*.035+Math.sin(t*7.3)*.015;
+  if(!it)continue;const[,,w,hh]=ZONE1.rect[it[0]],gh=it[0]=='z6_gshrine',_hp=window.HP_CAT3,_hi=_hp&&(gh?_hp.gshrine:_hp.shr_sm),isHP=!!(_hi&&_hi.complete&&_hi.width),W=w*k,H=isHP?W*_hi.height/_hi.width:hh*k,X=it[1]*k,Y=isHP?(it[2]+hh)*k-H:it[2]*k,P=(a,b)=>[X+a*W,Y+b*H],f=1+Math.sin(t*2.6+it[1])*.035+Math.sin(t*7.3)*.015;
   const ball=(x,y,r,sq,a,c)=>{g.save();g.translate(x,y);g.scale(1,sq);const gr=g.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore()};
   g.save();g.globalCompositeOperation='lighter';
-  const[cx,cy]=P(.56,gh?.52:.4);ball(cx,Y+H*.9,T*3.6*f,.6,.28,'255,175,75');ball(cx,cy,T*2.6*f,1,.36,'255,205,125');
+  const[cx,cy]=P(gh?.60:.61,gh?.56:.36);ball(cx,Y+H*.9,T*3.6*f,.6,.28,'255,175,75');ball(cx,cy,T*2.6*f,1,.36,'255,205,125');
+  if(isHP){
+   // Soft warm glow spilling from the actual photoreal shrine doorway & side window
+   const beams=gh?[[.60,.56,.75,.55,1.9,.38],[.39,.56,-.7,.45,.9,.22]]:[[.61,.36,.72,.55,1.8,.36],[.36,.38,-.7,.42,.85,.18]];
+   for(const[ax,ay,dx,dy,ln,al]of beams){const[mx,my]=P(ax,ay),n=Math.hypot(dx,dy),vx=dx/n,vy=dy/n,len=T*ln*f;
+    ball(mx,my,T*(gh?.48:.40)*f,1,al*1.3,'255,220,145');
+    for(const[wd,a]of[[1,.08],[.5,.12]]){const s0=T*.09*wd,s1=T*.58*wd,gr=g.createLinearGradient(mx,my,mx+vx*len,my+vy*len);gr.addColorStop(0,`rgba(255,224,148,${a*2})`);gr.addColorStop(1,'rgba(255,175,75,0)');g.fillStyle=gr;g.beginPath();g.moveTo(mx-vy*s0,my+vx*s0);g.lineTo(mx+vx*len-vy*s1,my+vy*len+vx*s1);g.lineTo(mx+vx*len+vy*s1,my+vy*len-vx*s1);g.lineTo(mx+vy*s0,my-vx*s0);g.fill()}}
+   g.globalCompositeOperation='source-over';
+   const candles=gh?[[.52,.67],[.81,.61]]:[[.59,.42],[.66,.43]];
+   for(const[a,b]of candles){const[x,y]=P(a,b),s=1+Math.sin(t*13+a*9)*.1;g.fillStyle='rgba(255,155,40,.92)';g.beginPath();g.ellipse(x,y-T*.06*s,T*.042,T*.095*s,0,0,7);g.fill();g.fillStyle='#fff6d0';g.beginPath();g.ellipse(x,y-T*.04,T*.02,T*.048,0,0,7);g.fill();ball(x,y-T*.06,T*.36,1,.32,'255,190,90')}
+   const inc=gh?[[.68,.66],[.70,.65]]:[[.74,.43],[.76,.42],[.79,.43]];
+   for(const[i,[a,b]]of inc.entries()){const[x,y]=P(a,b);g.fillStyle=`rgba(255,${110+Math.sin(t*3+i)*50|0},40,1)`;g.beginPath();g.arc(x,y,T*.028,0,7);g.fill();let px=x,py=y;for(let j=1;j<=14;j++){const u=j/14,nx=x+Math.sin(u*7-t*1.9+i*1.9)*T*.12*u+u*u*T*.14,ny=y-u*T*.9;g.strokeStyle=`rgba(225,225,232,${.32*(1-u)})`;g.lineWidth=T*(.016+u*.045);g.lineCap='round';g.beginPath();g.moveTo(px,py);g.lineTo(nx,ny);g.stroke();px=nx;py=ny}}
+   g.restore();continue}
   // ช่อง: [x0,x1,y0,y1] บนภาพศาล
   const O=gh?[[.615,.71,.47,.63],[.235,.32,.48,.56]]:[[.39,.445,.35,.45],[.47,.52,.36,.46],[.56,.64,.36,.46],[.67,.74,.35,.45]];
   O.forEach(([x0,x1,y0,y1],i)=>{const[mx,my]=P((x0+x1)/2,(y0+y1)/2),dx=mx<cx?-1:1,dy=.45,n=Math.hypot(dx,dy),vx=dx/n,vy=dy/n,len=T*2.3*f;
