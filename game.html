@@ -2017,7 +2017,7 @@ function drawSecret(p){
  const label=p.closed?'ทางลับปิด':'ทางลับเปิด',hp=window.HP_CAT3,hpS=hp&&(p.closed?hp.sec_closed:hp.sec_open),art=(hpS&&hpS.complete&&hpS.width)?hpS:secretArt[label],w=2.5*T,h=1.5*T;
  g.save();g.translate(p.x*T,p.y*T);
  // ภาพจริง: ฐานทางลับ (รวมดินรอบ) กว้าง 2.5 ช่อง คงสัดส่วนภาพ ศูนย์กลางฐานอยู่ที่หมุด ฝาที่เปิดตั้งขึ้นด้านบน
- if(art?.naturalWidth){const isHP=art===hpS,W=isHP?2.75*T:w/.977,H=W*art.naturalHeight/art.naturalWidth;g.save();g.imageSmoothingEnabled=true;if(isHP){if(!p.closed){const t=performance.now()/1000,mg=g.createRadialGradient(0,0,T*.1,0,0,T*1.6);mg.addColorStop(0,'rgba(175,235,215,'+(.18+.06*Math.sin(t*2.1))+')');mg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=mg;g.beginPath();g.ellipse(0,0,T*1.6,T*1.05,0,0,7);g.fill()}g.drawImage(art,-W*.5,p.closed?-H*.52:-H*.64,W,H)}else g.drawImage(art,-W*.499,-H*.664,W,H);g.restore()}
+ if(art?.naturalWidth){const isHP=art===hpS,W=isHP?2.75*T:w/.977,H=W*art.naturalHeight/art.naturalWidth;g.save();g.imageSmoothingEnabled=true;if(isHP){const _srx=W*.52,_sry=Math.max(8,H*.26);g.save();g.translate(0,H*.10);g.scale(1,_sry/_srx);const sg=g.createRadialGradient(0,0,_srx*.1,0,0,_srx);sg.addColorStop(0,'rgba(2,3,6,.44)');sg.addColorStop(.55,'rgba(2,3,6,.16)');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.beginPath();g.arc(0,0,_srx,0,7);g.fill();g.restore();if(!p.closed){const t=performance.now()/1000,mg=g.createRadialGradient(0,0,T*.1,0,0,T*1.6);mg.addColorStop(0,'rgba(175,235,215,'+(.18+.06*Math.sin(t*2.1))+')');mg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=mg;g.beginPath();g.ellipse(0,0,T*1.6,T*1.05,0,0,7);g.fill()}g.drawImage(art,-W*.5,p.closed?-H*.52:-H*.64,W,H)}else g.drawImage(art,-W*.499,-H*.664,W,H);g.restore()}
  else{
   g.fillStyle='#160f0b';g.fillRect(-w/2,-h/2,w,h);
   g.strokeStyle=g.fillStyle=p.closed?'#de8e78':'#ffe3a2';g.lineWidth=1;
@@ -2303,6 +2303,8 @@ function frame(now){if(now-last<10){requestAnimationFrame(frame);return}if(typeo
   fx=fx.filter(q=>q.w>0||(q.t-=dt)>0);for(const q of fx){if(q.w>0){q.w-=dt;continue}if(!q.g){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=6*dt}if(vis.has((q.y|0)*N+(q.x|0)))box(q.x,q.y,q.z||(q.g?.14:.1),q.z||.1,q.c)}
   if(view===K&&K.smell>0)for(const s of S)if((s.st=='hurt'||s.st=='down')&&D(s,K)<20)box(s.x-.2,s.y-1.8,.4,.4,'#ff3b30');
   g.setTransform(1,0,0,1,0,0);const top=64,edw=ED.on&&document.body.classList.contains('edwide');
+  /* iter11Vignette: soft moonlit night border + dynamic crimson killer-proximity heartbeat pulse */
+  if(!edw&&!G.zone){const W=cv.width,H=cv.height,cx=W/2,cy=H/2,rOut=Math.hypot(cx,cy),dk=me!==K&&!K.dis&&!G.over?Math.max(0,1-D(me,K)/10):0,hpulse=dk>0?(.5+.5*Math.sin(now/1000*(5.5+dk*8.5))):0,inj=me!==K&&!G.over&&(me.st==='down'?.28:me.st==='hurt'?.14:0),ra=Math.min(.46,dk*dk*.30+dk*.14*hpulse+inj*(.7+.3*Math.sin(now/340)));const vg=g.createRadialGradient(cx,cy,Math.min(W,H)*.36,cx,cy,rOut);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.68,ra>.03?'rgba(68,8,12,'+(ra*.35).toFixed(3)+')':'rgba(2,4,8,.06)');vg.addColorStop(1,ra>.03?'rgba(102,10,14,'+ra.toFixed(3)+')':'rgba(2,4,8,.34)');g.fillStyle=vg;g.fillRect(0,0,W,H)}
   (edw?[]:S).forEach((s,i)=>{const x=8+i*52;const n={ok:0,hurt:1,down:2,carried:2,pole:3,dead:7,out:0}[s.st];face(s.skin&&n<4?100*s.skin+n:n,x,top,46);
    g.fillStyle='#e8dcc0';g.font='11px PX,sans-serif';g.textAlign='center';g.fillText(s.st=='out'&&inMatch()?'รอดแล้ว':s.name,x+23,top+71)});
   if(!edw&&me!==K&&D(me,K)<8&&!K.dis)face(14,cv.width-64,top,56+Math.sin(now/100)*4);
@@ -3293,7 +3295,7 @@ function zpray(m,dt,moving){const A=zpraySpot(m);if(!A||!zhold||moving){m.pray=n
 // ธูปเทียนที่จุดแล้ว: เทียนสว่าง ปลายธูปแดง มีควันลอย
 function altarFx(A,t){if(![G.me,...G.S].some(p=>p.pray>1.2&&p.in&&ZPRAY[p.in]===A))return;const glow=(x,y,r,c)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
  g.save();g.globalCompositeOperation='lighter';
- A.candle.forEach(([cx,cy],i)=>{const x=cx*T,y=cy*T,f=1+Math.sin(t*11+i*2)*.1+Math.sin(t*27+i)*.06;glow(x,y,46*f,'rgba(255,150,50,.34)');glow(x,y-1,5*f,'rgba(255,215,120,.95)')});
+ A.candle.forEach(([cx,cy],i)=>{const x=cx*T,y=cy*T,f=1+Math.sin(t*11+i*2)*.1+Math.sin(t*27+i)*.06;glow(x,y,58*f,'rgba(255,155,55,.42)');glow(x,y-1,7*f,'rgba(255,220,130,.98)')});
  A.incense.forEach(([ix,iy],i)=>glow(ix*T,iy*T,3.5+Math.sin(t*6+i*3)*.6,'rgba(255,40,20,.9)'));
  g.globalCompositeOperation='source-over';
  A.candle.forEach(([cx,cy],i)=>{const x=cx*T,y=cy*T,s=Math.sin(t*9+i*3)*.7;g.fillStyle='#ff8a1f';g.beginPath();g.ellipse(x+s*.2,y-1.6,1,2.3,s*.1,0,7);g.fill();g.fillStyle='#fff2b0';g.beginPath();g.ellipse(x+s*.15,y-1,.45,1,0,0,7);g.fill()});
